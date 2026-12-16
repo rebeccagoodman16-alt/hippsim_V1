@@ -25,3 +25,17 @@ is `app/evoked-spontaneous.html`.
 
 Values marked simulated or illustrative are not the paper's data. Not reported in the paper: grating contrast,
 speed and drift direction, the intermediate spatial periods, and the Monte Carlo sample counts of the m-test.
+
+## Illustrations
+
+| File | Shows |
+|---|---|
+| illus_ferret.jpg | Ferret, side view (illustration) |
+| illus_rig_implant.jpg | Head-fixed ferret, implant and V1 layer 2/3 insets, 30 cm to a grating (illustration) |
+| illus_four_conditions.jpg | The four conditions: movie, noise, gratings, dark (illustration, labels added) |
+| illus_probe.jpg | Linear array with zoom on the recording sites (illustration, cropped) |
+| illus_v1_layers.jpg | Ferret, brain with V1, cortical layers with the array (illustration) |
+| illus_rig_screen.jpg | Rig with the 4 × 3 ft screen at 30 cm and array insets (illustration; stand-in film) |
+| illus_rig_grating.jpg | Drifting grating on the screen (illustration; projector position illustrative) |
+| illus_stimuli.jpg | Gratings, natural movie and noise (illustration; the paper's noise was black and white) |
+| illus_rig_noise.jpg | Block noise on the screen (illustration; denser than the paper's P(white) = 1/4) |
