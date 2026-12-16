@@ -101,3 +101,20 @@ def test_time_shuffled_surrogate_totals():
     for d in (1, 2, 4):
         for r, q in zip(real[d], shuf[d]):
             assert_almost_equal(r.sum(), q.sum(), 6)
+
+
+def test_raster_marginals_shuffle_keeps_rates_and_population_rate():
+    rng = np.random.default_rng(7)
+    T, N = 5000, 8
+    common = rng.random(T) < 0.1                                   # shared drive: correlated units
+    x = ((rng.random((T, N)) < 0.03) | (common[:, None] & (rng.random((T, N)) < 0.5))).astype(int)
+    y = nk.raster_marginals_shuffle(x, rng=rng)
+    assert_array_equal(x.sum(0), y.sum(0))                         # each unit's rate
+    assert_array_equal(x.sum(1), y.sum(1))                         # population count in every bin
+    assert not np.array_equal(x, y)
+    # pairwise structure beyond the population rate is scrambled: the surrogate's KL to the data is small
+    # compared with the factorized surrogate's, because most correlation here comes from the shared drive
+    d = nk.states2dict(nk.spikes2states(x), N, rng=rng)
+    k_pop, _ = nk.kl_estimation(d, nk.spikes2poprate_dict(x, rng=rng), T)
+    k_ind, _ = nk.kl_estimation(d, nk.spikes2indep_dict(x), T)
+    assert k_pop < k_ind

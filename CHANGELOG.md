@@ -18,6 +18,15 @@
   time-shuffled surrogates. Tests in `tools/test_neuro_kl.py` (the original tests, seeded, plus a bias check).
   The evoked-spontaneous page runs the same estimator live against exact and plug-in values, and has a
   re-analysis plan for the Allen Neuropixels sessions.
+  Also added: `raster_marginals_shuffle` and `spikes2poprate_dict`, the population-rate surrogate of Okun et al.
+  (2012), which keeps each unit's rate and the population count in every bin; the page's correlation demo
+  compares it with the factorized surrogate. Later page changes: illustrated experiment section, a generated
+  natural film with a live spatial power spectrum, and collapsible sections.
+- **Berkes pipeline** (`hippsim/analysis/berkes_pipeline.py`): spike times and condition intervals to 2 ms words,
+  KL[aEA || SA] and entropy in bits/s, factorized and population-rate surrogates and the movie-vs-itself
+  baseline. `tools/run_berkes_allen.py` runs it on an Allen Neuropixels session (AllenSDK). Tests on synthetic
+  spikes (`tools/test_berkes_pipeline.py`) record that 16 units need long recordings: about 212 bits/s of bias
+  from 2 min per condition and 19 from 10 min, for two samples of one process.
 - **A V1 layer 2/3 pyramidal cell** (`v1-l23-park`, Neocortex): the cell type of Berkes et al.'s recordings, from
   mouse V1 (Park et al. 2019, ModelDB 231185; doi:10.1038/s41467-019-13029-0), imported with
   `tools/import_modeldb_morphologies.py` (now handles neocortical cells) with its NEURON passive check

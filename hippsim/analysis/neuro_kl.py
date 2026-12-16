@@ -15,6 +15,9 @@ now `np.outer` and integer division, with the time-shuffled surrogate scaled to 
 real transitions (the original multiplied raw counts, which no test covered); the shuffle in `states2dict` takes an optional numpy Generator so a
 run can be repeated.
 
+Added here, not in neuro-kl: `raster_marginals_shuffle` and `spikes2poprate_dict`, the population-rate surrogate
+of Okun et al. (2012).
+
 License: GPL v3, as the original (vendor/neuro-kl/LICENSE.txt).
 """
 from __future__ import annotations
@@ -24,7 +27,7 @@ from scipy.special import digamma
 
 __all__ = ["kl", "entropy", "mean_H_estimate", "mean_KL_estimate", "kl_estimation", "h_estimation",
            "spikes2states", "states2distr", "states2dict", "spikes2indep_dict", "transition_matrix",
-           "states2transition_dict"]
+           "states2transition_dict", "raster_marginals_shuffle", "spikes2poprate_dict"]
 
 
 def kl(p, q):
@@ -176,3 +179,40 @@ def states2transition_dict(states, nchannels, dt=1, ds=(1, 2, 4), indep=False):
                 m = states2distr(part, nchannels)
                 distr[d].append(np.outer(m, m) / m.sum() ** 2 * (part.shape[0] - 1))
     return distr
+
+
+# ---------------------------------------------------------------- population-rate surrogate (hippsim addition)
+
+def raster_marginals_shuffle(spikes, n_swaps=None, rng=None):
+    """Shuffle a binary raster keeping every unit's spike count and every time bin's population count.
+
+    Not part of neuro-kl. This is the surrogate argued for by Okun et al. (2012, J Neurosci 32:17108): it keeps
+    each unit's firing rate and the distribution of population rate, and destroys any other structure, so a
+    KL match that survives it is explained by rates and population-rate fluctuations alone. Swaps are the
+    standard checkerboard moves: pick two units and two bins forming [[1, 0], [0, 1]] and flip them to
+    [[0, 1], [1, 0]].
+
+    spikes -- binary array, rows = time bins, columns = units
+    n_swaps -- attempted swaps (default: 10 x the number of spikes)
+    rng -- numpy Generator
+    """
+    x = np.array(spikes, dtype=np.int8, copy=True)
+    rng = rng or np.random.default_rng()
+    T, N = x.shape
+    n_swaps = int(10 * x.sum()) if n_swaps is None else int(n_swaps)
+    for _ in range(n_swaps):
+        t1, t2 = rng.integers(0, T, 2)
+        i, j = rng.integers(0, N, 2)
+        if t1 == t2 or i == j:
+            continue
+        if x[t1, i] == 1 and x[t2, j] == 1 and x[t1, j] == 0 and x[t2, i] == 0:
+            x[t1, i] = x[t2, j] = 0
+            x[t1, j] = x[t2, i] = 1
+    return x
+
+
+def spikes2poprate_dict(spikes, npoints=None, fractions=(1, 2, 4), n_swaps=None, rng=None):
+    """Like `states2dict`, for the population-rate surrogate of `raster_marginals_shuffle`."""
+    rng = rng or np.random.default_rng()
+    x = raster_marginals_shuffle(spikes, n_swaps=n_swaps, rng=rng)
+    return states2dict(spikes2states(x), np.asarray(spikes).shape[1], npoints=npoints, fractions=fractions, rng=rng)
