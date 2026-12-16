@@ -20,7 +20,7 @@ h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.1}
 .top h1{font-size:clamp(1.7rem,4vw,2.3rem);font-weight:800;letter-spacing:-.02em}
 .find{position:relative;flex:0 1 420px;min-width:min(100%,280px)}
 .find input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:15px}
-.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--line);border-radius:12px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.12);overflow:hidden}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--line);border-radius:12px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.12);overflow:auto;max-height:min(60vh,440px)}
 .sugg button{display:flex;gap:10px;width:100%;text-align:left;padding:8px 12px;border:0;background:none;cursor:pointer;align-items:center}
 .sugg button[aria-selected="true"],.sugg button:hover{background:var(--code)}
 .sugg small{color:var(--muted);margin-left:auto;font-family:var(--f-mono);font-size:11px}
@@ -391,18 +391,31 @@ $("list").addEventListener("click", e => { const b = e.target.closest(".cell"); 
 
 /* search with suggestions: type, arrows, Enter opens */
 let sel = 0, hits = [];
+/* other names people search by: area names, abbreviations, cell classes */
+function alias(c) {
+  const a = [];
+  if (isV1(c)) a.push("visual cortex primary visual cortex v1 visp striate cortex area 17 vision visual neocortex cortex", v1Layer(c), "layer " + v1Layer(c).replace(/^Layer /, "l"));
+  if (c.system === "Hippocampal formation") a.push("hippocampus hippocampal formation");
+  if (c.region === "Dentate gyrus") a.push("dg dentate");
+  if (/^CA\d/.test(c.region || "")) a.push("cornu ammonis " + c.region.toLowerCase());
+  if (c.region === "Entorhinal cortex") a.push("ec mec lec entorhinal");
+  if (/Neocortex|cortex/i.test(c.region || "") && !isV1(c)) a.push("cortex neocortex");
+  a.push(kind(c) === "Interneurons" ? "interneuron inhibitory gaba" : "principal excitatory");
+  if (/pyramidal/i.test(c.name || "")) a.push("pyramidal pyramid");
+  return a.join(" ");
+}
 function suggest() {
   const q = $("q").value.trim().toLowerCase(), box = $("sugg");
-  hits = !q ? [] : D.cells.map(c => { const hay = [c.id, c.name, c.code, c.region, c.species, c.group, (c.prov || {}).archive].join(" ").toLowerCase();
+  hits = !q ? [] : D.cells.map(c => { const hay = [c.id, c.name, c.code, c.region, c.species, c.group, c.layer, (c.prov || {}).archive, alias(c)].join(" ").toLowerCase();
     return [c, hay.includes(q) ? (c.id === q || (c.code || "").toLowerCase().startsWith(q) ? 0 : 1) : q.split(/\s+/).every(w => hay.includes(w)) ? 2 : 9]; })
-    .filter(x => x[1] < 9).sort((a, b) => a[1] - b[1]).slice(0, 8).map(x => x[0]);
+    .filter(x => x[1] < 9).sort((a, b) => a[1] - b[1] || a[0].name.localeCompare(b[0].name)).slice(0, 40).map(x => x[0]);
   sel = 0; box.hidden = !hits.length; $("q").parentElement.setAttribute("aria-expanded", String(!!hits.length));
-  box.innerHTML = hits.map((c, i) => `<button role="option" data-id="${esc(c.id)}" aria-selected="${i === sel}"><b>${esc(c.name)}</b> <span class="mono">${esc(c.code || "")}</span><small>${esc(c.region)}</small></button>`).join("");
+  box.innerHTML = hits.map((c, i) => `<button role="option" data-id="${esc(c.id)}" aria-selected="${i === sel}"><b>${esc(c.name)}</b> <span class="mono">${esc(c.code || "")}</span><small>${esc(isV1(c) ? "V1 · " + v1Layer(c) : c.region)}</small></button>`).join("");
 }
 $("q").addEventListener("input", suggest);
 $("q").addEventListener("keydown", e => {
   if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + hits.length) % Math.max(1, hits.length);
-    [...$("sugg").children].forEach((b, i) => b.setAttribute("aria-selected", String(i === sel))); }
+    [...$("sugg").children].forEach((b, i) => { b.setAttribute("aria-selected", String(i === sel)); if (i === sel) b.scrollIntoView({block: "nearest"}); }); }
   else if (e.key === "Enter" && hits[sel]) { open(hits[sel].id); $("sugg").hidden = true; }
   else if (e.key === "Escape") $("sugg").hidden = true;
 });

@@ -1,7 +1,7 @@
 # Release notes
 
 ## 0.18 · 15 Dec 2026
-- Neurons home page: visual cortex cells have their own section (Primary visual cortex, by layer), and an Arrange by menu sorts all neurons by brain area, cell type, layer or region, species, source archive or name; the choice is remembered.
+- Neurons home page search finds cells by area names and abbreviations (visual cortex, V1, VISp, striate, hippocampus, dentate, interneuron, layer 4 and more) and lists every match. Visual cortex cells have their own section (Primary visual cortex, by layer), and an Arrange by menu sorts all neurons by brain area, cell type, layer or region, species, source archive or name; the choice is remembered.
 - New page evoked-lessons.html: six mini lessons on the Berkes 2011 methods (array, voltage to spikes, screen, gratings, block noise, binary words), each a picture, then an animated or interactive segment (threshold detection with hits and misses, drifting grating set, noise at 75 Hz, screen geometry, words per channel count), then a note for the re-analysis. Realistic method snippets added to the figures page.
 - Closing a section with its dot now brings that section's title to the top of the screen.
 - Spontaneous vs evoked page: long sections (estimator, m-test, temporal correlations, stochastic dynamics, Berkes vs self-consistent theory, how the result has held up, re-analysis) show a short version with a Learn more button to a page of their own; closing a section keeps it centred on screen.
