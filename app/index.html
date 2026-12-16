@@ -26,6 +26,9 @@ h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.1}
 .sugg button[aria-selected="true"],.sugg button:hover{background:var(--code)}
 .sugg small{color:var(--muted);margin-left:auto;font-family:var(--f-mono);font-size:11px}
 .jump{display:flex;flex-wrap:wrap;gap:6px}
+.sortbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 -4px;font-size:14px}
+.sortbar label{color:var(--muted)}
+.sortbar select{font:inherit;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
 .jump a{font-size:13px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:var(--surface)}
 .jump a span{color:var(--muted);font-family:var(--f-mono);font-size:11px;margin-left:3px}
 .wrap > main{width:100%}
@@ -252,7 +255,16 @@ aside.side > *{flex:none}
     </div>
   </div>
   <section class="qhome" id="qhome" aria-label="Start from a question"><h2>Start from a question <a href="docs.html#questions" style="font-weight:500;text-transform:none;letter-spacing:0;margin-left:6px">all questions, explained →</a><a href="compartments.html" style="font-weight:500;text-transform:none;letter-spacing:0;margin-left:10px">1 vs 2 vs thousands of compartments →</a></h2><div class="qs" id="qhs"></div></section>
-  <nav class="jump" id="jump" aria-label="Regions"></nav>
+  <div class="sortbar"><label for="sortby">Arrange neurons by</label>
+    <select id="sortby">
+      <option value="area">Brain area</option>
+      <option value="type">Cell type</option>
+      <option value="layer">Cortical layer or hippocampal region</option>
+      <option value="species">Species</option>
+      <option value="source">Source archive</option>
+      <option value="name">Name, A to Z</option>
+    </select></div>
+  <nav class="jump" id="jump" aria-label="Groups"></nav>
   <main id="list"></main>
 </div>
 
@@ -344,20 +356,39 @@ const ORDER = ["Dentate gyrus", "CA3", "CA2", "CA1", "Subiculum", "Entorhinal co
 const SYS = ["Hippocampal formation", "Beyond the hippocampus"];
 const thumb = c => { const t = c.thumb || {}; return `<svg viewBox="0 0 100 100" aria-hidden="true">${t.x ? `<path d="${t.x}" class="ax"/>` : ""}${t.b ? `<path d="${t.b}" class="ba"/>` : ""}${t.a ? `<path d="${t.a}" class="ap"/>` : ""}${t.s ? `<circle cx="${t.s[0]}" cy="${t.s[1]}" r="2.2" class="so"/>` : ""}</svg>`; };
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const isV1 = c => /^v1-/.test(c.id) || /visual cortex|VISp|\bV1\b/i.test(c.layer || "") || /^V1 /.test(c.name || "");
+const v1Layer = c => { const m = /layers? (2\/3|\d[ab]?)/i.exec(c.layer || c.name || ""); return m ? "Layer " + m[1] : "V1, layer not given"; };
+const kind = c => /interneuron|basket|PV|SST|O-LM|bistrat|axo-axonic|chandelier|ivy|neurogliaform/i.test((c.group || "") + " " + (c.name || "")) ? "Interneurons" : "Principal cells (pyramidal, granule and others)";
+const ARR = {
+  area: c => isV1(c) ? ["Primary visual cortex (V1)", v1Layer(c)] : [c.system || "Other", c.region || "Other"],
+  type: c => [kind(c), isV1(c) ? "V1" : c.region || "Other"],
+  layer: c => isV1(c) ? ["Visual cortex by layer", v1Layer(c)] : [c.system === "Hippocampal formation" ? "Hippocampal formation by region" : "Other regions", c.region || "Other"],
+  species: c => [c.species || "Species not given", isV1(c) ? "V1" : c.region || "Other"],
+  source: c => [(c.prov || {}).archive || "Other source", isV1(c) ? "V1" : c.region || "Other"],
+  name: c => ["All neurons, A to Z", (c.name || "?")[0].toUpperCase()]};
+const SECT_ORDER = ["Hippocampal formation", "Primary visual cortex (V1)", "Beyond the hippocampus", "Principal cells (pyramidal, granule and others)", "Interneurons", "Hippocampal formation by region", "Visual cortex by layer", "Other regions"];
+let arrange = "area";
+try { arrange = localStorage.getItem("hs-arrange") || "area"; } catch (e) {}
+if (!ARR[arrange]) arrange = "area";
 function renderIndex() {
   renderQHome();
-  $("sub").innerHTML = `${D.cells.length} reconstructed neurons. Pick one to see it in 3D and simulate it. <a href="welcome.html">How hippsim works →</a>`;
-  const by = {};
-  D.cells.forEach(c => ((by[c.system] = by[c.system] || {})[c.region] = by[c.system][c.region] || []).push(c));
-  const regs = s => Object.keys(by[s] || {}).sort((a, b) => ((ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99)) || a.localeCompare(b));
-  $("jump").innerHTML = SYS.flatMap(s => regs(s).map(r => `<a href="#r-${slug(r)}">${esc(r)}<span>${by[s][r].length}</span></a>`)).join("");
-  $("list").innerHTML = SYS.filter(s => by[s]).map(s => `<section class="sys"><h2>${esc(s)}</h2>${regs(s).map(r => {
+  $("sub").innerHTML = `${D.cells.length} reconstructed neurons (${D.cells.filter(isV1).length} from visual cortex). Pick one to see it in 3D and simulate it. <a href="welcome.html">How hippsim works →</a>`;
+  $("sortby").value = arrange;
+  const by = {}, key = ARR[arrange];
+  D.cells.forEach(c => { const [s, r] = key(c); ((by[s] = by[s] || {})[r] = by[s][r] || []).push(c); });
+  const so = s => (SECT_ORDER.indexOf(s) + 1 || 50);
+  const sects = Object.keys(by).sort((a, b) => so(a) - so(b) || a.localeCompare(b));
+  const regs = s => Object.keys(by[s]).sort((a, b) => ((ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99)) || a.localeCompare(b, undefined, {numeric: true}));
+  const gid = (s, r) => "r-" + slug(s + "-" + r);
+  $("jump").innerHTML = sects.flatMap(s => regs(s).map(r => `<a href="#${gid(s, r)}">${esc(sects.length > 1 && arrange !== "area" ? r + " · " + s.split(" (")[0] : r)}<span>${by[s][r].length}</span></a>`)).join("");
+  $("list").innerHTML = sects.map(s => `<section class="sys"><h2>${esc(s)}</h2>${regs(s).map(r => {
     const gk = g => /^Pyramidal|principal/i.test(g) ? 0 : 1;                       // principal cells first, then interneurons
     const cells = by[s][r].sort((a, b) => gk(a.group) - gk(b.group) || a.group.localeCompare(b.group) || a.name.localeCompare(b.name) || (a.code || "").localeCompare(b.code || ""));
-    return `<div class="reg" id="r-${slug(r)}"><h3>${esc(r)} <span>${cells.length}</span></h3><div class="grid">${cells.map(c =>
+    return `<div class="reg" id="${gid(s, r)}"><h3>${esc(r)} <span>${cells.length}</span></h3><div class="grid">${cells.map(c =>
       `<button class="cell" data-id="${esc(c.id)}" title="${esc(c.name)} · ${esc(c.species)}">${thumb(c)}<b>${esc(c.name)}</b><span class="mono">${esc(c.code || c.id)}</span></button>`).join("")}</div></div>`;
   }).join("")}</section>`).join("");
 }
+$("sortby").addEventListener("change", e => { arrange = e.target.value; try { localStorage.setItem("hs-arrange", arrange); } catch (er) {} renderIndex(); });
 $("list").addEventListener("click", e => { const b = e.target.closest(".cell"); if (b) open(b.dataset.id); });
 
 /* search with suggestions: type, arrows, Enter opens */

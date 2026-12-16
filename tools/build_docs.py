@@ -600,6 +600,7 @@ def main() -> None:
     (SITE / "compartments.html").write_text(compartments_page(APP_HEAD, APP_TAIL))
     (SITE / "evoked-spontaneous.html").write_text(evoked_page(APP_HEAD, APP_TAIL))
     (SITE / "literature-figures.html").write_text(figures_page(APP_HEAD, APP_TAIL))
+    (SITE / "evoked-lessons.html").write_text((ROOT / "tools/evoked_lessons_template.html").read_text().replace("__APP_HEAD__", APP_HEAD).replace("__APP_TAIL__", APP_TAIL))
     for f in sorted((ROOT / "tools/evoked_learn").glob("*.html")):   # "Learn more" pages of the explorer
         (SITE / f"evoked-learn-{f.stem}.html").write_text(f.read_text().replace("__APP_HEAD__", APP_HEAD).replace("__APP_TAIL__", APP_TAIL))
     shutil.copytree(ROOT / "docs/figures/berkes2011", SITE / "img/berkes2011", dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.md"))

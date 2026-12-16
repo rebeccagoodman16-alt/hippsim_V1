@@ -184,6 +184,7 @@
 .ev .secbody p,.ev .secbody li{max-width:72ch}
 .ev .secbody .two p,.ev .secbody .two li{max-width:none}
 .ev section.s{scroll-margin-top:12px}
+@media(max-width:1000px){.ev section.s{scroll-margin-top:60px}}
 </style>
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'}};</script>
 <script src="vendor/mathjax/tex-svg.js" async></script>
@@ -196,7 +197,7 @@
 <div class="facts">
  <div><b>16</b>ferrets</div><div><b>4</b>age groups, P29–151</div><div><b>16</b>electrodes in V1 L2/3</div><div><b>2 ms</b>binary words</div><div><b>4</b>conditions × 25 min</div><div><b>ρ = −0.70</b>KL falls with age</div>
 </div>
-<div class="row"><button class="secbtn" id="openall" type="button">Expand all</button><button class="secbtn" id="closeall" type="button">Collapse all</button><a class="secbtn figlink" href="literature-figures.html">Figures from the literature →</a></div>
+<div class="row"><button class="secbtn" id="openall" type="button">Expand all</button><button class="secbtn" id="closeall" type="button">Collapse all</button><a class="secbtn figlink" href="evoked-lessons.html">Methods in mini lessons →</a><a class="secbtn figlink" href="literature-figures.html">Figures from the literature →</a></div>
 </div></section><div class="part-h">Theory</div>
 <section class="s" id="theory"><details class="sec" open><summary><h2>Bayesian framework: spontaneous activity as the prior</h2></summary>
 <div class="secbody"><p>Perception can be read as probabilistic inference: the brain combines what the senses report with what it expects. For a latent cause \(z\) of the sensory input \(s\),</p>
@@ -1029,7 +1030,7 @@ document.getElementById('closeall').addEventListener('click',()=>secs().forEach(
 const openTo=id=>{const el=document.getElementById(id);const d=el&&el.querySelector('details.sec');if(d)d.open=true};
 document.querySelectorAll('.sidenav a').forEach(a=>a.addEventListener('click',()=>openTo(a.getAttribute('href').slice(1))));
 if(location.hash)openTo(location.hash.slice(1));
-document.querySelectorAll('.closedot').forEach(b=>b.addEventListener('click',()=>{const d=b.closest('details.sec');d.open=false;d.querySelector('summary').scrollIntoView({block:'center'})}));
+document.querySelectorAll('.closedot').forEach(b=>b.addEventListener('click',()=>{const d=b.closest('details.sec');d.open=false;d.closest('section.s').scrollIntoView({block:'start'})}));
 secs().forEach(d=>d.addEventListener('toggle',()=>{if(d.open)window.dispatchEvent(new Event('resize'))}));
 const links=[...document.querySelectorAll('.sidenav a')],io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});
 document.querySelectorAll('section.s').forEach(s=>io.observe(s));

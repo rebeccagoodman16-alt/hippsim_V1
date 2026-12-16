@@ -168,6 +168,13 @@ __APP_HEAD__
 .ev .flowline li{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px;background:var(--panel)}
 .ev .flowline b{display:block;color:var(--a)}
 .ev mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.ev .lmrow{margin:16px 0 4px}
+.ev .learnmore{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1.5px solid var(--a);border-radius:999px;color:var(--a);text-decoration:none;font-size:15px;font-weight:600}
+.ev .learnmore::after{content:"→"}
+.ev .learnmore:hover{background:var(--a);color:#fff}
+.ev .deep{max-width:1100px;margin:0 auto;padding:24px max(3vw,16px) 60px}
+.ev .deep h1{font-size:clamp(28px,3.6vw,42px);line-height:1.1;margin:8px 0 18px}
+.ev .deep .crumb a{color:var(--a)}
 .ev mjx-container[display="true"]{margin:12px 0!important;padding:2px 0}
 .ev .closedot{display:block;margin:14px auto 6px;width:44px;height:44px;border:0;background:transparent;cursor:pointer;position:relative;padding:0}
 .ev .closedot::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--a);transition:transform .15s}
@@ -177,6 +184,7 @@ __APP_HEAD__
 .ev .secbody p,.ev .secbody li{max-width:72ch}
 .ev .secbody .two p,.ev .secbody .two li{max-width:none}
 .ev section.s{scroll-margin-top:12px}
+@media(max-width:1000px){.ev section.s{scroll-margin-top:60px}}
 </style>
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
@@ -189,7 +197,7 @@ __APP_HEAD__
 <div class="facts">
  <div><b>16</b>ferrets</div><div><b>4</b>age groups, P29–151</div><div><b>16</b>electrodes in V1 L2/3</div><div><b>2 ms</b>binary words</div><div><b>4</b>conditions × 25 min</div><div><b>ρ = −0.70</b>KL falls with age</div>
 </div>
-<div class="row"><button class="secbtn" id="openall" type="button">Expand all</button><button class="secbtn" id="closeall" type="button">Collapse all</button><a class="secbtn figlink" href="literature-figures.html">Figures from the literature →</a></div>
+<div class="row"><button class="secbtn" id="openall" type="button">Expand all</button><button class="secbtn" id="closeall" type="button">Collapse all</button><a class="secbtn figlink" href="evoked-lessons.html">Methods in mini lessons →</a><a class="secbtn figlink" href="literature-figures.html">Figures from the literature →</a></div>
 </div></section><div class="part-h">Theory</div>
 <section class="s" id="theory"><details class="sec" open><summary><h2>Bayesian framework: spontaneous activity as the prior</h2></summary>
 <div class="secbody"><p>Perception can be read as probabilistic inference: the brain combines what the senses report with what it expects. For a latent cause \(z\) of the sensory input \(s\),</p>
@@ -394,29 +402,7 @@ __APP_HEAD__
 </div>
 <button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <section class="s" id="estimator"><details class="sec"><summary><h2>Estimating from samples: Dirichlet prior and extrapolation</h2></summary>
-<div class="secbody"><p>With 65,536 possible words, many are seen rarely or never; plugging raw frequencies \(\hat p_j=n_j/T\) into the KL gives zeros in denominators and a large bias.</p>
-<div class="two">
- <div>
-  <h3>Dirichlet prior and posterior</h3>
-  <p>The word probabilities \(\mathbf\pi=(\pi_1,\dots,\pi_K)\), \(\pi_j\ge0,\ \sum_j\pi_j=1\), get a Dirichlet prior</p>
-  \[ p(\mathbf\pi\mid\mathbf\alpha)=\frac{\Gamma(\alpha_0)}{\prod_j\Gamma(\alpha_j)}\prod_j\pi_j^{\alpha_j-1},\quad \alpha_0=\textstyle\sum_j\alpha_j \]
-  <p>with \(\mathbb E[\pi_i]=\alpha_i/\alpha_0\), \(\operatorname{Var}(\pi_i)=\alpha_i(\alpha_0-\alpha_i)/[\alpha_0^2(\alpha_0+1)]\) and \(\operatorname{Cov}(\pi_i,\pi_j)=-\alpha_i\alpha_j/[\alpha_0^2(\alpha_0+1)]\), negative because the probabilities sum to one. It is conjugate to the counts: \(\mathbf\pi\mid\mathbf n\sim\mathrm{Dirichlet}(\mathbf\alpha+\mathbf n)\), with mean \((\alpha_j+n_j)/(\alpha_0+T)\). The paper and its code use \(\alpha_j=1\) for every word.</p>
-  <h3>Posterior-mean KL</h3>
-  <p>The estimate is the KL averaged over both posteriors, \(\widehat D=\mathbb E_{\pi^{(1)},\pi^{(2)}\mid\text{data}}\big[D_{\mathrm{KL}}(\pi^{(1)}\|\pi^{(2)})\big]\), which has a closed form with digamma functions. It is not the KL between the two posterior means.</p>
- </div>
- <figure><svg id="vz-dir" class="vz" role="img" aria-label="Dirichlet prior and posterior on three categories"></svg><figcaption>Three categories for illustration: samples from the prior Dirichlet(1,1,1) spread over the simplex; after counts (12, 5, 3) the posterior Dirichlet(13,6,4) concentrates. The real analysis has 65,536 categories.</figcaption></figure>
-</div>
-<div class="two">
- <div>
-  <h3>Extrapolation to infinite data</h3>
-  <p>The estimate is computed on all words, on halves and on quarters (shuffled first), and fitted as</p>
-  \[ \widehat D(T')=\beta_0+\frac{\beta_1}{T'}+\frac{\beta_2}{T'^2},\qquad D_\infty=\beta_0 \]
-  <p>a quadratic in \(1/T'\), no higher terms (Eqs. S14–S15). 750,000 words at 2 ms are 25 min of recording.</p>
-  <div class="tbl"><table><thead><tr><th>Validation (Fig. S4a)</th><th>Value</th></tr></thead><tbody><tr><td>States</td><td>65,536</td></tr><tr><td>Distributions</td><td>2, drawn from Dirichlet with all α = 1</td></tr><tr><td>Samples each</td><td>750,000</td></tr><tr><td>Error</td><td>−0.003 ± 0.3% over 197 runs</td></tr></tbody></table></div>
- </div>
- <figure><svg id="vz-ext" class="vz" role="img" aria-label="Estimates at N/4, N/2 and N with the fitted curve extrapolated to infinite data"></svg><figcaption>Estimates on quarters, halves and all of the data (dots), the quadratic through them, and its value at infinite data, β₀. Illustrative numbers.</figcaption></figure>
-</div>
-<h3>Try the estimator</h3>  <div class="est" style="border-top:0">
+<div class="secbody"><p>With 65,536 possible words, many are seen rarely or never; plugging raw frequencies \(\hat p_j=n_j/T\) into the KL gives zeros in denominators and a large bias.</p><p>The paper's estimator puts a Dirichlet prior (α = 1) on the word probabilities, averages the KL over both posteriors, and extrapolates estimates from all, half and a quarter of the words to infinite data; it was validated at 2<sup>16</sup> words × 750,000 samples.</p><h3>Try the estimator</h3>  <div class="est" style="border-top:0">
    <div class="ctl2"><label for="estn">Words sampled from each distribution</label><output id="estno"></output><input id="estn" type="range" min="0" max="4" step="1" value="1"></div>
    <button class="btn" id="estgo" type="button">Draw a new sample</button>
    <div class="figs">
@@ -426,7 +412,7 @@ __APP_HEAD__
    </div>
    <p class="note">Berkes estimator: Dirichlet posterior with α = 1, posterior-mean KL, computed on N, N/2 and N/4 words and extrapolated to infinite N, as in neuro-kl (github.com/pberkes/neuro-kl). Plug-in: observed frequencies, words seen in only one sample dropped.</p>
   </div>
-<p class="note">The estimator demo samples from the distributions in Spatial correlations below; change the age or surrogate there and draw again.</p></div>
+<p class="lmrow"><a class="learnmore" href="evoked-learn-estimator.html">Learn more</a></p></div>
 <button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <section class="s" id="spatial"><details class="sec"><summary><h2>Spatial correlations: the factorized surrogate</h2></summary>
 <div class="secbody"><p>To ask whether the match rests on how channels fire together, each condition's distribution is compared with a <b>factorized surrogate</b> that keeps each channel's rate and removes every dependency between channels (Eq. S2):</p>
@@ -459,17 +445,6 @@ __APP_HEAD__
 <section class="s" id="temporal"><details class="sec"><summary><h2>Temporal correlations: transitions between words</h2></summary>
 <div class="secbody"><p>Words also depend on earlier words. The analysis compares joint distributions of word pairs a lag \(\tau\) apart, \(P_a(\mathbf x_{t+\tau},\mathbf x_t)\). With 16 channels that is \(2^{16}\times2^{16}=2^{32}\approx4.3\) billion pairs, so every second electrode was used: 8 channels give \(2^8\times2^8=2^{16}\) pairs, as many as single 16-channel words. The temporal surrogate keeps the spatial structure at each time and removes dependence across time (Eq. S3):</p>
 \[ \widetilde P_a(\mathbf x_{t+\tau},\mathbf x_t)=P_a(\mathbf x_{t+\tau})\,P_a(\mathbf x_t) \]
-<div class="two">
- <div>
-  <h3>Chain rule: what the joint KL contains</h3>
-  <p>By the chain rule of KL divergence, the divergence between joint distributions is the static divergence plus the expected divergence of the transitions:</p>
-  \[ \begin{aligned} D_{\mathrm{KL}}(P_{\text{joint}}\|Q_{\text{joint}}) &= D_{\mathrm{KL}}(P_{\text{static}}\|Q_{\text{static}})\\ &\quad+\mathbb E_{\mathbf x_t\sim P}\big[D_{\mathrm{KL}}\big(P(\cdot\mid\mathbf x_t)\,\|\,Q(\cdot\mid\mathbf x_t)\big)\big] \end{aligned} \]
-  <p class=\"note\">\(P(\cdot\mid\mathbf x_t)\) is the distribution of the word \(\tau\) later, given the word at \(t\).</p>
-  <p>so subtracting the static term isolates the dynamics. Two networks can match in their word distributions and still differ in transitions, autocorrelations and power spectra.</p>
-  <p class="note">The identity is standard; whether the paper subtracted the static term in this way was not checked against the supplement.</p>
- </div>
- <figure><svg id="vz-chain" class="vz" style="height:156px" role="img" aria-label="Joint KL split into a static part and a transition part"></svg><figcaption>The joint divergence splits into a static part and a transition part: two networks with the same words can still differ in the second.</figcaption></figure>
-</div>
 <p>In the paper, the match of transitions improved with age (ρ = −0.72, P &lt; 0.003), with temporal correlations strong up to about 20 ms in adults.</p><div class="toy" id="tdemo">
  <div>
   <h3>Try it: structure in time (Fig. 3C–D)</h3>
@@ -488,7 +463,7 @@ __APP_HEAD__
   <p class="note">Mutual information between the word at time t and at t + lag: how much the past still tells about the present.</p>
  </div>
 </div>
-</div>
+<p class="lmrow"><a class="learnmore" href="evoked-learn-temporal.html">Learn more</a></p></div>
 <button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <section class="s" id="mds"><details class="sec"><summary><h2>Multidimensional scaling (Fig. 4B)</h2></summary>
 <div class="secbody"><div class="two">
@@ -514,19 +489,7 @@ __APP_HEAD__
 </div></div>
 <button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <section class="s" id="test"><details class="sec"><summary><h2>Group test: the m-test</h2></summary>
-<div class="secbody"><div class="two">
- <div>
-  <p>The question: are two small groups of per-animal KL values from one population? With 2 to 6 animals per group and unequal spreads, a t-test has little power, so the authors built a test from Bayesian model selection. The values are shifted and rescaled to mean 0 and variance 1; the models describe these values, not the 65,536-word distributions.</p>
-  <div class="tbl"><table><thead><tr><th>Model</th><th>Means</th><th>Variances</th></tr></thead><tbody><tr><td>M0 (null)</td><td>shared</td><td>shared</td></tr><tr><td>M1</td><td>separate</td><td>shared</td></tr><tr><td>M2</td><td>separate</td><td>separate</td></tr></tbody></table></div>
-  <p>Each model's evidence integrates over its parameters,</p>
-  \[ P(y\mid M_k)=\int P(y\mid\theta_k,M_k)\,P(\theta_k\mid M_k)\,d\theta_k \]
-  <p>which penalizes needless flexibility (Bayesian Occam's razor), with a strength set by the priors. The statistic is the larger Bayes factor against the null,</p>
-  \[ m=\max\Big\{\frac{P(y\mid M_1)}{P(y\mid M_0)},\ \frac{P(y\mid M_2)}{P(y\mid M_0)}\Big\} \]
-  \[ p=P(m>m_{\text{obs}}\mid M_0) \]
-  <p>and its significance comes from a null distribution simulated under M0 for each pair of group sizes: Bayesian evidence, frequentist calibration. The p-value is not the probability that M0 is true. Type I error: rejecting a true M0; Type II: missing a real difference; power = 1 − Type II rate.</p>
- </div>
- <figure><svg id="vz-models" class="vz" role="img" aria-label="Three models as Gaussian pairs"></svg><figcaption>M0 one Gaussian; M1 two means, one width; M2 two means, two widths.</figcaption></figure>
-</div><h3>Try it</h3><p>The preset uses Table S1's adult group sizes with simulated values; move the sliders and the fits, marginal likelihoods, statistic and P-value update. In the paper, movie vs noise gave m = 16.47 (log m = 2.80, P &lt; 0.05) and movie vs gratings m = 943.07 (log m = 6.85, P &lt; 0.002).</p>
+<div class="secbody"><p>Are two small groups of per-animal values from one population? The m-test compares three models (one Gaussian; two means; two means and two spreads) by their Bayesian evidence, takes the larger Bayes factor against the null, m, and calibrates it on datasets simulated under the null. In the paper, movie vs noise gave m = 16.47 (P &lt; 0.05) and movie vs gratings m = 943.07 (P &lt; 0.002).</p><h3>Try it</h3>
 <div class="top">
  <div>
   <div class="tabs" role="group" aria-label="Hypothesis shown">
@@ -562,17 +525,7 @@ __APP_HEAD__
  </div>
 </div>
 <p class="note">Validation in the paper (Fig. S4, 50,000 runs): at a fixed 5% Type I error, the m-test missed up to 25% fewer real differences than a t-test, and at most 1% more when the two variances were equal. Values are simulated, not the paper's data. Monte Carlo: 4,000 prior draws per model; 400 null datasets per pair of group sizes.</p>
-<h3>Priors</h3>
-<p>Each mean's prior is centred on its sample mean with variance 1/N (SD = s.e.m. = 1/√N). M0 pools both groups, so its prior is the narrowest. SD priors are flat; the bound drops from 3 to 1 for single groups, which cannot spread more than the pooled, unit-SD data.</p>
-<div class="two">
- <div><svg id="pm" role="img" aria-label="Priors over the means"></svg><div class="eq">µ₀ ~ N(ȳ, 1/N); µ₁ ~ N(ȳ⁽¹⁾, 1/N₁); µ₂ ~ N(ȳ⁽²⁾, 1/N₂) &nbsp;(Eqs. S25, S27–S31; second argument is a variance)</div></div>
- <div><svg id="ps" role="img" aria-label="Priors over the standard deviations"></svg><div class="eq">σ₀ ~ U(ε, 3); σ₁₂, σ₁, σ₂ ~ U(ε, 1); ε = 10⁻³ &nbsp;(Eqs. S26, S29, S32–S33)</div></div>
-</div>
-<h3>Null distribution</h3>
-<p>m is the larger Bayes factor, M1:M0 or M2:M0 (Eq. S21). Simulating datasets from M0 with the same group sizes gives its null distribution; P is the share at or above the observed value (Eq. S22).</p>
-<svg id="nh" role="img" aria-label="Histogram of log m under the null with the observed value" style="width:100%;height:260px;display:block"></svg>
-<p class="note">Source: Berkes, Orbán, Lengyel &amp; Fiser (2011) Science 331:83, Supporting Online Material, Eqs. S16–S33. Data shifted and rescaled to mean 0, variance 1 before testing.</p>
-</div>
+<p class="lmrow"><a class="learnmore" href="evoked-learn-test.html">Learn more</a></p></div>
 <button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <div class="part-h">Results</div>
 <section class="s" id="results"><details class="sec"><summary><h2>Results figure by figure</h2></summary>
@@ -587,87 +540,19 @@ __APP_HEAD__
 <button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <div class="part-h">Context</div>
 <section class="s" id="debate"><details class="sec"><summary><h2>How the result has held up</h2></summary>
-<div class="secbody">
-<p>The match itself is well established; what it means is not. A learned internal model predicts it, but so does a network whose population-rate dynamics change with development, with no learning at all. Any replication therefore needs a population-rate surrogate, not only the factorized one of Fig. 3.</p>
-<ol class="lit">
-<li class="v-prior"><span class="yr">2004</span><div><span class="tag">Earlier work</span> <b><a href="https://doi.org/10.1038/nature02907" target="_blank" rel="noopener">Fiser et al., Nature</a></b> <span class="nr">(abstract only)</span><br><span class="prep">Ferret V1, awake, across development</span><p>Spontaneous correlations changed only slightly with visual input at every age; long correlations in young animals gave way to 4–8 Hz oscillations by P83–90.</p></div></li>
-<li class="v-supports"><span class="yr">2011</span><div><span class="tag">Supports</span> <b><a href="https://doi.org/10.1126/science.1195870" target="_blank" rel="noopener">Berkes et al., Science</a></b><br><span class="prep">Ferret V1, awake, 16 animals</span><p>KL[aEA ‖ SA] fell with age; the match needed spatial correlations and was best for natural movies.</p></div></li>
-<li class="v-challenges"><span class="yr">2012</span><div><span class="tag">Challenges</span> <b><a href="https://doi.org/10.1523/JNEUROSCI.1831-12.2012" target="_blank" rel="noopener">Okun et al., J Neurosci</a></b><br><span class="prep">Rat A1, cat V1, anaesthetised; random network model</span><p>Word distributions were dominated by each unit's rate and the population-rate distribution; a 2N-parameter model reproduced the KL pattern, including SA closer to movies than gratings. A non-plastic network turned a mismatch into a match by raising drive and weakening adaptation.</p></div></li>
-<li class="v-debate"><span class="yr">2013</span><div><span class="tag">Debate</span> <b>Fiser et al.; Okun et al., arXiv exchange</b> <span class="nr">(abstract only)</span><br><span class="prep">Commentary</span><p>Berkes's group argued the right controls separate the explanations (arXiv:1301.6554); Okun's replied that a match from shared connectivity and population dynamics is no evidence of a learned model (arXiv:1303.3287). Neither side replicated the ferret experiment.</p></div></li>
-<li class="v-supports"><span class="yr">2016</span><div><span class="tag">Supports</span> <b><a href="https://doi.org/10.1016/j.neuron.2016.09.038" target="_blank" rel="noopener">Orbán et al., Neuron</a></b><br><span class="prep">Sampling model of V1 (Gaussian scale mixture)</span><p>A sampling-based model accounted for noise, signal and spontaneous correlations and reproduced the spontaneous–evoked match for natural images, not for noise or gratings.</p></div></li>
-<li class="v-context"><span class="yr">2018</span><div><span class="tag">Context</span> <b><a href="https://doi.org/10.1038/s41593-018-0247-5" target="_blank" rel="noopener">Smith et al., Nat Neurosci</a></b><br><span class="prep">Ferret V1, before eye opening, imaging</span><p>Spontaneous activity was already modular from P21 and predicted the later orientation map 5–10 days ahead; it survived retinal and LGN silencing, pointing to an intracortical origin.</p></div></li>
-<li class="v-supports"><span class="yr">2020</span><div><span class="tag">Supports</span> <b><a href="https://doi.org/10.1038/s41593-020-0671-1" target="_blank" rel="noopener">Echeveste et al., Nat Neurosci</a></b><br><span class="prep">E–I circuit trained to sample</span><p>Reproduced stimulus-modulated variability, onset transients and gamma; at zero contrast its posterior equals the prior, so its spontaneous activity samples the prior by construction.</p></div></li>
-<li class="v-challenges"><span class="yr">2021</span><div><span class="tag">Challenges</span> <b><a href="https://doi.org/10.7554/eLife.61942" target="_blank" rel="noopener">Avitan et al., eLife</a></b><br><span class="prep">Larval zebrafish tectum, 4–15 dpf</span><p>Spontaneous and evoked patterns became less similar with age and evoked activity stayed higher-dimensional; Berkes's KL measure was not computed.</p></div></li>
-<li class="v-supports"><span class="yr">2025</span><div><span class="tag">Supports</span> <b><a href="https://doi.org/10.1038/s41593-024-01857-3" target="_blank" rel="noopener">Trägenap et al., Nat Neurosci</a></b><br><span class="prep">Ferret V1 across eye opening, imaging</span><p>Evoked patterns started distinct from spontaneous ones, then became reliable and several-fold more aligned with them within a week of experience; binocular lid suture blocked the increase.</p></div></li>
-</ol>
-<div class="take">
- <div><b>Still open</b>No public dataset combines spikes, darkness, natural movies and a developmental series; Berkes's recordings are not public.</div>
- <div><b>For a re-analysis</b>Match sample sizes across conditions (the KL estimator was validated at 2¹⁶ words × 750,000 samples) and add a surrogate that keeps each unit's rate and the population-rate distribution.</div>
- <div><b>Measures differ</b>Mammalian studies point to convergence with experience, the fish study to divergence, with different measures, species and circuits.</div>
-</div>
-<p class="note">Read as full text, through an automatic summary: Berkes 2011 and its supplement, Okun 2012, Orbán 2016, Smith 2018, Echeveste 2020, Avitan 2021, Trägenap 2025 (bioRxiv version). Abstract only: Fiser 2004 and the 2013 arXiv exchange. Check exact numbers against each paper.</p>
-</div>
+<div class="secbody"><p>The match itself is well established; what it means is not. A learned internal model predicts it, but so does a network whose population-rate dynamics change with development, with no learning at all. Any replication therefore needs a population-rate surrogate, not only the factorized one of Fig. 3.</p><p class="lmrow"><a class="learnmore" href="evoked-learn-debate.html">Learn more</a></p></div>
 <button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <div class="part-h">Your research</div>
 <section class="s" id="dynamics"><details class="sec"><summary><h2>Stochastic neural dynamics</h2></summary>
-<div class="secbody"><p class="note">Background for the self-consistent network work, separate from the Berkes methods.</p>
-<div class="two">
- <div>
-  <h3>Synaptic input as mean plus fluctuation</h3>
-  \[ I(t)=\mu+\eta(t),\quad \mathbb E[\eta]=0,\quad C_\eta(\tau)=\mathbb E[\eta(t)\eta(t+\tau)],\quad C_\eta(0)=\sigma^2 \]
-  <p><b>White noise</b> has no correlation at non-zero lag and a flat spectrum (the diffusion approximation of Brunel's network). <b>Coloured noise</b> is correlated in time, with a frequency-dependent spectrum (the self-consistent fluctuations of Dummer et al.). Gaussianity is about amplitudes and colour about time: separate properties.</p>
- </div>
- <figure><svg id="vz-noise" class="vz" role="img" aria-label="White and coloured noise traces and their spectra"></svg><figcaption>White noise and Ornstein–Uhlenbeck noise (τc = 10 ms) of equal variance, and their power spectra. Simulated.</figcaption></figure>
-</div>
-<div class="two">
- <div>
-  <h3>Fokker–Planck equation</h3>
-  <p>For \(dV=A(V)\,dt+\sqrt{B(V)}\,dW_t\), the voltage density evolves as</p>
-  \[ \frac{\partial P}{\partial t}=-\frac{\partial}{\partial V}\big(A P\big)+\frac12\frac{\partial^2}{\partial V^2}\big(B P\big) \]
-  <p>with probability flux \(J(V,t)=A(V)P(V,t)-\tfrac12\,\partial_V\big[B(V)P(V,t)\big]\). For an integrate-and-fire neuron the firing rate is the flux through threshold, \(\nu(t)=J(V_{\text{th}},t)\); the reset re-injects that flux, which enters as boundary conditions.</p>
- </div>
- <figure><svg id="vz-fp" class="vz" role="img" aria-label="Stationary voltage density with threshold and reset"></svg><figcaption>Stationary voltage density of a leaky integrate-and-fire neuron driven by white noise: absorbed at threshold, re-injected at reset. Simulated histogram.</figcaption></figure>
-</div>
-<div class="two">
- <div>
-  <h3>Markovian embedding</h3>
-  <p>With coloured input, voltage alone is not Markovian. Exponentially correlated noise is an Ornstein–Uhlenbeck process,</p>
-  \[ d\eta=-\frac{\eta}{\tau_c}\,dt+\sqrt{\frac{2\sigma_\eta^2}{\tau_c}}\,dW_t \]
-  <p>so the state becomes \((V,\eta)\) and the density \(P(V,\eta,t)\) obeys a two-dimensional Fokker–Planck equation. Not every coloured noise has an exact finite-dimensional embedding.</p>
-  <h3>Mean-driven and fluctuation-driven firing</h3>
-  <p>When the mean input alone would hold the voltage below threshold, spikes come from fluctuations crossing it: the fluctuation-driven regime of balanced networks in the asynchronous irregular state. When the mean is above threshold, firing is regular and mean-driven.</p>
- </div>
- <figure><svg id="vz-drive" class="vz" role="img" aria-label="Mean-driven and fluctuation-driven voltage traces"></svg><figcaption>Leaky integrate-and-fire voltage with a suprathreshold mean (regular, mean-driven) and a subthreshold mean plus noise (irregular, fluctuation-driven). Simulated.</figcaption></figure>
-</div></div>
+<div class="secbody"><p>Background for the self-consistent network work, separate from the Berkes methods: synaptic input as a mean plus fluctuations, white vs coloured noise, the Fokker–Planck equation for the voltage density and its flux, Markovian embedding of coloured noise, and mean- vs fluctuation-driven firing.</p><p class="lmrow"><a class="learnmore" href="evoked-learn-dynamics.html">Learn more</a></p></div>
 <button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <section class="s" id="bridge"><details class="sec"><summary><h2>Berkes meets self-consistent theory</h2></summary>
-<div class="secbody"><div class="tbl"><table class="stack"><thead><tr><th>Property</th><th>Berkes</th><th>Self-consistent framework</th></tr></thead><tbody>
-<tr><td>Mean firing rate</td><td>each channel's activity</td><td>stationary firing rate</td></tr>
-<tr><td>Population distributions</td><td>binary joint distributions</td><td>possible extension</td></tr>
-<tr><td>Temporal structure</td><td>transition probabilities</td><td>autocorrelation and power spectrum</td></tr>
-<tr><td>Spatial dependencies</td><td>evaluated explicitly</td><td>neglected in the independent-input approximation</td></tr>
-<tr><td>Similarity</td><td>KL divergence</td><td>agreement of rates and spectra</td></tr>
-<tr><td>Development</td><td>experimental age groups</td><td>possible changes in parameters or connectivity</td></tr></tbody></table></div>
-<div class="tbl"><table class="stack"><thead><tr><th>Berkes</th><th>Proposed extension</th></tr></thead><tbody>
-<tr><td>Ferret V1</td><td>mouse V1</td></tr><tr><td>Multi-unit channels</td><td>spike-sorted units (a channel is not a neuron)</td></tr><tr><td>Four age groups</td><td>age-dependent data, if available</td></tr><tr><td>Binary patterns</td><td>binary patterns and spike trains</td></tr><tr><td>KL divergence</td><td>KL and spectral comparisons</td></tr><tr><td>Spatial correlations</td><td>pairwise cross-correlations</td></tr><tr><td>Temporal transitions</td><td>autocorrelation and power spectral density</td></tr><tr><td>Experimental distributions</td><td>experimental vs simulated</td></tr></tbody></table></div>
-<h3>Workflow</h3>
+<div class="secbody"><h3>Workflow</h3>
 <ol class="flowline"><li><b>Data</b>Allen Neuropixels (experiment) and a recurrent spiking network (simulation)</li><li><b>Matched preprocessing</b>unit selection, recording length, 2 ms binning</li><li><b>Static statistics</b>rates, entropy, KL, sparseness</li><li><b>Temporal statistics</b>power spectrum, autocorrelation, transitions</li><li><b>Validation</b>how well simulated activity matches measured activity</li></ol>
-<p><b>Open question:</b> is agreement in firing rates and power spectra enough to reproduce the joint population statistics? Neither framework settles it.</p></div>
+<p><b>Open question:</b> is agreement in firing rates and power spectra enough to reproduce the joint population statistics? Neither framework settles it.</p><p class="lmrow"><a class="learnmore" href="evoked-learn-bridge.html">Learn more</a></p></div>
 <button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <section class="s" id="reanalysis"><details class="sec"><summary><h2>Re-analysis plan: the same pipeline on public adult mouse data</h2></summary>
-<div class="secbody">
-<p>Berkes's recordings are not public, so the pipeline is planned on the Allen Brain Observatory Neuropixels sessions, using hippsim's port of the authors' estimator. Adult animals only, so it can test Fig. 4 (movie vs gratings in adults), not the developmental trend of Fig. 2.</p>
-<div class="plan">
- <div><b>Units</b>16 V1 (VISp) units per session, layers 2/3 where the probe's CCF depth allows; the paper used multi-unit channels 200 µm apart.</div>
- <div><b>Conditions</b>Gray-screen spontaneous block (not darkness: a uniform screen, which the SOM's derivation also treats as a prior, S43–S46); natural movie; drifting gratings. No block-noise stimulus exists there.</div>
- <div><b>Words</b>Spikes binned at 2 ms and binarized; <code>spikes2states</code> to 16-bit states. Match lengths across conditions, ideally the paper's 750,000 words.</div>
- <div><b>Estimator</b><code>states2dict</code> and <code>kl_estimation</code> for KL[aEA ‖ SA] in bits/s; <code>h_estimation</code> for entropy. Baseline: movie against itself, contiguous halves.</div>
- <div><b>Surrogates</b>Factorized SA (<code>spikes2indep_dict</code>, Fig. 3A–B); time-shuffled transitions on 8 units (<code>states2transition_dict</code>, Fig. 3C–D); and a population-rate surrogate keeping each unit's rate and the population count in every bin (Okun 2012; <code>spikes2poprate_dict</code>).</div>
- <div><b>Statistics</b>One divergence per session; movie vs gratings with the m-test across sessions, as in Fig. 4.</div>
-</div>
-<p><b>Data length decides it.</b> On synthetic 16-unit data, two samples of the same process gave an extrapolated KL of about 212 bits/s from 2 min per condition and 19 bits/s from 10 min, against a true 0. The paper used 25 min (750,000 words) per condition; with shorter Allen blocks, use 8 units (256 words) or report the baseline beside every value.</p>
-<p class="note">Ready to run: <code>python tools/run_berkes_allen.py --list</code>, then <code>python tools/run_berkes_allen.py SESSION_ID</code> in the <code>allen</code> environment (pipeline in <code>hippsim/analysis/berkes_pipeline.py</code>). Stimulus names, block lengths and unit depths to be checked against each session's stimulus table in the AllenSDK before running. Code: <code>hippsim/analysis/neuro_kl.py</code>, tests <code>tools/test_neuro_kl.py</code>.</p>
-</div>
+<div class="secbody"><p>Berkes's recordings are not public, so the pipeline is planned on the Allen Brain Observatory Neuropixels sessions, using hippsim's port of the authors' estimator. Adult animals only, so it can test Fig. 4 (movie vs gratings in adults), not the developmental trend of Fig. 2.</p><p class="note">Ready to run: <code>python tools/run_berkes_allen.py --list</code>, then <code>python tools/run_berkes_allen.py SESSION_ID</code> in the <code>allen</code> environment (pipeline in <code>hippsim/analysis/berkes_pipeline.py</code>). Stimulus names, block lengths and unit depths to be checked against each session's stimulus table in the AllenSDK before running. Then combine sessions: <code>python tools/berkes_group_stats.py results/berkes_*.json --key movie.kl_aEA_SA</code> (Spearman age trend, m-test). Each run also gives transitions (Fig. 3C–D, every second unit, Eq. S3) and sparseness (Eqs. S34–S37). Code: <code>hippsim/analysis/neuro_kl.py</code>, <code>berkes_pipeline.py</code>, <code>berkes_stats.py</code>; tests in <code>tools/</code>.</p><p class="lmrow"><a class="learnmore" href="evoked-learn-reanalysis.html">Learn more</a></p></div>
 <button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <div class="part-h">Sources</div>
 <section class="s" id="refs"><details class="sec"><summary><h2>Sources</h2></summary>
@@ -791,7 +676,7 @@ function drawNull(){
  s+=`<text x="${pad.l-8}" y="${pad.t+6}" text-anchor="end">${Math.round(hm)}</text><text x="${pad.l-8}" y="${H-pad.b}" text-anchor="end">0</text><text transform="translate(14 ${(pad.t+H-pad.b)/2}) rotate(-90)" text-anchor="middle">datasets</text>`;
  el.innerHTML=s;
 }
-function draw(){drawFit();drawBars();drawPriors();drawNull()}
+function draw(){drawFit();drawBars();if($('pm'))drawPriors();if($('nh'))drawNull()}
 function labels(){$('o1').textContent=$('n1').value;$('o2').textContent=$('n2').value;$('o3').textContent=(+$('dm').value).toFixed(1);$('o4').textContent=(+$('sr').value).toFixed(2)}
 function update(){labels();sample();draw()}
 function preset(k){const v=P[k];$('n1').value=v[0];$('n2').value=v[1];$('dm').value=v[2];$('sr').value=v[3];seed=11;update()}
@@ -799,7 +684,7 @@ function preset(k){const v=P[k];$('n1').value=v[0];$('n2').value=v[1];$('dm').va
 $('preset').addEventListener('change',e=>preset(e.target.value));
 $('redraw').addEventListener('click',()=>{seed=(seed*7919+13)%100003;update()});
 [0,1,2].forEach(i=>$('t'+i).addEventListener('click',()=>{show=i;[0,1,2].forEach(j=>$('t'+j).setAttribute('aria-pressed',j===i));drawFit()}));
-const ro=new ResizeObserver(()=>{if(data)draw()});ro.observe($('fit'));ro.observe($('nh'));
+const ro=new ResizeObserver(()=>{if(data)draw()});ro.observe($('fit'));if($('nh'))ro.observe($('nh'));
 preset('adult');
 }
 </script>
@@ -1145,7 +1030,7 @@ document.getElementById('closeall').addEventListener('click',()=>secs().forEach(
 const openTo=id=>{const el=document.getElementById(id);const d=el&&el.querySelector('details.sec');if(d)d.open=true};
 document.querySelectorAll('.sidenav a').forEach(a=>a.addEventListener('click',()=>openTo(a.getAttribute('href').slice(1))));
 if(location.hash)openTo(location.hash.slice(1));
-document.querySelectorAll('.closedot').forEach(b=>b.addEventListener('click',()=>{const d=b.closest('details.sec');d.open=false;const s=d.closest('section.s');if(s.getBoundingClientRect().top<0)s.scrollIntoView({block:'start'})}));
+document.querySelectorAll('.closedot').forEach(b=>b.addEventListener('click',()=>{const d=b.closest('details.sec');d.open=false;d.closest('section.s').scrollIntoView({block:'start'})}));
 secs().forEach(d=>d.addEventListener('toggle',()=>{if(d.open)window.dispatchEvent(new Event('resize'))}));
 const links=[...document.querySelectorAll('.sidenav a')],io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});
 document.querySelectorAll('section.s').forEach(s=>io.observe(s));

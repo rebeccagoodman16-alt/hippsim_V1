@@ -1,6 +1,9 @@
 # Release notes
 
 ## 0.18 · 15 Dec 2026
+- Neurons home page: visual cortex cells have their own section (Primary visual cortex, by layer), and an Arrange by menu sorts all neurons by brain area, cell type, layer or region, species, source archive or name; the choice is remembered.
+- New page evoked-lessons.html: six mini lessons on the Berkes 2011 methods (array, voltage to spikes, screen, gratings, block noise, binary words), each a picture, then an animated or interactive segment (threshold detection with hits and misses, drifting grating set, noise at 75 Hz, screen geometry, words per channel count), then a note for the re-analysis. Realistic method snippets added to the figures page.
+- Closing a section with its dot now brings that section's title to the top of the screen.
 - Spontaneous vs evoked page: long sections (estimator, m-test, temporal correlations, stochastic dynamics, Berkes vs self-consistent theory, how the result has held up, re-analysis) show a short version with a Learn more button to a page of their own; closing a section keeps it centred on screen.
 - Berkes analysis backend: transitions between words (Fig. 3C-D) with the temporal surrogate (Eq. S3), lifetime, population and activity sparseness (Eqs. S34-S37), the m-test (Eqs. S16-S33) and Spearman age trends in hippsim/analysis/berkes_stats.py, and tools/berkes_group_stats.py to combine recordings. The Allen runner now saves each session's age.
 - Population-rate surrogate fixed: swaps now start from two spikes, so they move about three quarters of the spikes (before, under 1 %, which left the surrogate close to the data); vectorized, 750,000 bins x 16 units in under a second.
