@@ -2229,11 +2229,11 @@ cells:
     n_samples: 1573
     provenance: modeldb-import
     neuron_check:
-      rin_MOhm: 94.0
-      lambda0_um: 127.7
-      lambda100_um: 76.8
-    original: Pyapali, Sik, Penttonen, Buzsáki & Turner (1998) J Comp Neurol 391:335–352 · PMID 9492204
+      rin_MOhm: 172.7
+      lambda0_um: 214.5
+      lambda100_um: 89.7
     axon_hidden: true
+    original: Pyapali, Sik, Penttonen, Buzsáki & Turner (1998) J Comp Neurol 391:335–352 · PMID 9492204
   ca3-cell2zr:
     file: hippocampal_formation/ca3/ca3-cell2zr.swc
     name: CA3 pyramidal cell
