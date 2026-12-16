@@ -169,6 +169,33 @@
 .ev .flowline b{display:block;color:var(--a)}
 .ev mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
 .ev .lmrow{margin:16px 0 4px}
+.ev{scroll-behavior:auto!important}
+.ev details.sec>.secbody,.ev details.sec>.closedot{transition:opacity .16s ease}
+.ev details.sec.closing>.secbody,.ev details.sec.closing>.closedot{opacity:0}
+.ev details.sec[open]>.secbody{animation:secin .18s ease}
+
+@keyframes secin{from{opacity:0;transform:translateY(-4px)}
+.ev to{opacity:1;transform:none}
+.ev }
+@media(prefers-reduced-motion:reduce){details.sec[open]>.secbody{animation:none}
+.ev }
+#lmov{position:fixed;inset:0;z-index:100}
+.ev #lmov .lmback{position:absolute;inset:0;background:rgba(10,12,16,.38)}
+.ev #lmov .lmpanel{position:absolute;background:var(--paper,light-dark(#fff,#15171c));display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.ev #lmov.panel .lmpanel{top:0;right:0;bottom:0;width:min(720px,56vw)}
+.ev #lmov.popup .lmpanel{left:50%;top:50%;transform:translate(-50%,-50%);width:min(960px,94vw);height:min(88vh,1000px);border-radius:12px;overflow:hidden}
+@media(max-width:760px){.ev #lmov.panel .lmpanel,.ev #lmov.popup .lmpanel{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;height:92vh;border-radius:14px 14px 0 0}}
+.ev .lmbar{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line)}
+.ev .lmbar b{flex:1;font-size:16px;line-height:1.25}
+.ev .lmbar a{font-size:14px;color:var(--a);white-space:nowrap}
+.ev .lmbar button{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:transparent;color:inherit;font-size:18px;cursor:pointer}
+.ev #lmframe{flex:1;width:100%;border:0;background:var(--paper,light-dark(#fff,#15171c))}
+.ev html.lm-open{overflow:hidden}
+.ev .lmset{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:14px 0 0}
+.ev .lmset select{font:inherit;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink)}
+.ev .spd{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-left:10px}
+.ev .spd input{width:130px;accent-color:var(--a)}
+.ev .spd output{min-width:3.2em;color:var(--ink);font-variant-numeric:tabular-nums}
 .ev .learnmore{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1.5px solid var(--a);border-radius:999px;color:var(--a);text-decoration:none;font-size:15px;font-weight:600}
 .ev .learnmore::after{content:"→"}
 .ev .learnmore:hover{background:var(--a);color:#fff}
@@ -185,6 +212,15 @@
 .ev .secbody .two p,.ev .secbody .two li{max-width:none}
 .ev section.s{scroll-margin-top:12px}
 @media(max-width:1000px){.ev section.s{scroll-margin-top:60px}}
+.ev .rcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.ev .rc{border:1px solid var(--line);border-radius:10px;padding:14px 16px 10px;background:var(--panel);display:flex;flex-direction:column}
+.ev .rch{display:flex;justify-content:space-between;align-items:center}
+.ev .rcfig{font-size:13px;color:var(--mute);letter-spacing:.02em}
+.ev .rci{width:40px;height:24px;color:var(--b)}
+.ev .rcbig{font-size:30px;font-weight:700;color:var(--b);line-height:1.1;margin:6px 0 4px}
+.ev .rctake{font-size:15.5px;line-height:1.45;margin:0 0 8px;flex:1}
+.ev .rcmore>summary{cursor:pointer;font-size:14px;color:var(--a);min-height:32px;display:flex;align-items:center}
+.ev .rcmore p{font-size:14px;color:var(--mute);margin:4px 0 6px}
 </style>
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
@@ -468,5 +504,7 @@ const vro=new ResizeObserver(drawVz);for(const id in D){const s=$(id);if(s)vro.o
 </script>
 <script>
 document.querySelectorAll('details').forEach(d=>d.open=true);
+if(/[?&]embed=1/.test(location.search)){document.documentElement.classList.add('embed');document.querySelectorAll('a[href]').forEach(a=>{if(!a.target&&!a.getAttribute('href').startsWith('#'))a.target='_top'})}
 </script>
+<style>html.embed .deep>.crumb,html.embed .deep>h1,html.embed body>header,html.embed .hs-tabs,html.embed .hs-bottom,html.embed nav.hs-tabbar{display:none!important}html.embed .deep{padding-top:12px}html.embed body{padding-bottom:0!important}</style>
 </body></html>

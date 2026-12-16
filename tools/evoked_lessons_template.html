@@ -169,6 +169,33 @@ __APP_HEAD__
 .ev .flowline b{display:block;color:var(--a)}
 .ev mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
 .ev .lmrow{margin:16px 0 4px}
+.ev{scroll-behavior:auto!important}
+.ev details.sec>.secbody,.ev details.sec>.closedot{transition:opacity .16s ease}
+.ev details.sec.closing>.secbody,.ev details.sec.closing>.closedot{opacity:0}
+.ev details.sec[open]>.secbody{animation:secin .18s ease}
+
+@keyframes secin{from{opacity:0;transform:translateY(-4px)}
+.ev to{opacity:1;transform:none}
+.ev }
+@media(prefers-reduced-motion:reduce){details.sec[open]>.secbody{animation:none}
+.ev }
+#lmov{position:fixed;inset:0;z-index:100}
+.ev #lmov .lmback{position:absolute;inset:0;background:rgba(10,12,16,.38)}
+.ev #lmov .lmpanel{position:absolute;background:var(--paper,light-dark(#fff,#15171c));display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.ev #lmov.panel .lmpanel{top:0;right:0;bottom:0;width:min(720px,56vw)}
+.ev #lmov.popup .lmpanel{left:50%;top:50%;transform:translate(-50%,-50%);width:min(960px,94vw);height:min(88vh,1000px);border-radius:12px;overflow:hidden}
+@media(max-width:760px){.ev #lmov.panel .lmpanel,.ev #lmov.popup .lmpanel{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;height:92vh;border-radius:14px 14px 0 0}}
+.ev .lmbar{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line)}
+.ev .lmbar b{flex:1;font-size:16px;line-height:1.25}
+.ev .lmbar a{font-size:14px;color:var(--a);white-space:nowrap}
+.ev .lmbar button{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:transparent;color:inherit;font-size:18px;cursor:pointer}
+.ev #lmframe{flex:1;width:100%;border:0;background:var(--paper,light-dark(#fff,#15171c))}
+.ev html.lm-open{overflow:hidden}
+.ev .lmset{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:14px 0 0}
+.ev .lmset select{font:inherit;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink)}
+.ev .spd{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-left:10px}
+.ev .spd input{width:130px;accent-color:var(--a)}
+.ev .spd output{min-width:3.2em;color:var(--ink);font-variant-numeric:tabular-nums}
 .ev .learnmore{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1.5px solid var(--a);border-radius:999px;color:var(--a);text-decoration:none;font-size:15px;font-weight:600}
 .ev .learnmore::after{content:"→"}
 .ev .learnmore:hover{background:var(--a);color:#fff}
@@ -185,6 +212,16 @@ __APP_HEAD__
 .ev .secbody .two p,.ev .secbody .two li{max-width:none}
 .ev section.s{scroll-margin-top:12px}
 @media(max-width:1000px){.ev section.s{scroll-margin-top:60px}}
+.ev .rcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.ev .rc{border:1px solid var(--line);border-radius:10px;padding:14px 16px 10px;background:var(--panel);display:flex;flex-direction:column}
+.ev .rch{display:flex;justify-content:space-between;align-items:center}
+.ev .rcfig{font-size:13px;color:var(--mute);letter-spacing:.02em}
+.ev .rci{width:40px;height:24px;color:var(--b)}
+.ev .rcbig{font-size:30px;font-weight:700;color:var(--b);line-height:1.1;margin:6px 0 4px}
+.ev .rctake{font-size:15.5px;line-height:1.45;margin:0 0 8px;flex:1}
+.ev .rcmore>summary{cursor:pointer;font-size:14px;color:var(--a);min-height:32px;display:flex;align-items:center}
+.ev .rcmore p{font-size:14px;color:var(--mute);margin:4px 0 6px}
+.ev .ctlgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:4px 26px;margin:8px 0}
 .ev .iw{margin:26px 0 8px;padding-top:16px;border-top:2px solid var(--ink)}
 .ev .iw h3{margin-top:0}
 .ev .figs2{display:flex;gap:28px;flex-wrap:wrap;margin:8px 0}
@@ -216,14 +253,24 @@ __APP_HEAD__
 <main class="lessons"><p class="crumb"><a href="evoked-spontaneous.html">← Back to the explorer</a></p>
 <h1>Methods in six mini lessons</h1>
 <p class="lead">Each lesson goes from a picture, to an animation or an interactive segment, to a note on what it means for the re-analysis. Values are from Berkes et al. (2011) and its supplement; animations are simulated, not recorded.</p>
-<nav class="toc"><a href="#l1">1. Where the signal comes from</a><a href="#l2">2. From voltage to spikes</a><a href="#l3">3. What the animal saw: the screen</a><a href="#l4">4. The gratings</a><a href="#l5">5. Block noise</a><a href="#l6">6. Binary words and how much data they need</a></nav><section class="lesson" id="l1"><h2><span class="num">1</span>Where the signal comes from</h2><div class="steps4"><span>Picture</span><span>Watch</span><span>For your research</span></div><p>A linear array of 16 electrodes, 200 µm apart, rested with its tips in layers 2/3 of V1. Each tip picks up the spikes of several neurons around it (multi-unit activity), so a channel is a small neighbourhood, not one cell.</p><div class="pic"><a href="img/berkes2011/snip_linear_array.png" target="_blank" rel="noopener"><img src="img/berkes2011/snip_linear_array.png" alt="Where the signal comes from" loading="lazy"></a></div><div class="seg"><h3>Watch</h3><p>Spikes on the 16 channels, slowed 20×. Every 2 ms the 16 channels give one bit each: the highlighted column is read out as a 16-bit word.</p><div class="iw" id="arrw"><canvas id="arrcv" style="width:100%;height:230px;display:block"></canvas>
+<nav class="toc"><a href="#l1">1. Where the signal comes from</a><a href="#l2">2. From voltage to spikes</a><a href="#l3">3. What the animal saw: the screen</a><a href="#l4">4. The gratings</a><a href="#l5">5. Block noise</a><a href="#l6">6. Binary words and how much data they need</a></nav><section class="lesson" id="l1"><h2><span class="num">1</span>Where the signal comes from</h2><div class="steps4"><span>Picture</span><span>Watch</span><span>For your research</span></div><p>A linear array of 16 electrodes, 200 µm apart, rested with its tips in layers 2/3 of V1. Each tip picks up the spikes of several neurons around it (multi-unit activity), so a channel is a small neighbourhood, not one cell.</p><div class="pic"><a href="img/berkes2011/snip_linear_array.png" target="_blank" rel="noopener"><img src="img/berkes2011/snip_linear_array.png" alt="Where the signal comes from" loading="lazy"></a></div><div class="seg"><h3>Watch</h3><p>Spikes on the 16 channels, slowed 20×. Every 2 ms the 16 channels give one bit each: the highlighted column is read out as a 16-bit word.</p><div class="iw" id="arrw">
+<div class="ctlgrid">
+ <div class="ctl"><label for="aslow">Slow down</label><output id="aslowo"></output><input id="aslow" type="range" min="2" max="100" step="1" value="20"></div>
+ <div class="ctl"><label for="arate">Firing rate</label><output id="arateo"></output><input id="arate" type="range" min="0.25" max="4" step="0.25" value="1"></div>
+ <div class="ctl"><label for="acorr">Shared drive (makes channels fire together)</label><output id="acorro"></output><input id="acorr" type="range" min="0" max="8" step="0.5" value="4"></div>
+ <div class="ctl"><label for="abin">Bin width (the paper used 2 ms)</label><output id="abino"></output><input id="abin" type="range" min="1" max="10" step="1" value="2"></div>
+</div>
+<canvas id="arrcv" style="width:100%;height:230px;display:block"></canvas>
 <div class="row"><button class="secbtn" id="arrp" type="button">Pause</button><span class="note" id="arrword" style="font-family:ui-monospace,monospace;font-size:16px"></span></div></div></div><div class="research"><b>For your research.</b> Neuropixels probes in the Allen data run down through the layers and give spike-sorted units, not multi-unit channels: choose VISp units whose depth places them in layers 2/3, and remember that a unit is one cell where a Berkes channel was several.</div></section><section class="lesson" id="l2"><h2><span class="num">2</span>From voltage to spikes</h2><div class="steps4"><span>Picture</span><span>Try</span><span>For your research</span></div><p>The voltage was band-pass filtered at 600–6,000 Hz, which removes slow field potentials and keeps the fast spike waveforms, sampled at 10 kHz, and cut by a threshold set by hand for each electrode. Every crossing is a spike time.</p><div class="pic"><a href="img/berkes2011/snip_signal_chain.png" target="_blank" rel="noopener"><img src="img/berkes2011/snip_signal_chain.png" alt="From voltage to spikes" loading="lazy"></a></div><div class="seg"><h3>Try</h3><div class="iw" id="sigw">
 <h3>Try it: set the threshold</h3>
 <p>Simulated voltage from one electrode: slow LFP-like waves, background noise and spikes from three nearby units of different sizes. The band-pass filter removes the slow waves; spikes are the crossings of a threshold set by hand, as in the paper. Move the threshold and watch hits, misses and false alarms.</p>
-<div class="two" style="align-items:end">
+<div class="ctlgrid">
  <div class="ctl"><label for="sthr">Threshold (× noise SD)</label><output id="sthro"></output><input id="sthr" type="range" min="2" max="8" step="0.1" value="4.5"></div>
- <div class="row"><button class="secbtn" id="spause" type="button">Pause</button><label class="chk"><input type="checkbox" id="sraw"> show raw voltage</label></div>
+ <div class="ctl"><label for="sspd">Playback speed (1 = real time)</label><output id="sspdo"></output><input id="sspd" type="range" min="0.02" max="1" step="0.01" value="0.25"></div>
+ <div class="ctl"><label for="snoise">Background noise</label><output id="snoiseo"></output><input id="snoise" type="range" min="2" max="20" step="1" value="8"></div>
+ <div class="ctl"><label for="swin">Window shown</label><output id="swino"></output><input id="swin" type="range" min="20" max="400" step="10" value="100"></div>
 </div>
+<div class="row"><button class="secbtn" id="spause" type="button">Pause</button><label class="chk"><input type="checkbox" id="sraw"> show raw voltage</label><label class="chk"><input type="checkbox" id="snof"> detect on the unfiltered voltage</label></div>
 <canvas id="sigcv" style="width:100%;height:280px;display:block"></canvas>
 <div class="figs2"><div>detected<b id="shit"></b></div><div>missed<b id="smiss"></b></div><div>false alarms<b id="sfa"></b></div></div>
 <p class="note">Simulated, not recorded. Unit spike sizes 140, 80 and 45 µV (illustrative); a detection counts as a hit within 1 ms of a true spike, with a 1 ms dead time after each detection, over the last 2 s. Bottom row: 2 ms bins, 1 if any detected spike.</p>
@@ -232,6 +279,8 @@ __APP_HEAD__
 <div class="two">
  <div>
   <p>A flat 4 × 3 ft screen (121.9 × 91.4 cm) at 30 cm from the eyes. Move the eye and see the angles it subtends. The paper states 130° × 100°.</p>
+  <div class="ctl"><label for="gsw">Screen width (the paper: 4 ft = 121.9 cm)</label><output id="gswo"></output><input id="gsw" type="range" min="30" max="200" step="0.5" value="121.9"></div>
+  <div class="ctl"><label for="gsh">Screen height (the paper: 3 ft = 91.4 cm)</label><output id="gsho"></output><input id="gsh" type="range" min="20" max="160" step="0.5" value="91.4"></div>
   <div class="ctl"><label for="gd">Distance from the screen</label><output id="gdo"></output><input id="gd" type="range" min="15" max="60" step="0.5" value="30"></div>
   <div class="ctl"><label for="gy">Eye height above the screen's bottom edge</label><output id="gyo"></output><input id="gy" type="range" min="0" max="91.4" step="0.2" value="45.7"></div>
   <div class="figs2"><div>horizontal<b id="gh"></b></div><div>vertical<b id="gv"></b></div></div>
@@ -242,21 +291,28 @@ __APP_HEAD__
 <h3>Try it: the grating set</h3>
 <p>Full-field drifting sinusoidal gratings: 5 spatial periods (0.5–8 deg/cycle; 1, 2 and 4 assumed) × 9 orientations (20° apart), 2 s each. The canvas is the whole 130° × 100° screen.</p>
 <div class="row wrapbtns" id="gper" role="group" aria-label="Spatial period"></div>
-<div class="two" style="align-items:center;margin-top:6px">
+<div class="ctlgrid" style="margin-top:6px">
  <div class="ctl"><label for="gori">Orientation</label><output id="gorio"></output><input id="gori" type="range" min="0" max="160" step="20" value="40"></div>
  <div class="ctl"><label for="gspd">Drift speed (illustrative; not reported)</label><output id="gspdo"></output><input id="gspd" type="range" min="0" max="2" step="0.1" value="1"></div>
+ <div class="ctl"><label for="gcon">Contrast (not reported; full shown)</label><output id="gcono"></output><input id="gcon" type="range" min="0.05" max="1" step="0.05" value="1"></div>
+ <div class="ctl"><label for="gseq">Sequence playback (1 = 2 s per grating)</label><output id="gseqo"></output><input id="gseq" type="range" min="0.1" max="2" step="0.1" value="1"></div>
 </div>
+<div class="row"><button class="secbtn" id="gpause" type="button">Pause</button><label class="chk"><input type="checkbox" id="gauto"> play the paper's sequence (random period and orientation, 2 s each)</label></div>
 <canvas id="gratcv" style="width:100%;max-width:620px;aspect-ratio:13/10;display:block;border-radius:6px;background:#777"></canvas>
 <p class="note" id="gratnote"></p>
 </div></div><div class="research"><b>For your research.</b> Gratings are the least natural condition: in adults, spontaneous activity matched gratings worst (movie vs gratings m = 943.07, P &lt; 0.002). The Allen drifting gratings use their own periods, speeds and directions, so check the session's stimulus table before comparing.</div></section><section class="lesson" id="l5"><h2><span class="num">5</span>Block noise</h2><div class="steps4"><span>Picture</span><span>Try</span><span>For your research</span></div><p>5° squares, white with probability 1/4, a new random pattern on every screen refresh (75 Hz). Noise has no spatial or temporal structure beyond the square size, unlike a natural film.</p><div class="pic"><a href="img/berkes2011/snip_block_noise.png" target="_blank" rel="noopener"><img src="img/berkes2011/snip_block_noise.png" alt="Block noise" loading="lazy"></a></div><div class="seg"><h3>Watch and try</h3><div class="iw" id="noisew">
-<div class="two" style="align-items:end">
+<div class="ctlgrid">
+ <div class="ctl"><label for="nsq">Square size (the paper used 5°)</label><output id="nsqo"></output><input id="nsq" type="range" min="2.5" max="10" step="2.5" value="5"></div>
  <div class="ctl"><label for="np">Probability that a square is white</label><output id="npo"></output><input id="np" type="range" min="0.05" max="0.95" step="0.05" value="0.25"></div>
  <div class="ctl"><label for="nslow">Playback speed (1 = 75 frames/s)</label><output id="nslowo"></output><input id="nslow" type="range" min="0.02" max="1" step="0.01" value="0.1"></div>
-</div>
+</div><div class="row"><button class="secbtn" id="npause" type="button">Pause</button></div>
 <canvas id="noisecv" style="width:100%;max-width:620px;aspect-ratio:13/10;display:block;image-rendering:pixelated"></canvas>
 <div class="figs2"><div>frame<b id="nfr">0</b></div><div>white in this frame<b id="nw"></b></div><div>time on the real screen<b id="nt"></b></div></div></div></div><div class="research"><b>For your research.</b> In adults spontaneous activity matched the movie better than noise (m = 16.47, P &lt; 0.05). The Allen Neuropixels sessions have no block-noise condition, so a re-analysis there compares movie and gratings only.</div></section><section class="lesson" id="l6"><h2><span class="num">6</span>Binary words and how much data they need</h2><div class="steps4"><span>Try</span><span>For your research</span></div><p>Each channel becomes one bit per 2 ms bin, so 16 channels give one of 2<sup>16</sup> = 65,536 words. The KL compares how often each word occurs in two conditions, so every condition needs enough words to estimate many rare ones.</p><div class="seg"><h3>Try</h3><div class="iw" id="wordw">
-<div class="ctl"><label for="wn">Number of channels</label><output id="wno"></output><input id="wn" type="range" min="2" max="16" step="1" value="16"></div>
-<div class="figs2"><div>possible words<b id="wk"></b></div><div>words in 25 min at 2 ms<b>750,000</b></div><div>samples per possible word<b id="wspw"></b></div></div>
+<div class="ctlgrid">
+ <div class="ctl"><label for="wn">Number of channels</label><output id="wno"></output><input id="wn" type="range" min="2" max="16" step="1" value="16"></div>
+ <div class="ctl"><label for="wmin">Minutes recorded per condition (the paper: 25)</label><output id="wmino"></output><input id="wmin" type="range" min="1" max="60" step="1" value="25"></div>
+</div>
+<div class="figs2"><div>possible words<b id="wk"></b></div><div>words recorded at 2 ms<b id="wtot"></b></div><div>samples per possible word<b id="wspw"></b></div></div>
 <canvas id="wordcv" style="width:100%;height:200px;display:block"></canvas>
 <p class="note" id="wnote"></p></div></div><div class="research"><b>For your research.</b> Match the number of words across conditions and report the movie-vs-itself baseline beside every KL. With fewer minutes than the paper's 25 per condition, use fewer units (8 units give 256 words) or expect an upward bias.</div></section><p class="crumb" style="margin-top:30px"><a href="evoked-spontaneous.html">← Back to the explorer</a></p></main>
 </div>
@@ -268,8 +324,9 @@ const vis=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.bottom>0&&
 const col=(el,v,d)=>{const s=document.createElement('span');s.style.color=`var(${v},${d})`;el.parentNode.appendChild(s);const c=getComputedStyle(s).color;s.remove();return c||d};
 // ---------- screen geometry
 if($('geomw')){
- const W=121.92,H=91.44,dg=x=>x*180/Math.PI;
+ const dg=x=>x*180/Math.PI;let W=121.92,H=91.44;
  function g(){
+  W=+$('gsw').value;H=+$('gsh').value;$('gy').max=H;if(+$('gy').value>H)$('gy').value=H;$('gswo').textContent=W.toFixed(1)+' cm';$('gsho').textContent=H.toFixed(1)+' cm';
   const d=+$('gd').value,y=+$('gy').value;
   const h=2*dg(Math.atan(W/2/d)),v=dg(Math.atan((H-y)/d))+dg(Math.atan(y/d));
   $('gdo').textContent=d.toFixed(1)+' cm';$('gyo').textContent=y.toFixed(1)+' cm';
@@ -277,7 +334,7 @@ if($('geomw')){
   $('gnote').textContent=Math.abs(y-H/2)<1?'Eye centred: the vertical angle is at its largest. A 100° vertical span fits an eye about 20 cm from the top or bottom edge; the paper does not say where the eye was.':
    'Off-centre eyes see less of the screen vertically: '+v.toFixed(0)+'° here. This is a possible reading of the stated 100°, not something the paper reports.';
   const s=$('geomsvg'),Wp=s.clientWidth,Hp=s.clientHeight;if(!Wp)return;s.setAttribute('viewBox',`0 0 ${Wp} ${Hp}`);
-  const sc=Math.min((Wp-120)/62,(Hp-40)/H),sx=Wp-60,ex=sx-d*sc,top=20,bot=top+H*sc,ey=bot-y*sc;
+  const sc=Math.min((Wp-120)/(+$('gd').max+2),(Hp-40)/H),sx=Wp-60,ex=sx-d*sc,top=20,bot=top+H*sc,ey=bot-y*sc;
   let o=`<line x1="${sx}" x2="${sx}" y1="${top}" y2="${bot}" stroke="currentColor" stroke-width="5"/>`;
   o+=`<path d="M${ex},${ey}L${sx},${top}M${ex},${ey}L${sx},${bot}" stroke="var(--a)" stroke-dasharray="5 4" fill="none"/>`;
   o+=`<path d="M${ex},${ey}L${sx},${top}L${sx},${bot}Z" fill="var(--a)" opacity=".12"/>`;
@@ -286,7 +343,7 @@ if($('geomw')){
   o+=`<line x1="${ex}" x2="${sx}" y1="${bot+14}" y2="${bot+14}" stroke="currentColor"/><text x="${(ex+sx)/2}" y="${bot+28}" text-anchor="middle" class="sm">${d.toFixed(0)} cm</text>`;
   o+=`<text x="${ex+30}" y="${ey-8}" class="sm" style="fill:var(--a)">${v.toFixed(0)}° vertical</text>`;
   s.innerHTML=o}
- ['gd','gy'].forEach(i=>$(i).addEventListener('input',g));new ResizeObserver(g).observe($('geomsvg'));g();
+ ['gd','gy','gsw','gsh'].forEach(i=>$(i).addEventListener('input',g));new ResizeObserver(g).observe($('geomsvg'));g();
 }
 // ---------- grating lab
 if($('gratw')){
@@ -295,27 +352,30 @@ if($('gratw')){
   b.onclick=()=>{per=p;[...$('gper').children].forEach(c=>c.setAttribute('aria-pressed',c===b));note()};$('gper').appendChild(b)});
  const Wd=130,Hd=100;let img=null,proj=null,w=0,h=0;
  function size(){w=Math.min(780,Math.round(cv.clientWidth*(devicePixelRatio>1?1.5:1)));h=Math.round(w*Hd/Wd);if(!w)return;cv.width=w;cv.height=h;img=cx.createImageData(w,h);proj=null}
- function note(){$('gorio').textContent=$('gori').value+'°';$('gspdo').textContent=(+$('gspd').value).toFixed(1)+' cycles/s';
+ let grun=true,seqT=0;$('gpause').onclick=e=>{grun=!grun;e.target.textContent=grun?'Pause':'Play'};
+ function note(){$('gcono').textContent=Math.round(100*$('gcon').value)+'%';$('gseqo').textContent=(+$('gseq').value).toFixed(1)+'×';$('gorio').textContent=$('gori').value+'°';$('gspdo').textContent=(+$('gspd').value).toFixed(1)+' cycles/s';
   const cyc=Wd/per,ppc=w/cyc;$('gratnote').textContent=`${per} deg/cycle: ${cyc.toFixed(0)} cycles across the 130° screen`+(ppc<3?` (drawn at ${ppc.toFixed(1)} px per cycle here, so the finest grating looks blurred or moiré on this display)`:'')+'. * Intermediate periods assume octave spacing.'}
  function frame(t){requestAnimationFrame(frame);if(!vis(cv))return;if(!img||cv.clientWidth&&Math.abs(w-Math.min(780,Math.round(cv.clientWidth*(devicePixelRatio>1?1.5:1))))>4)size();if(!img)return;
-  const dt=last?(t-last)/1000:0;last=t;ph+=dt*(+$('gspd').value)*2*Math.PI;
+  const dt=grun&&last?(t-last)/1000:0;last=t;ph+=dt*(+$('gspd').value)*2*Math.PI;
+  if($('gauto').checked){seqT+=dt*(+$('gseq').value);if(seqT>=2){seqT=0;per=P[Math.random()*5|0];$('gori').value=20*(Math.random()*9|0);[...$('gper').children].forEach((c,i)=>c.setAttribute('aria-pressed',P[i]===per));note()}}
+  const C=+$('gcon').value;
   const th=+$('gori').value*Math.PI/180,c=Math.cos(th),s=Math.sin(th),k=2*Math.PI/per,d=img.data;
-  for(let j=0;j<h;j++){const yd=(j/h-0.5)*Hd;for(let i=0;i<w;i++){const xd=(i/w-0.5)*Wd;const v=127.5+127.5*Math.sin(k*(xd*c+yd*s)-ph);const q=(j*w+i)*4;d[q]=d[q+1]=d[q+2]=v;d[q+3]=255}}
+  for(let j=0;j<h;j++){const yd=(j/h-0.5)*Hd;for(let i=0;i<w;i++){const xd=(i/w-0.5)*Wd;const v=127.5+127.5*C*Math.sin(k*(xd*c+yd*s)-ph);const q=(j*w+i)*4;d[q]=d[q+1]=d[q+2]=v;d[q+3]=255}}
   cx.putImageData(img,0,0)}
- ['gori','gspd'].forEach(i=>$(i).addEventListener('input',note));size();note();requestAnimationFrame(frame);
+ ['gori','gspd','gcon','gseq'].forEach(i=>$(i).addEventListener('input',note));size();note();requestAnimationFrame(frame);
 }
 // ---------- signal chain
 if($('sigw')){
- const fs=30000,cv=$('sigcv'),cx=cv.getContext('2d'),win=0.1;let run=true,seed=3;
+ const fs=30000,cv=$('sigcv'),cx=cv.getContext('2d');let win=0.1,run=true,seed=3;
  const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647},gn=()=>{let u=0;while(!u)u=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rnd())};
  function bq(type,f0,Q){const w0=2*Math.PI*f0/fs,a=Math.sin(w0)/(2*Q),c=Math.cos(w0);let b0,b1,b2;
   if(type==='hp'){b0=(1+c)/2;b1=-(1+c);b2=(1+c)/2}else{b0=(1-c)/2;b1=1-c;b2=(1-c)/2}const a0=1+a;
   const f={b0:b0/a0,b1:b1/a0,b2:b2/a0,a1:-2*c/a0,a2:(1-a)/a0,x1:0,x2:0,y1:0,y2:0};
   return x=>{const y=f.b0*x+f.b1*f.x1+f.b2*f.x2-f.a1*f.y1-f.a2*f.y2;f.x2=f.x1;f.x1=x;f.y2=f.y1;f.y1=y;return y}}
  const chain=[bq('hp',600,0.541),bq('hp',600,1.307),bq('lp',6000,0.541),bq('lp',6000,1.307)];
- const units=[{amp:140,rate:6},{amp:80,rate:10},{amp:45,rate:14}];
+ const units=[{amp:140,rate:6},{amp:80,rate:10},{amp:45,rate:14}];let NOISE=8;
  const N=Math.round(fs*2),raw=new Float32Array(N),flt=new Float32Array(N),tru=[];let n=0,lfp=0,lv=0,pend=[];
- function step(){lv=0.9995*lv+gn()*0.9;lfp=0.995*lfp+0.005*lv*30;let v=lfp+8*gn();
+ function step(){lv=0.9995*lv+gn()*0.9;lfp=0.995*lfp+0.005*lv*30;let v=lfp+NOISE*gn();
   const t=n/fs;units.forEach((u,k)=>{if(rnd()<u.rate/fs)pend.push({t0:t,amp:u.amp,k})});
   pend=pend.filter(p=>{const s=(t-p.t0)*1e3;if(s>1.2)return false;v+=-p.amp*Math.exp(-0.5*((s-0.2)/0.12)**2)+0.35*p.amp*Math.exp(-0.5*((s-0.55)/0.2)**2);return true});
   pend.forEach(p=>{if(!p.mark&&(t-p.t0)*1e3>=0.2){p.mark=1;tru.push({t,k:p.k})}});
@@ -323,24 +383,24 @@ if($('sigw')){
  for(let i=0;i<fs*0.5;i++)step();
  let sd=10;function noiseSD(){const a=[],m=Math.min(n,N);for(let i=n-m;i<n;i+=7)a.push(Math.abs(flt[i%N]));if(a.length<50)return;a.sort((x,y)=>x-y);sd=Math.max(1,a[a.length>>1]/0.6745)}
  for(let i=0;i<fs*1.6;i++)step();noiseSD();
- function lbl(){$('sthro').textContent=(+$('sthr').value).toFixed(1)+' × SD'}
- $('sthr').addEventListener('input',lbl);lbl();$('sraw').addEventListener('change',()=>{});
+ function lbl(){$('sthro').textContent=(+$('sthr').value).toFixed(1)+' × SD';$('sspdo').textContent=(+$('sspd').value).toFixed(2)+'×';NOISE=+$('snoise').value;$('snoiseo').textContent=NOISE+' µV';win=+$('swin').value/1000;$('swino').textContent=$('swin').value+' ms'}
+ ['sthr','sspd','snoise','swin'].forEach(i=>$(i).addEventListener('input',lbl));lbl();$('snoise').addEventListener('change',()=>setTimeout(noiseSD,300));$('sraw').addEventListener('change',()=>{});
  $('spause').addEventListener('click',e=>{run=!run;e.target.textContent=run?'Pause':'Play'});
  let lastT=0,acc=0;
  function draw(ts){requestAnimationFrame(draw);if(!vis(cv))return;
-  if(run){acc+=Math.min(0.05,(ts-(lastT||ts))/1000)*0.25;let k=Math.floor(acc*fs);acc-=k/fs;for(;k>0;k--)step()}lastT=ts;
+  if(run){acc+=Math.min(0.05,(ts-(lastT||ts))/1000)*(+$('sspd').value);let k=Math.floor(acc*fs);acc-=k/fs;for(;k>0;k--)step()}lastT=ts;
   if(n%6000<400)noiseSD();
   const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
   const ink=col(cv,'--ink','#222'),pink=col(cv,'--a','#c8336e'),org=col(cv,'--b','#d9701a'),mute=col(cv,'--mute','#888');
   const L=8,R=W-70,M=Math.round(win*fs),i0=n-M,X=i=>L+(i-i0)/M*(R-L),thr=-(+$('sthr').value)*sd;
-  const showRaw=$('sraw').checked,rows=showRaw?[[raw,'raw voltage',300],[flt,'600–6,000 Hz, 10 kHz',220]]:[[flt,'600–6,000 Hz, sampled at 10 kHz',220]];
+  const showRaw=$('sraw').checked||$('snof').checked,rows=showRaw?[[raw,'raw voltage',300],[flt,'600–6,000 Hz, 10 kHz',220]]:[[flt,'600–6,000 Hz, sampled at 10 kHz',220]];
   const top=10,laneH=showRaw?95:150;let y0=top;cx.font='12px Georgia,serif';
   rows.forEach(([arr,lab,sc],r)=>{const mid=y0+laneH/2;cx.fillStyle=mute;cx.fillText(lab,L,y0+10);cx.strokeStyle=ink;cx.lineWidth=1;cx.beginPath();
    const stepI=arr===flt?3:1;for(let i=i0;i<n;i+=stepI){const x=X(i),y=mid-arr[i%N]/sc*laneH/2;i===i0?cx.moveTo(x,y):cx.lineTo(x,y)}cx.stroke();
-   if(arr===flt){const yt=mid-thr/sc*laneH/2;cx.strokeStyle=org;cx.setLineDash([5,4]);cx.beginPath();cx.moveTo(L,yt);cx.lineTo(R,yt);cx.stroke();cx.setLineDash([]);cx.fillStyle=org;cx.fillText('threshold',R+6,yt+4)}
+   if(arr===($('snof').checked?raw:flt)){const yt=mid-thr/sc*laneH/2;cx.strokeStyle=org;cx.setLineDash([5,4]);cx.beginPath();cx.moveTo(L,yt);cx.lineTo(R,yt);cx.stroke();cx.setLineDash([]);cx.fillStyle=org;cx.fillText('threshold',R+6,yt+4)}
    y0+=laneH+8});
   // detections over the last 2 s (10 kHz samples)
-  const det=[];let lastD=-1;for(let i=Math.max(3,n-N+3,Math.round(fs*0.05));i<n;i+=3){if(flt[i%N]<thr&&flt[(i-3)%N]>=thr&&i/fs-lastD>0.001){det.push(i/fs);lastD=i/fs}}
+  const SRC=$('snof').checked?raw:flt,det=[];let lastD=-1;for(let i=Math.max(3,n-N+3,Math.round(fs*0.05));i<n;i+=3){if(SRC[i%N]<thr&&SRC[(i-3)%N]>=thr&&i/fs-lastD>0.001){det.push(i/fs);lastD=i/fs}}
   const tw=tru.filter(s=>s.t>(n-N)/fs+0.001);let hit=0;const used=new Set();tw.forEach(s=>{const j=det.findIndex((d,q)=>!used.has(q)&&Math.abs(d-s.t)<0.001);if(j>=0){hit++;used.add(j)}});
   $('shit').textContent=hit;$('smiss').textContent=tw.length-hit;$('sfa').textContent=det.length-used.size;
   // spike ticks: true (grey, by unit) and detected (pink)
@@ -350,7 +410,7 @@ if($('sigw')){
   const by=ty+52,nb=Math.round(win/0.002),bw=(R-L)/nb,b0=Math.floor(i0/60);
   for(let b=0;b<=nb;b++){const s0=(b0+b)*60,x=X(s0);if(x+bw<L||x>R)continue;const on=det.some(t=>t*fs>=s0&&t*fs<s0+60);
    cx.fillStyle=on?pink:'rgba(128,128,128,.15)';cx.fillRect(Math.max(L,x+1),by,Math.min(bw-2,R-x),16)}
-  cx.fillStyle=mute;cx.fillText('2 ms bins',R+6,by+12);cx.fillText('100 ms',L,H-4)}
+  cx.fillStyle=mute;cx.fillText('2 ms bins',R+6,by+12);cx.fillText($('swin').value+' ms shown',L,H-4)}
  requestAnimationFrame(draw);
 }
 }
@@ -363,39 +423,40 @@ const col=(el,v,d)=>{const s=document.createElement('span');s.style.color=`var($
 // ---------- array: MUA spikes on 16 contacts, 2 ms bins, word readout
 if($('arrw')){
  const cv=$('arrcv'),cx=cv.getContext('2d');let run=true,t=0,last=0,seed=9;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
- const rate=[...Array(16)].map((_,i)=>8+6*Math.sin(i)),ev=[];let drive=0;
+ const rate=[...Array(16)].map((_,i)=>8+6*Math.sin(i)),ev=[];let drive=0;const V=id=>+$(id).value;
+ const albl=()=>{$('aslowo').textContent=V('aslow')+'×';$('arateo').textContent=V('arate')+'×';$('acorro').textContent=V('acorr');$('abino').textContent=V('abin')+' ms'};['aslow','arate','acorr','abin'].forEach(i=>$(i).addEventListener('input',albl));albl();
  $('arrp').onclick=e=>{run=!run;e.target.textContent=run?'Pause':'Play'};
  function f(ts){requestAnimationFrame(f);if(!vis(cv))return;const dt=last?Math.min(0.05,(ts-last)/1000):0;last=ts;
-  if(run){const sim=dt*0.05;const steps=Math.max(1,Math.round(sim/0.0002));for(let s=0;s<steps;s++){t+=sim/steps;drive=0.98*drive+0.2*(rnd()-0.5);for(let k=0;k<16;k++)if(rnd()<rate[k]*(1+4*Math.max(0,drive))*sim/steps)ev.push([t,k])}}
+  if(run){const sim=dt/V('aslow');const steps=Math.max(1,Math.round(sim/0.0002));for(let s=0;s<steps;s++){t+=sim/steps;drive=0.98*drive+0.2*(rnd()-0.5);for(let k=0;k<16;k++)if(rnd()<V('arate')*rate[k]*(1+V('acorr')*Math.max(0,drive))*sim/steps)ev.push([t,k])}}
   while(ev.length&&ev[0][0]<t-0.04)ev.shift();
   const W=cv.clientWidth,H=cv.clientHeight,d=devicePixelRatio||1;if(cv.width!==W*d){cv.width=W*d;cv.height=H*d}cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,W,H);
   const pink=col(cv,'--a','#c8336e'),ink=col(cv,'--ink','#222'),mute=col(cv,'--mute','#888'),L=40,R=W-14,rh=(H-30)/16,X=tt=>R-(t-tt)/0.04*(R-L);
   cx.font='11px Georgia,serif';
   for(let k=0;k<16;k++){cx.fillStyle=mute;if(k%3===0||k===15)cx.fillText('ch '+(k+1),2,12+k*rh+rh/2);cx.fillStyle='rgba(128,128,128,.12)';cx.fillRect(L,8+k*rh+rh*0.45,R-L,1)}
-  const b0=Math.floor(t/0.002)*0.002;for(let b=0;b<20;b++){const s=b0-b*0.002,x=X(s);cx.strokeStyle='rgba(128,128,128,.25)';cx.beginPath();cx.moveTo(x,6);cx.lineTo(x,H-22);cx.stroke()}
-  cx.fillStyle='rgba(200,51,110,.10)';cx.fillRect(X(b0-0.002),6,X(b0)-X(b0-0.002),H-28);
+  const bw=V('abin')/1000,b0=Math.floor(t/bw)*bw;for(let b=0;b<40;b++){const s=b0-b*bw,x=X(s);if(x<L)break;cx.strokeStyle='rgba(128,128,128,.25)';cx.beginPath();cx.moveTo(x,6);cx.lineTo(x,H-22);cx.stroke()}
+  cx.fillStyle='rgba(200,51,110,.10)';cx.fillRect(X(b0-bw),6,X(b0)-X(b0-bw),H-28);
   ev.forEach(([tt,k])=>{cx.fillStyle=ink;cx.fillRect(X(tt)-1,8+k*rh,2,rh*0.9)});
-  const bits=[...Array(16)].map((_,k)=>ev.some(([tt,kk])=>kk===k&&tt>=b0-0.002&&tt<b0)?1:0);
-  bits.forEach((b,k)=>{if(b){cx.fillStyle=pink;cx.fillRect(X(b0-0.002),8+k*rh,X(b0)-X(b0-0.002),rh*0.9)}});
-  cx.fillStyle=mute;cx.fillText('last 40 ms, slowed 20×; highlighted: the latest 2 ms bin',L,H-6);
+  const bits=[...Array(16)].map((_,k)=>ev.some(([tt,kk])=>kk===k&&tt>=b0-bw&&tt<b0)?1:0);
+  bits.forEach((b,k)=>{if(b){cx.fillStyle=pink;cx.fillRect(X(b0-bw),8+k*rh,X(b0)-X(b0-bw),rh*0.9)}});
+  cx.fillStyle=mute;cx.fillText('last 40 ms, slowed '+V('aslow')+'×; highlighted: the latest '+V('abin')+' ms bin',L,H-6);
   $('arrword').textContent='word '+bits.join('')+' = '+parseInt(bits.join(''),2)}
  requestAnimationFrame(f);
 }
 // ---------- noise at 75 Hz, slowed
 if($('noisew')){
- const cv=$('noisecv'),cx=cv.getContext('2d');cv.width=26;cv.height=20;const im=cx.createImageData(26,20);let fr=0,acc=0,last=0;
- function lbl(){$('npo').textContent=(+$('np').value).toFixed(2);$('nslowo').textContent=(+$('nslow').value).toFixed(2)+'×'}
- ['np','nslow'].forEach(i=>$(i).addEventListener('input',lbl));lbl();
- function draw(){const p=+$('np').value;let w=0;for(let i=0;i<520;i++){const on=Math.random()<p;w+=on;const v=on?255:0;im.data.set([v,v,v,255],i*4)}cx.putImageData(im,0,0);
-  fr++;$('nfr').textContent=fr;$('nw').textContent=Math.round(100*w/520)+'%';$('nt').textContent=(fr*13.33/1000).toFixed(2)+' s'}
- function f(ts){requestAnimationFrame(f);if(!vis(cv))return;acc+=(last?Math.min(0.1,(ts-last)/1000):0)*75*(+$('nslow').value);last=ts;if(acc>=1){acc%=1;draw()}}
+ const cv=$('noisecv'),cx=cv.getContext('2d');let nx=26,ny=20,im;const resz=()=>{const q=+$('nsq').value;nx=Math.round(130/q);ny=Math.round(100/q);cv.width=nx;cv.height=ny;im=cx.createImageData(nx,ny)};resz();let fr=0,acc=0,last=0,nrun=true;$('npause').onclick=e=>{nrun=!nrun;e.target.textContent=nrun?'Pause':'Play'};$('nsq').addEventListener('input',()=>{resz();draw()});
+ function lbl(){$('nsqo').textContent=$('nsq').value+'°';$('npo').textContent=(+$('np').value).toFixed(2);$('nslowo').textContent=(+$('nslow').value).toFixed(2)+'×'}
+ ['np','nslow','nsq'].forEach(i=>$(i).addEventListener('input',lbl));lbl();
+ function draw(){const p=+$('np').value,M=nx*ny;let w=0;for(let i=0;i<M;i++){const on=Math.random()<p;w+=on;const v=on?255:0;im.data.set([v,v,v,255],i*4)}cx.putImageData(im,0,0);
+  fr++;$('nfr').textContent=fr;$('nw').textContent=Math.round(100*w/M)+'%';$('nt').textContent=(fr*13.33/1000).toFixed(2)+' s'}
+ function f(ts){requestAnimationFrame(f);if(!vis(cv)){last=0;return}acc+=(nrun&&last?Math.min(0.1,(ts-last)/1000):0)*75*(+$('nslow').value);last=ts;if(acc>=1){acc%=1;draw()}}
  draw();requestAnimationFrame(f);
 }
 // ---------- words: how many samples per possible word
 if($('wordw')){
  const cv=$('wordcv'),cx=cv.getContext('2d');
- function g(){const n=+$('wn').value,K=2**n,spw=750000/K;$('wno').textContent=n;$('wk').textContent=K.toLocaleString();$('wspw').textContent=spw>=10?Math.round(spw).toLocaleString():spw.toFixed(1);
-  $('wnote').textContent=n===16?'At 16 channels, 750,000 words give about 11 samples per possible word on average, but most words are rare: the estimator must extrapolate. Shorter recordings bias KL upward (here, synthetic 16-unit data gave 212 bits/s from 2 min and 19 bits/s from 10 min for two samples of one process, against a true 0).':
+ function g(){const n=+$('wn').value,K=2**n,TOT=Math.round(+$('wmin').value*60/0.002),spw=TOT/K;$('wno').textContent=n;$('wmino').textContent=$('wmin').value+' min';$('wtot').textContent=TOT.toLocaleString();$('wk').textContent=K.toLocaleString();$('wspw').textContent=spw>=10?Math.round(spw).toLocaleString():spw.toFixed(1);
+  $('wnote').textContent=n===16?'At 16 channels, '+TOT.toLocaleString()+' words give about '+(spw>=10?Math.round(spw):spw.toFixed(1))+' samples per possible word on average, but most words are rare: the estimator must extrapolate. Shorter recordings bias KL upward (here, synthetic 16-unit data gave 212 bits/s from 2 min and 19 bits/s from 10 min for two samples of one process, against a true 0).':
    n<=8?'With '+n+' channels the words are few enough that 25 min samples each of them many times: plug-in estimates are already close.':'Each extra channel doubles the number of possible words, so the data per word halves.';
   const W=cv.clientWidth,H=cv.clientHeight,d=devicePixelRatio||1;if(!W)return;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,W,H);
   const L=60,R=W-14,B=H-28,T=10,X=k=>L+(k-2)/14*(R-L),Y=v=>B-(Math.log10(v)+1)/(7)*(B-T);
@@ -403,9 +464,9 @@ if($('wordw')){
   cx.strokeStyle=ink;cx.beginPath();cx.moveTo(L,T);cx.lineTo(L,B);cx.lineTo(R,B);cx.stroke();
   for(const v of [0.1,1,10,100,1e3,1e4,1e5,1e6])if(Y(v)>=T){cx.fillStyle=mute;cx.fillText(v>=1e3?(v/1e3)+'k':v,6,Y(v)+4);cx.strokeStyle='rgba(128,128,128,.15)';cx.beginPath();cx.moveTo(L,Y(v));cx.lineTo(R,Y(v));cx.stroke()}
   for(let k=2;k<=16;k+=2){cx.fillStyle=mute;cx.fillText(k,X(k)-4,B+14)}cx.fillText('channels',(L+R)/2-20,H-2);
-  cx.strokeStyle=pink;cx.lineWidth=2;cx.beginPath();for(let k=2;k<=16;k++){const y=Y(750000/2**k);k===2?cx.moveTo(X(k),y):cx.lineTo(X(k),y)}cx.stroke();cx.lineWidth=1;
+  cx.strokeStyle=pink;cx.lineWidth=2;cx.beginPath();for(let k=2;k<=16;k++){const y=Y(TOT/2**k);k===2?cx.moveTo(X(k),y):cx.lineTo(X(k),y)}cx.stroke();cx.lineWidth=1;
   cx.fillStyle=pink;cx.beginPath();cx.arc(X(n),Y(spw),5,0,7);cx.fill();cx.fillStyle=mute;cx.fillText('samples per possible word (log)',L+6,T+10)}
- $('wn').addEventListener('input',g);new ResizeObserver(g).observe(cv);g();
+ ['wn','wmin'].forEach(i=>$(i).addEventListener('input',g));new ResizeObserver(g).observe(cv);g();
 }
 }
 </script>
