@@ -6,6 +6,11 @@ is `app/evoked-spontaneous.html`.
 
 | File | Shows |
 |---|---|
+| `snip_linear_array.png` | Linear array: 16 electrodes in one row, 200 µm apart (3.0 mm), tips in layers 2/3 (layer thicknesses schematic) |
+| `snip_signal_chain.png` | Simulated 60 ms of one channel: raw voltage, band-pass 600–6,000 Hz at 10 kHz, hand-set threshold, spike times, 2 ms bins |
+| `snip_grating_periods.png` | The 5 spatial periods rendered over the same 12° × 8° patch: 0.5 deg/cycle finest, 8 coarsest (1, 2, 4 assumed) |
+| `snip_grating_orientations.png` | The 9 orientations, 0–160° in 20° steps, with a drift arrow (direction illustrative) |
+| `snip_block_noise.png` | Three consecutive noise frames, 13.3 ms apart: 5° squares, white with P = 1/4, over 130° × 100° |
 | `schematic_top_view.png`, `schematic_side_view.png` | Screen geometry: 4 × 3 ft screen at 30 cm; stated 130° × 100°, about 128° × 113° for a centred eye |
 | `schematic_screen_resolution.png` | 1024 × 768 px, about 1.19 mm per pixel |
 | `schematic_refresh_timing.png` | 75 Hz refresh, 13.33 ms per frame |
