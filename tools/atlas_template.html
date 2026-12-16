@@ -36,7 +36,11 @@ h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.1}
 .fold>summary span{color:var(--muted);font-weight:400}
 .jg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
 .jg b{flex:1 1 100%;font:600 12px system-ui,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-.qlinks{font-size:14px;margin:6px 0 8px}
+.qgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 28px;margin:6px 0 4px}
+.qg h4{font:600 13px system-ui,sans-serif;margin:10px 0 4px;color:var(--ink)}
+.qg ul{margin:0;padding-left:1.1em;font-size:14px}
+.qg li{margin:0 0 5px}
+.qg a{color:var(--ink)}
 .qhome .qs,.fold .qs{margin:0;padding-left:1.3em;display:block;columns:2 340px;column-gap:28px;font-size:14px}
 .fold .qs li{margin:0 0 6px;break-inside:avoid}
 .fold .qs a{color:var(--ink)}
@@ -279,8 +283,7 @@ aside.side > *{flex:none}
     </select></div>
   <details class="fold" id="jumpfold"><summary>Jump to a group <span id="jumpn"></span></summary><nav class="jump" id="jump" aria-label="Groups"></nav></details>
   <details class="fold" id="qhome"><summary>Research questions <span id="qn"></span></summary>
-    <p class="qlinks"><a href="docs.html#questions">All questions, explained</a> · <a href="compartments.html">1 vs 2 vs thousands of compartments</a> · <a href="evoked-spontaneous.html">Spontaneous vs evoked activity (Berkes 2011)</a></p>
-    <ol class="qs" id="qhs"></ol></details>
+    <div class="qgroups" id="qhs"></div></details>
   <main id="list"></main>
 </div>
 
@@ -869,7 +872,10 @@ const refText = k => ({hodgkin1952: "Hodgkin & Huxley 1952", magee1998: "Magee 1
   hoffman1997: "Hoffman et al. 1997", golding2002: "Golding et al. 2002", magee2000: "Magee 2000", golomb2006: "Golomb et al. 2006", pouille2001: "Pouille & Scanziani 2001", palop2007: "Palop et al. 2007", busche2008: "Busche et al. 2008", verret2012: "Verret et al. 2012", migliore2005: "Migliore et al. 2005"}[k] || k);
 function renderQHome() {
   $("qn").textContent = QS.length;
-  $("qhs").innerHTML = QS.map(x => `<li><a href="#${encodeURIComponent(x.cell)}?q=${x.id}" data-ex="${esc(x.expect)}">${esc(x.q)}</a> <span class="qtag">${esc(x.tag)}</span></li>`).join("");
+  const groups = {};
+  QS.forEach(x => (groups[x.tag] = groups[x.tag] || []).push(x));
+  $("qhs").innerHTML = Object.keys(groups).map(t => `<section class="qg"><h4>${esc(t.charAt(0).toUpperCase() + t.slice(1).toLowerCase())}</h4><ul>${groups[t].map(x =>
+    `<li><a href="#${encodeURIComponent(x.cell)}?q=${x.id}" data-ex="${esc(x.expect)}">${esc(x.q)}</a></li>`).join("")}</ul></section>`).join("");
 }
 function renderQ() {
   $("smode").querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.mode === smode)));
