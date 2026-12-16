@@ -183,31 +183,59 @@ def states2transition_dict(states, nchannels, dt=1, ds=(1, 2, 4), indep=False):
 
 # ---------------------------------------------------------------- population-rate surrogate (hippsim addition)
 
-def raster_marginals_shuffle(spikes, n_swaps=None, rng=None):
+def raster_marginals_shuffle(spikes, n_swaps=None, rng=None, batch=True):
     """Shuffle a binary raster keeping every unit's spike count and every time bin's population count.
 
     Not part of neuro-kl. This is the surrogate argued for by Okun et al. (2012, J Neurosci 32:17108): it keeps
     each unit's firing rate and the distribution of population rate, and destroys any other structure, so a
-    KL match that survives it is explained by rates and population-rate fluctuations alone. Swaps are the
-    standard checkerboard moves: pick two units and two bins forming [[1, 0], [0, 1]] and flip them to
-    [[0, 1], [1, 0]].
+    KL match that survives it is explained by rates and population-rate fluctuations alone. Each move is a
+    checkerboard swap: two spikes (t1, i) and (t2, j) with no spike at (t1, j) or (t2, i) become (t1, j) and
+    (t2, i). Moves start from two random spikes, so most attempts succeed even in sparse rasters.
 
     spikes -- binary array, rows = time bins, columns = units
     n_swaps -- attempted swaps (default: 10 x the number of spikes)
     rng -- numpy Generator
+    batch -- True: attempt many swaps at once (vectorized; swaps that share a spike or a cell are dropped, so
+             every applied move is valid); False: one at a time
     """
     x = np.array(spikes, dtype=np.int8, copy=True)
     rng = rng or np.random.default_rng()
     T, N = x.shape
-    n_swaps = int(10 * x.sum()) if n_swaps is None else int(n_swaps)
-    for _ in range(n_swaps):
-        t1, t2 = rng.integers(0, T, 2)
-        i, j = rng.integers(0, N, 2)
-        if t1 == t2 or i == j:
-            continue
-        if x[t1, i] == 1 and x[t2, j] == 1 and x[t1, j] == 0 and x[t2, i] == 0:
+    pt, pu = np.nonzero(x)                                   # spike positions: time bin, unit
+    S = len(pt)
+    n_swaps = int(10 * S) if n_swaps is None else int(n_swaps)
+    if S < 2 or N < 2:
+        return x
+    if not batch:
+        for _ in range(n_swaps):
+            a, b = rng.integers(0, S, 2)
+            t1, i, t2, j = pt[a], pu[a], pt[b], pu[b]
+            if t1 == t2 or i == j or x[t1, j] or x[t2, i]:
+                continue
             x[t1, i] = x[t2, j] = 0
             x[t1, j] = x[t2, i] = 1
+            pu[a], pu[b] = j, i
+        return x
+    flat = x.reshape(-1)
+    size = max(1024, S // 8)
+    done = 0
+    while done < n_swaps:
+        k = min(size, n_swaps - done)
+        done += k
+        a, b = rng.integers(0, S, k), rng.integers(0, S, k)
+        t1, i, t2, j = pt[a], pu[a], pt[b], pu[b]
+        c = np.stack([t1 * N + i, t2 * N + j, t1 * N + j, t2 * N + i], 1)
+        ok = (t1 != t2) & (i != j) & (flat[c[:, 2]] == 0) & (flat[c[:, 3]] == 0)
+        a, b, c = a[ok], b[ok], c[ok]
+        if not len(c):
+            continue
+        u, cnt = np.unique(np.concatenate([c.ravel(), (-1 - np.concatenate([a, b]))]), return_counts=True)
+        dup = u[cnt > 1]
+        keep = ~(np.isin(c, dup).any(1) | np.isin(-1 - a, dup) | np.isin(-1 - b, dup))
+        a, b, c = a[keep], b[keep], c[keep]
+        flat[c[:, :2].ravel()] = 0
+        flat[c[:, 2:].ravel()] = 1
+        pu[a], pu[b] = c[:, 2] % N, c[:, 3] % N
     return x
 
 

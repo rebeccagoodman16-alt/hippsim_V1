@@ -7,7 +7,8 @@ Needs the AllenSDK (the `allen` conda env) and network access to the Allen data;
 downloads its NWB file (about 2-3 GB) into --cache. Picks the most active VISp units (default 16), builds the
 spontaneous, natural-movie and drifting-grating conditions from the stimulus table, and runs
 hippsim.analysis.berkes_pipeline.analyse: KL[aEA || SA] in bits/s with factorized and population-rate
-surrogates and a movie-vs-itself baseline. Spontaneous here is the gray screen, not darkness.
+surrogates and a movie-vs-itself baseline, transitions (Fig. 3C-D) and sparseness. Spontaneous here is the gray
+screen, not darkness. Combine sessions with tools/berkes_group_stats.py (age trends, m-test).
 
 Words per condition default to the shortest condition. The estimator needs long recordings with 16 units
 (see berkes_pipeline): prefer the functional-connectivity sessions, whose spontaneous block is longer, or use
@@ -64,7 +65,9 @@ def main() -> None:
     gr, conds["gratings"] = blocks(session, GRATINGS)
     conds = {k: v for k, v in conds.items() if v}
     res = analyse(st, conds)
-    res.update(session=a.session, session_type=session.metadata.get("session_type", ""), units=[int(i) for i in u.index],
+    meta = cache.get_session_table().loc[a.session]
+    res.update(session=a.session, session_type=session.metadata.get("session_type", ""), age_days=float(meta.get("age_in_days", float("nan"))),
+               units=[int(i) for i in u.index],
                stimuli={"movie": mv, "gratings": gr}, intervals=conds)
     out = Path(a.out or ROOT / f"results/berkes_{a.session}.json")
     out.parent.mkdir(parents=True, exist_ok=True)

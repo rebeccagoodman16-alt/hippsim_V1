@@ -1145,7 +1145,7 @@ document.getElementById('closeall').addEventListener('click',()=>secs().forEach(
 const openTo=id=>{const el=document.getElementById(id);const d=el&&el.querySelector('details.sec');if(d)d.open=true};
 document.querySelectorAll('.sidenav a').forEach(a=>a.addEventListener('click',()=>openTo(a.getAttribute('href').slice(1))));
 if(location.hash)openTo(location.hash.slice(1));
-document.querySelectorAll('.closedot').forEach(b=>b.addEventListener('click',()=>{const d=b.closest('details.sec');d.open=false;const s=d.closest('section.s');if(s.getBoundingClientRect().top<0)s.scrollIntoView({block:'start'})}));
+document.querySelectorAll('.closedot').forEach(b=>b.addEventListener('click',()=>{const d=b.closest('details.sec');d.open=false;d.querySelector('summary').scrollIntoView({block:'center'})}));
 secs().forEach(d=>d.addEventListener('toggle',()=>{if(d.open)window.dispatchEvent(new Event('resize'))}));
 const links=[...document.querySelectorAll('.sidenav a')],io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});
 document.querySelectorAll('section.s').forEach(s=>io.observe(s));
