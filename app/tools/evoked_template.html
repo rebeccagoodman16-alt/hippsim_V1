@@ -125,13 +125,13 @@ __APP_HEAD__
 .ev .refs a{color:var(--a)}
 .ev .layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1340px;margin:0 auto;padding:0 max(3vw,16px)}
 @media(max-width:1000px){.ev .layout{grid-template-columns:minmax(0,1fr)}}
-.ev .side{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;padding:18px 0 30px;font-size:15px}
-@media(max-width:1000px){.ev .side{position:static;max-height:none;padding:8px 0;display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
-.ev .side .part{display:none}
-.ev .side a{border:1px solid var(--line);border-radius:999px;padding:8px 12px}}
-.ev .side .part{font-size:13px;color:var(--mute);margin:16px 0 4px}
-.ev .side a{display:block;color:inherit;text-decoration:none;padding:5px 8px;border-radius:5px;min-height:32px}
-.ev .side a:hover,.ev .side a.on{background:var(--panel);color:var(--a)}
+.ev .sidenav{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;padding:18px 0 30px;font-size:15px}
+@media(max-width:1000px){.ev .sidenav{position:sticky;top:0;z-index:5;max-height:none;margin:0 calc(-1*max(3vw,16px));padding:8px max(3vw,16px);display:flex;gap:6px;overflow-x:auto;white-space:nowrap;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.ev .sidenav .part{display:none}
+.ev .sidenav a{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:0;font-size:14px}}
+.ev .sidenav .part{font-size:13px;color:var(--mute);margin:16px 0 4px}
+.ev .sidenav a{display:block;color:inherit;text-decoration:none;padding:3px 8px;border-radius:5px;line-height:1.35}
+.ev .sidenav a:hover,.ev .sidenav a.on{background:var(--panel);color:var(--a)}
 .ev .hero{padding:clamp(28px,4vw,56px) 0 10px}
 .ev .hero h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:600;margin:0 0 12px}
 .ev .lead{font-size:17px;max-width:70ch}
@@ -155,8 +155,8 @@ __APP_HEAD__
 .ev svg.vz{width:100%;height:300px;display:block;color:var(--ink)}
 .ev svg.vz text{font:13px Georgia,"Times New Roman",serif;fill:currentColor}
 .ev svg.vz .sm{font-size:12px}
-.ev .defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px;margin:12px 0 16px;font-size:15px}
-.ev .defs b{display:inline-block;min-width:4.5em}
+.ev .defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px 24px;margin:12px 0 18px;font-size:15px}
+.ev .defs div{display:grid;grid-template-columns:5.2em 1fr;gap:8px;align-items:baseline}
 .ev .tbl{overflow-x:auto;margin:12px 0}
 .ev table{border-collapse:collapse;width:100%;font-size:15px}
 .ev th,.ev td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -168,13 +168,22 @@ __APP_HEAD__
 .ev .flowline li{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px;background:var(--panel)}
 .ev .flowline b{display:block;color:var(--a)}
 .ev mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.ev mjx-container[display="true"]{margin:12px 0!important;padding:2px 0}
+.ev .closedot{display:block;margin:14px auto 6px;width:44px;height:44px;border:0;background:transparent;cursor:pointer;position:relative;padding:0}
+.ev .closedot::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--a);transition:transform .15s}
+.ev .closedot:hover::after,.ev .closedot:focus-visible::after{transform:scale(1.35)}
+.ev .closedot:focus-visible{outline:2px solid var(--a);outline-offset:-8px;border-radius:50%}
+.ev .secbody>:first-child{margin-top:4px}
+.ev .secbody p,.ev .secbody li{max-width:72ch}
+.ev .secbody .two p,.ev .secbody .two li{max-width:none}
+.ev section.s{scroll-margin-top:12px}
 </style>
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
 </head><body class="hs-hubpage">
 <header></header>
 <main class="ev">
-<div class="layout"><nav class="side" aria-label="Sections"><div class="part">Theory</div><a href="#theory">Bayesian framework</a><div class="part">Experiment</div><a href="#animals">Animals and ages</a><a href="#setup">Set-up</a><a href="#stim">Stimuli</a><a href="#signal">Signal processing</a><a href="#binwords">Binary words</a><div class="part">Analysis</div><a href="#kl">KL divergence and entropy</a><a href="#estimator">Estimating from samples</a><a href="#spatial">Spatial correlations</a><a href="#temporal">Temporal correlations</a><a href="#mds">Multidimensional scaling</a><a href="#sparse">Sparseness</a><a href="#test">Group test (m-test)</a><div class="part">Results</div><a href="#results">Figure by figure</a><div class="part">Context</div><a href="#debate">How it has held up</a><div class="part">Your research</div><a href="#dynamics">Stochastic neural dynamics</a><a href="#bridge">Berkes meets self-consistent theory</a><a href="#reanalysis">Re-analysis plan</a><div class="part">Sources</div><a href="#refs">References</a></nav><div class="content"><section class="hero"><div class="wrap">
+<div class="layout"><nav class="sidenav" aria-label="Sections"><div class="part">Theory</div><a href="#theory">Bayesian framework</a><div class="part">Experiment</div><a href="#animals">Animals and ages</a><a href="#setup">Set-up</a><a href="#stim">Stimuli</a><a href="#signal">Signal processing</a><a href="#binwords">Binary words</a><div class="part">Analysis</div><a href="#kl">KL divergence and entropy</a><a href="#estimator">Estimating from samples</a><a href="#spatial">Spatial correlations</a><a href="#temporal">Temporal correlations</a><a href="#mds">Multidimensional scaling</a><a href="#sparse">Sparseness</a><a href="#test">Group test (m-test)</a><div class="part">Results</div><a href="#results">Figure by figure</a><div class="part">Context</div><a href="#debate">How it has held up</a><div class="part">Your research</div><a href="#dynamics">Stochastic neural dynamics</a><a href="#bridge">Berkes meets self-consistent theory</a><a href="#reanalysis">Re-analysis plan</a><div class="part">Sources</div><a href="#refs">References</a></nav><div class="content"><section class="hero"><div class="wrap">
 <h1>Does the dark-adapted cortex predict what it will see?</h1>
 <p class="lead">Berkes, Orbán, Lengyel and Fiser (2011) recorded visual cortex in awake ferrets from eye opening to adulthood. With age, activity in darkness came to match the average response to natural movies, and in adults it matched movies better than noise or gratings. This page walks from the theory through the experiment and the analysis to the open questions.</p>
 <div class="facts">
@@ -183,7 +192,7 @@ __APP_HEAD__
 <div class="row"><button class="secbtn" id="openall" type="button">Expand all</button><button class="secbtn" id="closeall" type="button">Collapse all</button><a class="secbtn figlink" href="literature-figures.html">Figures from the literature →</a></div>
 </div></section><div class="part-h">Theory</div>
 <section class="s" id="theory"><details class="sec" open><summary><h2>Bayesian framework: spontaneous activity as the prior</h2></summary>
-<p>Perception can be read as probabilistic inference: the brain combines what the senses report with what it expects. For a latent cause \(z\) of the sensory input \(s\),</p>
+<div class="secbody"><p>Perception can be read as probabilistic inference: the brain combines what the senses report with what it expects. For a latent cause \(z\) of the sensory input \(s\),</p>
 \[ P(z\mid s)=\frac{P(s\mid z)\,P(z)}{P(s)} \]
 <div class="defs"><div><b>\(z\)</b>latent variable of the environment</div><div><b>\(s\)</b>sensory input</div><div><b>\(P(z)\)</b>prior: what the model expects</div><div><b>\(P(s\mid z)\)</b>likelihood</div><div><b>\(P(z\mid s)\)</b>posterior: belief after seeing \(s\)</div><div><b>\(P(s)\)</b>marginal probability of the input</div></div>
 <div class="two">
@@ -195,11 +204,11 @@ __APP_HEAD__
   <p class="note">A prediction of the framework, not proof that cortex implements Bayesian inference: other mechanisms can produce a match (see How it has held up).</p>
  </div>
  <figure><svg id="vz-bayes" class="vz" role="img" aria-label="Posteriors for several inputs and their average, the prior"></svg><figcaption>Posteriors for five inputs (thin) and their average weighted by how often each input occurs (dashed): the prior. Schematic.</figcaption></figure>
-</div>
-</details></section>
+</div></div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <div class="part-h">Experiment</div>
 <section class="s" id="animals"><details class="sec"><summary><h2>Animals and ages</h2></summary>
-<p>Each ferret (<i>Mustela putorius furo</i>) was recorded once, at one of four ages: a comparison across age groups, not the same neurons followed through development.</p>
+<div class="secbody"><p>Each ferret (<i>Mustela putorius furo</i>) was recorded once, at one of four ages: a comparison across age groups, not the same neurons followed through development.</p>
 <div class="tbl"><table class="stack"><thead><tr><th>Group</th><th>Age</th><th>Animals</th><th>Background (not from the paper)</th></tr></thead><tbody>
 <tr><td>I</td><td>P29–30</td><td>3</td><td>around eye opening (about P30 in ferrets)</td></tr>
 <tr><td>II</td><td>P44–45</td><td>3</td><td>orientation tuning and horizontal connections maturing</td></tr>
@@ -209,10 +218,10 @@ __APP_HEAD__
 <svg id="vz-ages" class="vz" style="height:250px" role="img" aria-label="Age timeline with the four groups"></svg><p style="margin:18px 0 4px">Animals recorded per age group and condition (Table S1)</p>
 <div class="ages" id="ages"></div>
 <p class="note" style="margin-top:6px">The printed Movie column sums to 12, not the stated total of 15; the third group is labelled P83–90 in the main text and P83–92 in Table S1.</p>
-
-</details></section>
+</div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <section class="s" id="setup"><details class="sec"><summary><h2>Set-up: a head-fixed ferret, a screen and 16 electrodes</h2></summary>
-<p>Each animal was recorded at one age, head-fixed and awake with its eyes free to move, while darkness, a film, noise and gratings alternated in 100 s trials. The same set-up was used at four ages, from around eye opening to adulthood.</p><div class="expgrid">
+<div class="secbody"><p>Each animal was recorded at one age, head-fixed and awake with its eyes free to move, while darkness, a film, noise and gratings alternated in 100 s trials. The same set-up was used at four ages, from around eye opening to adulthood.</p><div class="expgrid">
 
 <figure>
 <svg class="exp-s" viewBox="0 0 420 300" role="img" aria-label="Side view: head-fixed ferret 30 cm from a back-projection screen">
@@ -289,10 +298,10 @@ __APP_HEAD__
 
 
 </div>
-
-</details></section>
+</div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <section class="s" id="stim"><details class="sec"><summary><h2>Stimuli: four conditions in interleaved 100 s trials</h2></summary>
-
+<div class="secbody">
 <div class="stage">
  <div>
   <div class="screen"><canvas id="scr" width="520" height="400" aria-label="Animated preview of the selected stimulus"></canvas>
@@ -315,10 +324,10 @@ __APP_HEAD__
 </div>
 <p style="margin-top:20px;margin-bottom:4px">Each condition ran as 15 interleaved trials of 100 s, about 25 min per condition (order below illustrative):</p>
 <div class="tl" id="tl"></div>
-
-</details></section>
+</div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <section class="s" id="signal"><details class="sec"><summary><h2>Signal processing: from voltage to spikes</h2></summary>
-<div class="tbl"><table><thead><tr><th>Step</th><th>Value</th></tr></thead><tbody>
+<div class="secbody"><div class="tbl"><table><thead><tr><th>Step</th><th>Value</th></tr></thead><tbody>
 <tr><td>Array</td><td>linear, 16 electrodes, 200 µm apart, tips in layers 2/3 of V1</td></tr>
 <tr><td>Band-pass filter</td><td>600–6,000 Hz</td></tr>
 <tr><td>Sampling</td><td>10 kHz (one sample every 0.1 ms)</td></tr>
@@ -333,10 +342,10 @@ __APP_HEAD__
   <p>With 10 kHz sampling the Nyquist frequency is \(f_N=f_s/2=5{,}000\) Hz, below the stated 6,000 Hz cutoff. The supplement gives no filter type, order or anti-aliasing stage, so whether 5–6 kHz content aliased cannot be checked. That raises a question; it does not show that aliasing happened or that the results are wrong.</p>
  </div>
  <figure><svg id="vz-time" class="vz" role="img" aria-label="Three time scales: voltage samples, 2 ms bins, word stream"></svg><figcaption>0.1 ms samples, 2 ms bins, one word per bin. Schematic.</figcaption></figure>
-</div>
-</details></section>
+</div></div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <section class="s" id="binwords"><details class="sec"><summary><h2>Binary words: one 16-bit pattern every 2 ms</h2></summary>
-<div class="two">
+<div class="secbody"><div class="two">
  <div>
   <p>Each channel \(i\) becomes one bit per 2 ms bin, 1 if it fired at least once:</p>
   \[ x_i(t)=\begin{cases}1, & n_i(t)\ge 1\\ 0, & n_i(t)=0\end{cases} \]
@@ -351,7 +360,7 @@ __APP_HEAD__
   <p class="note">Simulated spikes for illustration, coloured by the selected condition's rate; not recorded data.</p>
  </div>
  <div>
-  <p>A linear array of 16 electrodes, 200 µm apart, sat in layers 2/3 of V1. Signals were band-pass filtered at 600–6,000 Hz and digitized at 10 kHz; spikes were detected offline with a threshold set by hand for each electrode, giving mostly multi-unit and occasionally single-unit activity. Spike times were cut into 2 ms bins and binarized, one 16-bit word per bin. One open point: a 6,000 Hz upper cutoff is above the 5,000 Hz Nyquist limit of 10 kHz sampling, and the supplement gives no filter type, order or anti-aliasing stage, so whether 5–6 kHz content aliased cannot be checked from the paper. The highlighted column is read out as:</p>
+  <p>A linear array of 16 electrodes, 200 µm apart, sat in layers 2/3 of V1. Signals were band-pass filtered at 600–6,000 Hz and digitized at 10 kHz; spikes were detected offline with a threshold set by hand for each electrode, giving mostly multi-unit and occasionally single-unit activity. Spike times were cut into 2 ms bins and binarized, one 16-bit word per bin. The highlighted column is read out as:</p>
   <div class="word" id="word" aria-live="off"></div>
   <div class="figs">
    <div>possible words<div class="big">65,536</div></div>
@@ -360,31 +369,32 @@ __APP_HEAD__
   <p class="note" style="margin-top:10px">2¹⁶ patterns; 15 trials × 100 s ÷ 2 ms = 750,000 words. The supplement does not state the rule for a bin with two spikes; here a bin is 1 if any spike falls in it.</p>
  </div>
 </div>
-
-</details></section>
+</div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <div class="part-h">Analysis</div>
 <section class="s" id="kl"><details class="sec"><summary><h2>KL divergence and entropy</h2></summary>
-<div class="two">
+<div class="secbody"><div class="two">
  <div>
   <h3>KL divergence</h3>
   \[ D_{\mathrm{KL}}(P\,\|\,Q)=\sum_{\mathbf x}P(\mathbf x)\log_2\frac{P(\mathbf x)}{Q(\mathbf x)} \]
   <p>In bits; the paper reports \(D_{\mathrm{KL}}(P_{\mathrm{aEA}}\|P_{\mathrm{SA}})\) per second (bits per word × 500 words/s). It is the extra cost of coding evoked words with a code built for spontaneous ones.</p>
   <ul class="tick"><li>never negative; 0 only when the distributions are identical</li><li>not symmetric, so not a distance</li><li>on whole-word distributions, it counts dependencies of every order, not only rates or pairwise correlations</li></ul>
   <h3>Entropy</h3>
-  \[ H(P)=-\sum_{\mathbf x}P(\mathbf x)\log_2 P(\mathbf x),\qquad H_{\max}=\log_2 2^{16}=16\ \text{bits per word} \]
+  \[ H(P)=-\sum_{\mathbf x}P(\mathbf x)\log_2 P(\mathbf x) \]
+  <p>At most \(H_{\max}=\log_2 2^{16}=16\) bits per word, when all words are equally likely.</p>
   <p>Cross-entropy ties the two together: \(H(P,Q)=H(P)+D_{\mathrm{KL}}(P\|Q)\).</p>
  </div>
  <figure><svg id="vz-kl" class="vz" role="img" aria-label="Two word distributions and the KL contribution of each word"></svg><figcaption>Top: probabilities of 12 words under aEA (pink) and SA (orange). Bottom: each word's term \(P\log_2(P/Q)\); their sum is the KL. Synthetic.</figcaption></figure>
 </div><div class="flow">
  <div><b>SA distribution</b><p>How often each of the 65,536 words occurs in darkness (Eq. S1): P<sub>SA</sub>(word), the prior in the Bayesian reading.</p></div>
  <div><b>aEA distribution</b><p>The same count over a whole stimulus ensemble (all movie frames, all noise or all gratings): the average evoked activity, P<sub>aEA</sub>(word), the average posterior.</p></div>
- <div><b>KL divergence</b><p>KL[aEA ‖ SA] = Σ P<sub>aEA</sub> log₂(P<sub>aEA</sub> / P<sub>SA</sub>) (Eq. 1, S4), in bits/s; 0 means identical. Each distribution gets a Dirichlet posterior (counts + α, α = 1, S9) and KL is its posterior mean, in closed form with digamma functions; it is computed on all the words, on halves and on quarters (the words shuffled first), fitted as β₀ + β₁/N + β₂/N² and extrapolated to infinite data, KL∞ = β₀ (S14–S15). Validated on pairs of 2¹⁶-state distributions drawn from a Dirichlet with α = 1, 750,000 samples each: mean error −0.003 ± 0.3% over 197 runs (Fig. S4a). Code: neuro-kl, by Berkes and Lisitsyn.</p></div>
+ <div><b>KL divergence</b><p>KL[aEA ‖ SA] in bits/s (Eq. 1, S4); 0 means identical. Estimated with a Dirichlet posterior and extrapolation to infinite data, as the next section explains.</p></div>
  <div><b>Baseline and tests</b><p>Baseline: movie-evoked activity against itself, its first and second contiguous halves, both directions averaged. One divergence per animal; age trends use Spearman's ρ across animals, and groups of 2 to 6 animals are compared with the m-test below.</p></div>
 </div>
-
-</details></section>
+</div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <section class="s" id="estimator"><details class="sec"><summary><h2>Estimating from samples: Dirichlet prior and extrapolation</h2></summary>
-<p>With 65,536 possible words, many are seen rarely or never; plugging raw frequencies \(\hat p_j=n_j/T\) into the KL gives zeros in denominators and a large bias.</p>
+<div class="secbody"><p>With 65,536 possible words, many are seen rarely or never; plugging raw frequencies \(\hat p_j=n_j/T\) into the KL gives zeros in denominators and a large bias.</p>
 <div class="two">
  <div>
   <h3>Dirichlet prior and posterior</h3>
@@ -416,10 +426,10 @@ __APP_HEAD__
    </div>
    <p class="note">Berkes estimator: Dirichlet posterior with α = 1, posterior-mean KL, computed on N, N/2 and N/4 words and extrapolated to infinite N, as in neuro-kl (github.com/pberkes/neuro-kl). Plug-in: observed frequencies, words seen in only one sample dropped.</p>
   </div>
-<p class="note">The estimator demo samples from the distributions in Spatial correlations below; change the age or surrogate there and draw again.</p>
-</details></section>
+<p class="note">The estimator demo samples from the distributions in Spatial correlations below; change the age or surrogate there and draw again.</p></div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <section class="s" id="spatial"><details class="sec"><summary><h2>Spatial correlations: the factorized surrogate</h2></summary>
-<p>To ask whether the match rests on how channels fire together, each condition's distribution is compared with a <b>factorized surrogate</b> that keeps each channel's rate and removes every dependency between channels (Eq. S2):</p>
+<div class="secbody"><p>To ask whether the match rests on how channels fire together, each condition's distribution is compared with a <b>factorized surrogate</b> that keeps each channel's rate and removes every dependency between channels (Eq. S2):</p>
 \[ \widetilde P_a(\mathbf x)=\prod_{i=1}^{16}P_a(x_i) \]
 <p>In the paper, correlations grew with age (ρ = 0.73, P &lt; 0.002) and, without them, surrogate SA did not converge to aEA (ρ = 0.34, P = 0.22). Okun et al. (2012) argued for a further control that keeps each unit's rate and the population rate; both are in the demo.</p><div class="toy" id="toy">
  <div>
@@ -444,20 +454,21 @@ __APP_HEAD__
   <div id="words"></div>
  </div>
 </div>
-
-</details></section>
+</div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <section class="s" id="temporal"><details class="sec"><summary><h2>Temporal correlations: transitions between words</h2></summary>
-<p>Words also depend on earlier words. The analysis compares joint distributions of word pairs a lag \(\tau\) apart, \(P_a(\mathbf x_{t+\tau},\mathbf x_t)\). With 16 channels that is \(2^{16}\times2^{16}=2^{32}\approx4.3\) billion pairs, so every second electrode was used: 8 channels give \(2^8\times2^8=2^{16}\) pairs, as many as single 16-channel words. The temporal surrogate keeps the spatial structure at each time and removes dependence across time (Eq. S3):</p>
+<div class="secbody"><p>Words also depend on earlier words. The analysis compares joint distributions of word pairs a lag \(\tau\) apart, \(P_a(\mathbf x_{t+\tau},\mathbf x_t)\). With 16 channels that is \(2^{16}\times2^{16}=2^{32}\approx4.3\) billion pairs, so every second electrode was used: 8 channels give \(2^8\times2^8=2^{16}\) pairs, as many as single 16-channel words. The temporal surrogate keeps the spatial structure at each time and removes dependence across time (Eq. S3):</p>
 \[ \widetilde P_a(\mathbf x_{t+\tau},\mathbf x_t)=P_a(\mathbf x_{t+\tau})\,P_a(\mathbf x_t) \]
 <div class="two">
  <div>
   <h3>Chain rule: what the joint KL contains</h3>
   <p>By the chain rule of KL divergence, the divergence between joint distributions is the static divergence plus the expected divergence of the transitions:</p>
-  \[ D_{\mathrm{KL}}(P_{\text{joint}}\|Q_{\text{joint}})=D_{\mathrm{KL}}(P_{\text{static}}\|Q_{\text{static}})+\mathbb E_{\mathbf x_t\sim P}\big[D_{\mathrm{KL}}(P(\mathbf x_{t+\tau}\mid\mathbf x_t)\,\|\,Q(\mathbf x_{t+\tau}\mid\mathbf x_t))\big] \]
+  \[ \begin{aligned} D_{\mathrm{KL}}(P_{\text{joint}}\|Q_{\text{joint}}) &= D_{\mathrm{KL}}(P_{\text{static}}\|Q_{\text{static}})\\ &\quad+\mathbb E_{\mathbf x_t\sim P}\big[D_{\mathrm{KL}}\big(P(\cdot\mid\mathbf x_t)\,\|\,Q(\cdot\mid\mathbf x_t)\big)\big] \end{aligned} \]
+  <p class=\"note\">\(P(\cdot\mid\mathbf x_t)\) is the distribution of the word \(\tau\) later, given the word at \(t\).</p>
   <p>so subtracting the static term isolates the dynamics. Two networks can match in their word distributions and still differ in transitions, autocorrelations and power spectra.</p>
   <p class="note">The identity is standard; whether the paper subtracted the static term in this way was not checked against the supplement.</p>
  </div>
- <figure><svg id="vz-chain" class="vz" role="img" aria-label="Joint KL split into a static part and a transition part"></svg><figcaption>The joint divergence splits into a static part and a transition part.</figcaption></figure>
+ <figure><svg id="vz-chain" class="vz" style="height:156px" role="img" aria-label="Joint KL split into a static part and a transition part"></svg><figcaption>The joint divergence splits into a static part and a transition part: two networks with the same words can still differ in the second.</figcaption></figure>
 </div>
 <p>In the paper, the match of transitions improved with age (ρ = −0.72, P &lt; 0.003), with temporal correlations strong up to about 20 ms in adults.</p><div class="toy" id="tdemo">
  <div>
@@ -477,19 +488,19 @@ __APP_HEAD__
   <p class="note">Mutual information between the word at time t and at t + lag: how much the past still tells about the present.</p>
  </div>
 </div>
-
-</details></section>
+</div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <section class="s" id="mds"><details class="sec"><summary><h2>Multidimensional scaling (Fig. 4B)</h2></summary>
-<div class="two">
+<div class="secbody"><div class="two">
  <div>
   <p>Fig. 4B places every animal's distributions (SA and the three aEAs) in two dimensions so that distances between points match their pairwise divergences, with movie-aEA fixed at the origin. With age SA moves toward all aEAs, and in adults it sits closest to movie-aEA.</p>
   <p>The axes have no physiological meaning; only relative positions count. KL is not symmetric, so an embedding of KL values is itself an approximation.</p>
  </div>
- <figure><svg id="vz-mds" class="vz" role="img" aria-label="Conceptual MDS layout early and late in development"></svg><figcaption>Conceptual, not the data of Fig. 4B: SA far from all aEAs in young animals, near movie-aEA in adults.</figcaption></figure>
-</div>
-</details></section>
+ <figure><svg id="vz-mds" class="vz" style="height:270px" role="img" aria-label="Conceptual MDS layout early and late in development"></svg><figcaption>Conceptual, not the data of Fig. 4B: SA far from all aEAs in young animals, near movie-aEA in adults.</figcaption></figure>
+</div></div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <section class="s" id="sparse"><details class="sec"><summary><h2>Sparseness</h2></summary>
-<p>Sparseness asks how concentrated activity is, across channels (population) or across time for one channel (lifetime; not the animal's life). Rates in 10 ms bins (Eqs. S34–S37):</p>
+<div class="secbody"><p>Sparseness asks how concentrated activity is, across channels (population) or across time for one channel (lifetime; not the animal's life). Rates in 10 ms bins (Eqs. S34–S37):</p>
 <div class="two">
  <div>
   <p><b>Lifetime sparseness</b> per channel over \(T\) time points, then averaged over channels:</p>
@@ -500,22 +511,22 @@ __APP_HEAD__
   <p>All three fell with age in both movie-evoked and spontaneous activity (for movie, AS: ρ = −0.79, P = 0.0004): activity became less sparse, against sparse-coding predictions.</p>
  </div>
  <figure><svg id="vz-sparse" class="vz" role="img" aria-label="A dense and a sparse population pattern with their TR values"></svg><figcaption>Two patterns across 16 channels and their TR values: activity spread evenly (low TR) and concentrated in a few channels (high TR). Synthetic.</figcaption></figure>
-</div>
-</details></section>
+</div></div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <section class="s" id="test"><details class="sec"><summary><h2>Group test: the m-test</h2></summary>
-<div class="two">
+<div class="secbody"><div class="two">
  <div>
   <p>The question: are two small groups of per-animal KL values from one population? With 2 to 6 animals per group and unequal spreads, a t-test has little power, so the authors built a test from Bayesian model selection. The values are shifted and rescaled to mean 0 and variance 1; the models describe these values, not the 65,536-word distributions.</p>
   <div class="tbl"><table><thead><tr><th>Model</th><th>Means</th><th>Variances</th></tr></thead><tbody><tr><td>M0 (null)</td><td>shared</td><td>shared</td></tr><tr><td>M1</td><td>separate</td><td>shared</td></tr><tr><td>M2</td><td>separate</td><td>separate</td></tr></tbody></table></div>
   <p>Each model's evidence integrates over its parameters,</p>
   \[ P(y\mid M_k)=\int P(y\mid\theta_k,M_k)\,P(\theta_k\mid M_k)\,d\theta_k \]
   <p>which penalizes needless flexibility (Bayesian Occam's razor), with a strength set by the priors. The statistic is the larger Bayes factor against the null,</p>
-  \[ m=\max\Big\{\frac{P(y\mid M_1)}{P(y\mid M_0)},\ \frac{P(y\mid M_2)}{P(y\mid M_0)}\Big\},\qquad p=P(m>m_{\text{obs}}\mid M_0) \]
+  \[ m=\max\Big\{\frac{P(y\mid M_1)}{P(y\mid M_0)},\ \frac{P(y\mid M_2)}{P(y\mid M_0)}\Big\} \]
+  \[ p=P(m>m_{\text{obs}}\mid M_0) \]
   <p>and its significance comes from a null distribution simulated under M0 for each pair of group sizes: Bayesian evidence, frequentist calibration. The p-value is not the probability that M0 is true. Type I error: rejecting a true M0; Type II: missing a real difference; power = 1 − Type II rate.</p>
  </div>
  <figure><svg id="vz-models" class="vz" role="img" aria-label="Three models as Gaussian pairs"></svg><figcaption>M0 one Gaussian; M1 two means, one width; M2 two means, two widths.</figcaption></figure>
-</div>
-<p>With 2 to 6 animals per group and unequal spreads, a t-test has little power, so the authors built a Bayesian model-selection test. Two small groups of KL divergences: are they from one population (M0) or two (M1, M2)? In the paper's adult comparison (Fig. 4) the observed m was 16.47 (log m = 2.80, P &lt; 0.05) for movie vs noise and 943.07 (log m = 6.85, P &lt; 0.002) for movie vs gratings. The preset below uses Table S1's adult group sizes with simulated values. Move the sliders and the fits, marginal likelihoods, test statistic and P-value update.</p>
+</div><h3>Try it</h3><p>The preset uses Table S1's adult group sizes with simulated values; move the sliders and the fits, marginal likelihoods, statistic and P-value update. In the paper, movie vs noise gave m = 16.47 (log m = 2.80, P &lt; 0.05) and movie vs gratings m = 943.07 (log m = 6.85, P &lt; 0.002).</p>
 <div class="top">
  <div>
   <div class="tabs" role="group" aria-label="Hypothesis shown">
@@ -561,22 +572,22 @@ __APP_HEAD__
 <p>m is the larger Bayes factor, M1:M0 or M2:M0 (Eq. S21). Simulating datasets from M0 with the same group sizes gives its null distribution; P is the share at or above the observed value (Eq. S22).</p>
 <svg id="nh" role="img" aria-label="Histogram of log m under the null with the observed value" style="width:100%;height:260px;display:block"></svg>
 <p class="note">Source: Berkes, Orbán, Lengyel &amp; Fiser (2011) Science 331:83, Supporting Online Material, Eqs. S16–S33. Data shifted and rescaled to mean 0, variance 1 before testing.</p>
-
-</details></section>
+</div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <div class="part-h">Results</div>
 <section class="s" id="results"><details class="sec"><summary><h2>Results figure by figure</h2></summary>
-<p>Each figure of the paper, its reported statistics and links to the originals: <a href="literature-figures.html">Figures from the literature</a>.</p><div class="find">
+<div class="secbody"><p>Each figure of the paper, its reported statistics and links to the originals: <a href="literature-figures.html">Figures from the literature</a>.</p><div class="find">
  <div>Fig. 2 · SA vs movie-aEA over age<div class="big">ρ = −0.70</div>P &lt; 0.004. Not different from baseline at P83–90 (m = 5.74, P = 0.11) or P129–151 (m = 2.03, P = 0.25); in young animals SA differed from every aEA.</div>
  <div>Fig. 3A–B · spatial correlations<div class="big">ρ = 0.73</div>P &lt; 0.002: correlations grew with age in both aEA and SA. With them removed (product of each channel's rates, Eq. S2), surrogate SA did not converge to aEA (ρ = 0.34, P = 0.22).</div>
  <div>Fig. 3C–D · temporal structure<div class="big">ρ = −0.72</div>P &lt; 0.003: the match of word-to-word transitions improved with age; in adults temporal correlations were strong up to about 20 ms. Estimated on every second channel (8 of 16), so pairs of words need 2¹⁶ bins, as single words do with 16; the surrogate replaces p(word at t+τ, word at t) by the product of the two word distributions (Eq. S3).</div>
  <div>Fig. 4 · adults, by stimulus<div class="big">movie best</div>SA matched movie-aEA better than noise-aEA (m = 16.47, P &lt; 0.05) and grating-aEA (m = 943.07, P &lt; 0.002). Divergences between the aEAs themselves did not fall with age (ρ = 0.19, 0.5, 0.67; P = 0.49, 0.21, 0.07). Fig. 4B places every animal's distributions by multidimensional scaling of their pairwise divergences, movie-aEA at the origin: SA moves toward all aEAs with age.</div>
  <div>Fig. S2 · sparseness<div class="big">less sparse</div>with age, activity became less sparse in both movie-evoked and spontaneous activity, against sparse-coding predictions (for movie, activity sparseness ρ = −0.79, P = 0.0004). Rates in 10 ms bins; lifetime (S34) and population sparseness (S35–S36, rates rescaled by each channel's RMS) in the form TR = [1 − (Σr/n)² / (Σr²/n)] / (1 − 1/n); activity sparseness (S37) = mean fraction of channels below their own 68th percentile.</div>
 </div>
-
-</details></section>
+</div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <div class="part-h">Context</div>
 <section class="s" id="debate"><details class="sec"><summary><h2>How the result has held up</h2></summary>
-
+<div class="secbody">
 <p>The match itself is well established; what it means is not. A learned internal model predicts it, but so does a network whose population-rate dynamics change with development, with no learning at all. Any replication therefore needs a population-rate surrogate, not only the factorized one of Fig. 3.</p>
 <ol class="lit">
 <li class="v-prior"><span class="yr">2004</span><div><span class="tag">Earlier work</span> <b><a href="https://doi.org/10.1038/nature02907" target="_blank" rel="noopener">Fiser et al., Nature</a></b> <span class="nr">(abstract only)</span><br><span class="prep">Ferret V1, awake, across development</span><p>Spontaneous correlations changed only slightly with visual input at every age; long correlations in young animals gave way to 4–8 Hz oscillations by P83–90.</p></div></li>
@@ -595,11 +606,11 @@ __APP_HEAD__
  <div><b>Measures differ</b>Mammalian studies point to convergence with experience, the fish study to divergence, with different measures, species and circuits.</div>
 </div>
 <p class="note">Read as full text, through an automatic summary: Berkes 2011 and its supplement, Okun 2012, Orbán 2016, Smith 2018, Echeveste 2020, Avitan 2021, Trägenap 2025 (bioRxiv version). Abstract only: Fiser 2004 and the 2013 arXiv exchange. Check exact numbers against each paper.</p>
-
-</details></section>
+</div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <div class="part-h">Your research</div>
 <section class="s" id="dynamics"><details class="sec"><summary><h2>Stochastic neural dynamics</h2></summary>
-<p class="note">Background for the self-consistent network work, separate from the Berkes methods.</p>
+<div class="secbody"><p class="note">Background for the self-consistent network work, separate from the Berkes methods.</p>
 <div class="two">
  <div>
   <h3>Synaptic input as mean plus fluctuation</h3>
@@ -627,10 +638,10 @@ __APP_HEAD__
   <p>When the mean input alone would hold the voltage below threshold, spikes come from fluctuations crossing it: the fluctuation-driven regime of balanced networks in the asynchronous irregular state. When the mean is above threshold, firing is regular and mean-driven.</p>
  </div>
  <figure><svg id="vz-drive" class="vz" role="img" aria-label="Mean-driven and fluctuation-driven voltage traces"></svg><figcaption>Leaky integrate-and-fire voltage with a suprathreshold mean (regular, mean-driven) and a subthreshold mean plus noise (irregular, fluctuation-driven). Simulated.</figcaption></figure>
-</div>
-</details></section>
+</div></div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <section class="s" id="bridge"><details class="sec"><summary><h2>Berkes meets self-consistent theory</h2></summary>
-<div class="tbl"><table class="stack"><thead><tr><th>Property</th><th>Berkes</th><th>Self-consistent framework</th></tr></thead><tbody>
+<div class="secbody"><div class="tbl"><table class="stack"><thead><tr><th>Property</th><th>Berkes</th><th>Self-consistent framework</th></tr></thead><tbody>
 <tr><td>Mean firing rate</td><td>each channel's activity</td><td>stationary firing rate</td></tr>
 <tr><td>Population distributions</td><td>binary joint distributions</td><td>possible extension</td></tr>
 <tr><td>Temporal structure</td><td>transition probabilities</td><td>autocorrelation and power spectrum</td></tr>
@@ -641,10 +652,10 @@ __APP_HEAD__
 <tr><td>Ferret V1</td><td>mouse V1</td></tr><tr><td>Multi-unit channels</td><td>spike-sorted units (a channel is not a neuron)</td></tr><tr><td>Four age groups</td><td>age-dependent data, if available</td></tr><tr><td>Binary patterns</td><td>binary patterns and spike trains</td></tr><tr><td>KL divergence</td><td>KL and spectral comparisons</td></tr><tr><td>Spatial correlations</td><td>pairwise cross-correlations</td></tr><tr><td>Temporal transitions</td><td>autocorrelation and power spectral density</td></tr><tr><td>Experimental distributions</td><td>experimental vs simulated</td></tr></tbody></table></div>
 <h3>Workflow</h3>
 <ol class="flowline"><li><b>Data</b>Allen Neuropixels (experiment) and a recurrent spiking network (simulation)</li><li><b>Matched preprocessing</b>unit selection, recording length, 2 ms binning</li><li><b>Static statistics</b>rates, entropy, KL, sparseness</li><li><b>Temporal statistics</b>power spectrum, autocorrelation, transitions</li><li><b>Validation</b>how well simulated activity matches measured activity</li></ol>
-<p><b>Open question:</b> is agreement in firing rates and power spectra enough to reproduce the joint population statistics? Neither framework settles it.</p>
-</details></section>
+<p><b>Open question:</b> is agreement in firing rates and power spectra enough to reproduce the joint population statistics? Neither framework settles it.</p></div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <section class="s" id="reanalysis"><details class="sec"><summary><h2>Re-analysis plan: the same pipeline on public adult mouse data</h2></summary>
-
+<div class="secbody">
 <p>Berkes's recordings are not public, so the pipeline is planned on the Allen Brain Observatory Neuropixels sessions, using hippsim's port of the authors' estimator. Adult animals only, so it can test Fig. 4 (movie vs gratings in adults), not the developmental trend of Fig. 2.</p>
 <div class="plan">
  <div><b>Units</b>16 V1 (VISp) units per session, layers 2/3 where the probe's CCF depth allows; the paper used multi-unit channels 200 µm apart.</div>
@@ -656,11 +667,11 @@ __APP_HEAD__
 </div>
 <p><b>Data length decides it.</b> On synthetic 16-unit data, two samples of the same process gave an extrapolated KL of about 212 bits/s from 2 min per condition and 19 bits/s from 10 min, against a true 0. The paper used 25 min (750,000 words) per condition; with shorter Allen blocks, use 8 units (256 words) or report the baseline beside every value.</p>
 <p class="note">Ready to run: <code>python tools/run_berkes_allen.py --list</code>, then <code>python tools/run_berkes_allen.py SESSION_ID</code> in the <code>allen</code> environment (pipeline in <code>hippsim/analysis/berkes_pipeline.py</code>). Stimulus names, block lengths and unit depths to be checked against each session's stimulus table in the AllenSDK before running. Code: <code>hippsim/analysis/neuro_kl.py</code>, tests <code>tools/test_neuro_kl.py</code>.</p>
-
-</details></section>
+</div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <div class="part-h">Sources</div>
 <section class="s" id="refs"><details class="sec"><summary><h2>Sources</h2></summary>
-
+<div class="secbody">
 <ol class="refs">
 <li>Berkes P, Orbán G, Lengyel M, Fiser J (2011) Spontaneous cortical activity reveals hallmarks of an optimal internal model of the environment. Science 331:83–87. <a href="https://doi.org/10.1126/science.1195870" target="_blank" rel="noopener">doi:10.1126/science.1195870</a></li>
 <li>Fiser J, Chiu C, Weliky M (2004) Small modulation of ongoing cortical dynamics by sensory input during natural vision. Nature 431:573–578. <a href="https://doi.org/10.1038/nature02907" target="_blank" rel="noopener">doi:10.1038/nature02907</a></li>
@@ -673,8 +684,8 @@ __APP_HEAD__
 <li>Park J, Papoutsi A, Ash RT, Marin MA, Poirazi P, Smirnakis SM (2019) Contribution of apical and basal dendrites to orientation encoding in mouse V1 L2/3 pyramidal neurons. Nat Commun 10:5372. <a href="https://doi.org/10.1038/s41467-019-13029-0" target="_blank" rel="noopener">doi:10.1038/s41467-019-13029-0</a></li>
 </ol>
 <p class="note">Methods values on this page come from the paper's Supporting Online Material (Eqs. S1–S37, Table S1, Figs. S1–S4).</p>
-
-</details></section>
+</div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 </div></div>
 </main>
 __APP_TAIL__
@@ -860,7 +871,7 @@ function spectrum(){
  const pts=[];for(let k=1;k<32;k++)if(C[k]&&P[k]>0)pts.push([Math.log10(k/130),Math.log10(P[k]/C[k])]);return pts}
 function drawSpec(){
  const svg=document.getElementById('spec2');if(!svg)return;const Wd=svg.clientWidth||300,Hd=svg.clientHeight||200,pad={l:44,r:10,t:12,b:36};
- if(cond==='dark'){svg.innerHTML=`<text x="${Wd/2}" y="${Hd/2}" text-anchor="middle" style="fill:var(--mute)">black screen: no image to analyse</text>`;document.getElementById('slope').textContent='In darkness there is no stimulus, but the cortex keeps firing: that ongoing activity is the spontaneous activity (SA) the paper measures. See the raster under Recording.';return}
+ if(cond==='dark'){svg.innerHTML=`<text x="${Wd/2}" y="${Hd/2}" text-anchor="middle" style="fill:var(--mute)">black screen: no image to analyse</text>`;document.getElementById('slope').textContent='In darkness there is no stimulus, but the cortex keeps firing: that ongoing activity is the spontaneous activity (SA) the paper measures. See the raster under Binary words.';return}
  const pts=spectrum(),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
  const X=v=>pad.l+(v-x0)/(x1-x0)*(Wd-pad.l-pad.r),Y=v=>Hd-pad.b-(v-y0)/((y1-y0)||1)*(Hd-pad.t-pad.b);
  const n=xs.length,mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2}const sl=sxy/sxx;
@@ -1054,7 +1065,7 @@ const D={
   g+=`<line x1="${X(30)}" x2="${X(30)}" y1="20" y2="${H-50}" stroke="var(--b)" stroke-dasharray="4 3"/>`+T(X(30)+5,24,'eyes open ≈ P30',`class="sm" style="fill:var(--b)"`);
   [['P29–30',29,30,3],['P44–45',44,45,3],['P83–90',83,90,4],['P129–151',129,151,6]].forEach(([l,a,b,n],i)=>{const y=H-70-i*38,x0=X(a)-3,x1=X(b)+3;
    g+=`<rect x="${x0}" y="${y-13}" width="${x1-x0}" height="13" rx="3" fill="var(--a)"/>`;for(let k=0;k<n;k++)g+=`<circle cx="${(i===3?x0-10-(n-1)*11:x1+10)+k*11}" cy="${y-6.5}" r="4" fill="none" stroke="var(--a)" stroke-width="1.6"/>`;
-   g+=T(i===3?x1:x0,y-18,`${l} · ${n} animals`,`class="sm" text-anchor="${i===3?'end':'start'}"`)});return g},
+   g+=T(i===3?x1:(i===0?x0+12:x0),y-18,`${l} · ${n} animals`,`class="sm" text-anchor="${i===3?'end':'start'}"`)});return g},
  'vz-time'(W,H){const r=mk(5),L=16,R=W-16;let g='';const n=120,X=i=>L+i*(R-L)/n;
   g+=T(L,18,'voltage, a sample every 0.1 ms',`class="sm" style="fill:var(--mute)"`);let v=[];for(let i=0;i<n;i++)v.push((r()-.5)*0.6-((i%37===9||i%53===30)?2.4:0));
   g+=`<path d="${v.map((y,i)=>(i?'L':'M')+X(i).toFixed(1)+','+(48+y*9).toFixed(1)).join('')}" fill="none" stroke="currentColor"/>`;for(let i=0;i<n;i+=3)g+=`<circle cx="${X(i)}" cy="${48+v[i]*9}" r="1.2" fill="currentColor"/>`;
@@ -1083,15 +1094,17 @@ const D={
   [[1,'N'],[2,'N/2'],[4,'N/4']].forEach(([k,l])=>{const x=k/750000;g+=`<circle cx="${X(x)}" cy="${Y(f(x))}" r="5" fill="var(--a)"/>`+T(X(x),Y(f(x))-10,l,`text-anchor="middle" class="sm"`)});
   g+=`<circle cx="${X(0)}" cy="${Y(f(0))}" r="6" fill="none" stroke="var(--b)" stroke-width="2.5"/>`+T(X(0)+10,Y(f(0))+4,'β₀: estimate at infinite data',`class="sm" style="fill:var(--b)"`);
   g+=T((p.l+W-p.r)/2,H-8,'1 / number of words',`text-anchor="middle" class="sm"`)+`<text transform="translate(14 ${(p.t+H-p.b)/2}) rotate(-90)" text-anchor="middle" class="sm">KL estimate</text>`;return g},
- 'vz-chain'(W,H){const L=16,R=W-16,w=R-L,y=60;let g=`<rect x="${L}" y="${y}" width="${w}" height="40" rx="4" fill="var(--panel)" stroke="currentColor"/>`+T(L+w/2,y+25,'D_KL(P joint ‖ Q joint): word pairs (x_t, x_t+τ)',`text-anchor="middle" class="sm"`);
-  const s=w*0.42;g+=`<rect x="${L}" y="${y+70}" width="${s-6}" height="40" rx="4" fill="var(--b)" opacity=".85"/><rect x="${L+s}" y="${y+70}" width="${w-s}" height="40" rx="4" fill="var(--a)" opacity=".85"/>`;
-  g+=T(L+(s-6)/2,y+95,'static: single words',`text-anchor="middle" class="sm" style="fill:#fff"`)+T(L+s+(w-s)/2,y+95,'transitions: x_t+τ given x_t',`text-anchor="middle" class="sm" style="fill:#fff"`);
-  g+=T(L+w/2,y+57,'=',`text-anchor="middle"`)+T(L+s-3,y+95,'+',`text-anchor="middle" style="font-size:18px"`);g+=T(L,y+140,'Same static words, different dynamics: only the transition part differs.',`class="sm" style="fill:var(--mute)"`);return g},
- 'vz-mds'(W,H){const pan=(cx,lab,sa)=>{const s=Math.min(W/2-20,H-50)/2,O=[cx,H/2+10];let g=`<circle cx="${O[0]}" cy="${O[1]}" r="${s}" fill="none" stroke="var(--line)"/>`;
+ 'vz-chain'(W,H){const L=8,R=W-8,w=R-L,y=14,s=w*0.42;let g=`<rect x="${L}" y="${y}" width="${w}" height="44" rx="6" fill="var(--panel)" stroke="currentColor"/>`+T(L+w/2,y+20,'joint divergence',`text-anchor="middle"`)+T(L+w/2,y+37,'word pairs (x_t, x_t+τ)',`text-anchor="middle" class="sm" style="fill:var(--mute)"`);
+  g+=T(L+w/2,y+72,'=',`text-anchor="middle" style="font-size:18px"`);
+  g+=`<rect x="${L}" y="${y+82}" width="${s-14}" height="52" rx="6" fill="var(--b)"/><rect x="${L+s+14}" y="${y+82}" width="${w-s-14}" height="52" rx="6" fill="var(--a)"/>`;
+  g+=T(L+(s-14)/2,y+104,'static',`text-anchor="middle" style="fill:#fff;font-weight:600"`)+T(L+(s-14)/2,y+122,'single words',`text-anchor="middle" class="sm" style="fill:#fff"`);
+  g+=T(L+s+14+(w-s-14)/2,y+104,'transitions',`text-anchor="middle" style="fill:#fff;font-weight:600"`)+T(L+s+14+(w-s-14)/2,y+122,'x_t+τ given x_t',`text-anchor="middle" class="sm" style="fill:#fff"`);
+  g+=T(L+s,y+114,'+',`text-anchor="middle" style="font-size:18px"`); return g},
+ 'vz-mds'(W,H){const pan=(cx,lab,sa)=>{const s=Math.min(W/2-24,H-50)/2,O=[cx,H/2+10];let g=`<circle cx="${O[0]}" cy="${O[1]}" r="${s}" fill="none" stroke="var(--line)"/>`;
    const pts=[['movie-aEA',0,0,'var(--a)'],['noise-aEA',0.62,-0.35,'#7b4fa0'],['grating-aEA',0.55,0.5,'var(--b)'],['SA',sa[0],sa[1],'currentColor']];
-   pts.forEach(([l,x,y,c])=>{const px=O[0]+x*s*0.8,py=O[1]+y*s*0.8;g+=`<circle cx="${px}" cy="${py}" r="7" fill="${c}"/>`+T(px+10,py+4,l,`class="sm"`)});
+   pts.forEach(([l,x,y,c])=>{const px=O[0]+x*s*0.8,py=O[1]+y*s*0.8,lf=l==='SA'||x>0.3;g+=`<circle cx="${px}" cy="${py}" r="7" fill="${c}"/>`+T(lf?px-10:px+10,py+4,l,`class="sm" text-anchor="${lf?'end':'start'}"`)});
    return g+T(cx,22,lab,`text-anchor="middle" class="sm"`)};
-  return pan(W*0.25,'young (P29–30)',[-0.8,-0.55])+pan(W*0.75,'adult (P129–151)',[-0.18,0.1])},
+  return pan(W*0.24,'young (P29–30)',[-0.8,-0.55])+pan(W*0.72,'adult (P129–151)',[-0.22,0.2])},
  'vz-sparse'(W,H){const pats=[['spread evenly',[...Array(16)].map((_,i)=>4+((i*7)%5))],['concentrated',[...Array(16)].map((_,i)=>[2,9,14].includes(i)?14-(i%3):0.3)]];
   const tr=r=>{const n=r.length,m=r.reduce((a,b)=>a+b)/n,m2=r.reduce((a,b)=>a+b*b,0)/n;return (1-m*m/m2)/(1-1/n)};let g='';
   pats.forEach(([l,r],k)=>{const y0=30+k*(H-30)/2,h=(H-30)/2-40,L=16,R=W-16,bw=(R-L)/16,mx=15;
@@ -1130,10 +1143,11 @@ const secs=()=>[...document.querySelectorAll('details.sec')];
 document.getElementById('openall').addEventListener('click',()=>secs().forEach(d=>d.open=true));
 document.getElementById('closeall').addEventListener('click',()=>secs().forEach(d=>d.open=false));
 const openTo=id=>{const el=document.getElementById(id);const d=el&&el.querySelector('details.sec');if(d)d.open=true};
-document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>openTo(a.getAttribute('href').slice(1))));
+document.querySelectorAll('.sidenav a').forEach(a=>a.addEventListener('click',()=>openTo(a.getAttribute('href').slice(1))));
 if(location.hash)openTo(location.hash.slice(1));
+document.querySelectorAll('.closedot').forEach(b=>b.addEventListener('click',()=>{const d=b.closest('details.sec');d.open=false;const s=d.closest('section.s');if(s.getBoundingClientRect().top<0)s.scrollIntoView({block:'start'})}));
 secs().forEach(d=>d.addEventListener('toggle',()=>{if(d.open)window.dispatchEvent(new Event('resize'))}));
-const links=[...document.querySelectorAll('.side a')],io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});
+const links=[...document.querySelectorAll('.sidenav a')],io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});
 document.querySelectorAll('section.s').forEach(s=>io.observe(s));
 }
 </script>

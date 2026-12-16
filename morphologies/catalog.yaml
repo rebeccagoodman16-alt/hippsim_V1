@@ -4,7 +4,7 @@ swc_types:
   2: axon
   3: basal/dendrite
   4: apical
-n_cells: 95
+n_cells: 99
 cells:
   ca1-a:
     file: hippocampal_formation/ca1/ca1-a.swc
@@ -3305,9 +3305,9 @@ cells:
     n_samples: 906
     provenance: modeldb-import
     neuron_check:
-      rin_MOhm: 385.4
-      lambda0_um: 101.6
-      lambda100_um: 46.8
+      rin_MOhm: 551.2
+      lambda0_um: 121.5
+      lambda100_um: 46.7
   v1-l23-pv-allen-472306616:
     file: beyond_the_hippocampus/neocortex/v1-l23-pv-allen-472306616.swc
     name: V1 layer 2/3 PV interneuron
@@ -3464,3 +3464,159 @@ cells:
       rin_MOhm: 407.7
       lambda0_um: 138.4
       lambda100_um: 52.1
+  v1-l23-allen-473862496:
+    file: beyond_the_hippocampus/neocortex/v1-l23-allen-473862496.swc
+    name: V1 layer 2/3 pyramidal cell
+    code: Nr5a1-Cre 473862496 (Allen)
+    region: Neocortex
+    system: Beyond the hippocampus
+    group: Pyramidal & principal cells
+    layer: Primary visual cortex (VISp), layer 2/3
+    species: Mouse
+    how: Filled with biocytin during whole-cell recording in a slice of adult mouse VISp, then traced (Allen Cell Types Database, standardised
+      pipeline); this is the SWC shipped with the Allen model on ModelDB. Use under the Allen Institute's Terms of Use and Citation Policy.
+    role: 'Layers 2/3 of mouse V1, as recorded in Berkes et al. (2011) in ferret: compare across cells of one layer.'
+    cite: Allen Institute for Brain Science (2015) Allen Cell Types Database, mouse primary visual cortex (VISp); model and traced morphology
+      on ModelDB · ModelDB 184327
+    note: 'Allen Cell Types Database specimen model 473862496: soma conductances fitted by a genetic algorithm to this cell''s own recordings;
+      dendrites passive'
+    links:
+    - label: ModelDB
+      url: https://modeldb.science/184327
+    morphometrics:
+      dendrite_um: 2933
+      dend_area_um2: 4160
+      branch: 24
+      tips: 34
+      maxpath_um: 498
+      apical_um: 1094
+      basal_um: 1838
+      axon_um: 51
+      axon_branch: 0
+      extent_um:
+      - 213.0
+      - 535.0
+      - 97.0
+    n_samples: 1007
+    provenance: modeldb-import
+    neuron_check:
+      rin_MOhm: 466.0
+      lambda0_um: 133.9
+      lambda100_um: 49.8
+  v1-l4-allen-473871429:
+    file: beyond_the_hippocampus/neocortex/v1-l4-allen-473871429.swc
+    name: V1 layer 4 excitatory cell
+    code: Nr5a1-Cre 473871429 (Allen)
+    region: Neocortex
+    system: Beyond the hippocampus
+    group: Pyramidal & principal cells
+    layer: Primary visual cortex (VISp), layer 4
+    species: Mouse
+    how: Filled with biocytin during whole-cell recording in a slice of adult mouse VISp, then traced (Allen Cell Types Database, standardised
+      pipeline); this is the SWC shipped with the Allen model on ModelDB. Use under the Allen Institute's Terms of Use and Citation Policy.
+    role: Layer 4 receives the thalamic input to V1 and drives layers 2/3, the layers Berkes et al. (2011) recorded.
+    cite: Allen Institute for Brain Science (2015) Allen Cell Types Database, mouse primary visual cortex (VISp); model and traced morphology
+      on ModelDB · ModelDB 184337
+    note: 'Allen Cell Types Database specimen model 473871429: soma conductances fitted by a genetic algorithm to this cell''s own recordings;
+      dendrites passive'
+    links:
+    - label: ModelDB
+      url: https://modeldb.science/184337
+    morphometrics:
+      dendrite_um: 2494
+      dend_area_um2: 3880
+      branch: 34
+      tips: 40
+      maxpath_um: 373
+      apical_um: 779
+      basal_um: 1715
+      axon_um: 228
+      axon_branch: 1
+      extent_um:
+      - 194.0
+      - 494.0
+      - 84.0
+    n_samples: 1467
+    provenance: modeldb-import
+    neuron_check:
+      rin_MOhm: 464.1
+      lambda0_um: 145.4
+      lambda100_um: 51.3
+  v1-l4-allen-473863035:
+    file: beyond_the_hippocampus/neocortex/v1-l4-allen-473863035.swc
+    name: V1 layer 4 excitatory cell
+    code: Nr5a1-Cre 473863035 (Allen)
+    region: Neocortex
+    system: Beyond the hippocampus
+    group: Pyramidal & principal cells
+    layer: Primary visual cortex (VISp), layer 4
+    species: Mouse
+    how: Filled with biocytin during whole-cell recording in a slice of adult mouse VISp, then traced (Allen Cell Types Database, standardised
+      pipeline); this is the SWC shipped with the Allen model on ModelDB. Use under the Allen Institute's Terms of Use and Citation Policy.
+    role: Layer 4 receives the thalamic input to V1 and drives layers 2/3, the layers Berkes et al. (2011) recorded.
+    cite: Allen Institute for Brain Science (2015) Allen Cell Types Database, mouse primary visual cortex (VISp); model and traced morphology
+      on ModelDB · ModelDB 184331
+    note: 'Allen Cell Types Database specimen model 473863035: soma conductances fitted by a genetic algorithm to this cell''s own recordings;
+      dendrites passive'
+    links:
+    - label: ModelDB
+      url: https://modeldb.science/184331
+    morphometrics:
+      dendrite_um: 1764
+      dend_area_um2: 3005
+      branch: 16
+      tips: 20
+      maxpath_um: 357
+      apical_um: 672
+      basal_um: 1092
+      axon_um: 23
+      axon_branch: 0
+      extent_um:
+      - 236.0
+      - 430.0
+      - 70.0
+    n_samples: 599
+    provenance: modeldb-import
+    neuron_check:
+      rin_MOhm: 594.2
+      lambda0_um: 157.5
+      lambda100_um: 42.3
+  v1-l5-sst-allen-472450023:
+    file: beyond_the_hippocampus/neocortex/v1-l5-sst-allen-472450023.swc
+    name: V1 layer 5 SST interneuron
+    code: Sst-IRES-Cre 472450023 (Allen)
+    region: Neocortex
+    system: Beyond the hippocampus
+    group: Interneurons
+    layer: Primary visual cortex (VISp), layer 5
+    species: Mouse
+    how: Filled with biocytin during whole-cell recording in a slice of adult mouse VISp, then traced (Allen Cell Types Database, standardised
+      pipeline); this is the SWC shipped with the Allen model on ModelDB. Use under the Allen Institute's Terms of Use and Citation Policy.
+    role: Somatostatin interneuron of layer 5, a dendrite-targeting inhibitory type.
+    cite: Allen Institute for Brain Science (2015) Allen Cell Types Database, mouse primary visual cortex (VISp); model and traced morphology
+      on ModelDB · ModelDB 184301
+    note: 'Allen Cell Types Database specimen model 472450023: soma conductances fitted by a genetic algorithm to this cell''s own recordings;
+      dendrites passive'
+    links:
+    - label: ModelDB
+      url: https://modeldb.science/184301
+    morphometrics:
+      dendrite_um: 1583
+      dend_area_um2: 2244
+      branch: 15
+      tips: 20
+      maxpath_um: 258
+      apical_um: 0
+      basal_um: 1583
+      axon_um: 44
+      axon_branch: 0
+      extent_um:
+      - 290.0
+      - 255.0
+      - 91.0
+    n_samples: 534
+    provenance: modeldb-import
+    neuron_check:
+      rin_MOhm: 759.8
+      lambda0_um: 121.4
+      lambda100_um: 42.3

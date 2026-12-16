@@ -101,7 +101,11 @@ for mid, f, cid, nm, lay, kind, line in [
         (184180, "Pvalb-IRES-Cre_Ai14_IVSCC_-176848.03.01.01_470528201_m.swc", "v1-l23-pv-allen-472306616", "V1 layer 2/3 PV interneuron", "2/3", "int", "Pvalb-IRES-Cre"),
         (184341, "Scnn1a-Tg3-Cre_Ai14_IVSCC_-177297.05.02.01_470986539_m.swc", "v1-l5-allen-473871773", "V1 layer 5 pyramidal cell", "5", "pyr", "Scnn1a-Tg3-Cre"),
         (184346, "Rbp4-Cre_KL100_Ai14_IVSCC_-180747.02.01.01_475244723_m.swc", "v1-l5-allen-472424854", "V1 layer 5 pyramidal cell", "5", "pyr", "Rbp4-Cre"),
-        (184339, "Rbp4-Cre_KL100_Ai14_IVSCC_-175331.06.01.01_469953750_m.swc", "v1-l6a-allen-473871592", "V1 layer 6a pyramidal cell", "6a", "pyr", "Rbp4-Cre")]:
+        (184339, "Rbp4-Cre_KL100_Ai14_IVSCC_-175331.06.01.01_469953750_m.swc", "v1-l6a-allen-473871592", "V1 layer 6a pyramidal cell", "6a", "pyr", "Rbp4-Cre"),
+        (184327, "Nr5a1-Cre_Ai14_IVSCC_-177333.03.01.01_472477347_m.swc", "v1-l23-allen-473862496", "V1 layer 2/3 pyramidal cell", "2/3", "pyr", "Nr5a1-Cre"),
+        (184337, "Nr5a1-Cre_Ai14_IVSCC_-177834.03.02.01_472399664_m.swc", "v1-l4-allen-473871429", "V1 layer 4 excitatory cell", "4", "pyr", "Nr5a1-Cre"),
+        (184331, "Nr5a1-Cre_Ai14_IVSCC_-169250.03.02.01_471087815_m.swc", "v1-l4-allen-473863035", "V1 layer 4 excitatory cell", "4", "pyr", "Nr5a1-Cre"),
+        (184301, "Sst-IRES-Cre_Ai14_IVSCC_-165865.03.01.01_475332668_m.swc", "v1-l5-sst-allen-472450023", "V1 layer 5 SST interneuron", "5", "int", "Sst-IRES-Cre")]:
     spec = cid.rsplit("-", 1)[1]
     CELLS.append(dict(id=cid, file=f"ModelDBRepository_{mid}/{f}", src=dict(modeldb=mid, cite=ALLEN, note=f"Allen Cell Types Database specimen model {spec}: "
                       "soma conductances fitted by a genetic algorithm to this cell's own recordings; dendrites passive"),
@@ -109,7 +113,9 @@ for mid, f, cid, nm, lay, kind, line in [
                       how="Filled with biocytin during whole-cell recording in a slice of adult mouse VISp, then traced (Allen Cell Types Database, "
                           "standardised pipeline); this is the SWC shipped with the Allen model on ModelDB. Use under the Allen Institute's Terms of Use and Citation Policy.",
                       role=("Layers 2/3 of mouse V1, as recorded in Berkes et al. (2011) in ferret: compare across cells of one layer." if lay == "2/3" and kind == "pyr" else
-                            "Fast-spiking inhibitory cell of layers 2/3: the inhibition that shapes correlated population activity." if kind == "int" else
+                            "Fast-spiking inhibitory cell of layers 2/3: the inhibition that shapes correlated population activity." if kind == "int" and "Pvalb" in line else
+                            "Somatostatin interneuron of layer 5, a dendrite-targeting inhibitory type." if kind == "int" else
+                            "Layer 4 receives the thalamic input to V1 and drives layers 2/3, the layers Berkes et al. (2011) recorded." if lay == "4" else
                             f"Deep-layer V1 pyramidal cell (layer {lay}) for comparison with the superficial cells of Berkes et al. (2011)."),
                       group="Interneurons" if kind == "int" else None))
 
@@ -297,8 +303,8 @@ def neuron_check(g: dict, drop_axon: bool) -> dict:
         s = h.Section(name=f"sec{i}"); P = np.array(xyz).reshape(-1, 3); rr = list(r)
         if p >= 0:
             P = np.vstack([np.array(S[p][2][-3:]), P]); rr = [rr[0]] + rr
-        if len(P) < 2:
-            P = np.vstack([P, P + [0, 0.05, 0]]); rr = rr + rr
+        if len(P) < 2 or np.linalg.norm(np.diff(P, axis=0), axis=1).sum() < 0.05:   # zero-length section: NEURON would give it diam 500
+            P = np.vstack([P[:1], P[:1] + [0, 0.05, 0]]); rr = [rr[0], rr[-1]]
         for (x, y, z), ri in zip(P, rr):
             h.pt3dadd(float(x), float(y), float(z), max(0.2, 2 * ri), sec=s)
         s.connect(secs[p](1) if p >= 0 and secs[p] is not None else soma(0.5))   # as the atlas does when it hides an axon
