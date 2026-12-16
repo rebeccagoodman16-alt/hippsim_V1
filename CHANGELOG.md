@@ -1,6 +1,10 @@
 # Release notes
 
 ## 0.18 · 15 Dec 2026
+- New look across the app: plain, print-like design for every colour scheme (thin header rule, serif headings, squared corners instead of pills, text labels instead of coloured badges, journal-style tables, list rules instead of cards; the validation table stacks on phones). New Academic colour scheme (white and navy) is the default; Rose, Slate, Sage and High contrast stay under Display, Colours.
+- Neurons page: group list and research questions fold away under toggles.
+- Spontaneous vs evoked: Learn more opens in a side panel (laptop), a sheet (phone), a pop-up or a full page (setting under the title); results shown as short cards with details on demand; sections fade when closed; speed control on the stimulus animation. Lessons: speed, pause and more controls on every animation.
+- tools/export_allen_words.py: exports one Allen Neuropixels session as compact 2 ms words (about 1.5 MB per condition) so the app can analyse it without users downloading raw data. Not yet run on real data.
 - Neurons home page search finds cells by area names and abbreviations (visual cortex, V1, VISp, striate, hippocampus, dentate, interneuron, layer 4 and more) and lists every match. Visual cortex cells have their own section (Primary visual cortex, by layer), and an Arrange by menu sorts all neurons by brain area, cell type, layer or region, species, source archive or name; the choice is remembered.
 - New page evoked-lessons.html: six mini lessons on the Berkes 2011 methods (array, voltage to spikes, screen, gratings, block noise, binary words), each a picture, then an animated or interactive segment (threshold detection with hits and misses, drifting grating set, noise at 75 Hz, screen geometry, words per channel count), then a note for the re-analysis. Realistic method snippets added to the figures page.
 - Closing a section with its dot now brings that section's title to the top of the screen.
