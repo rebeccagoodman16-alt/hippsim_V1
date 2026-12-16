@@ -123,6 +123,15 @@
 .ev .refs{padding-left:1.4em;font-size:15px;max-width:90ch}
 .ev .refs li{margin:6px 0}
 .ev .refs a{color:var(--a)}
+.ev .expgrid.one{display:block}
+.ev .expgrid.one figure{max-width:560px;margin:0}
+.ev .keypts{border:1px solid var(--line);border-left:3px solid var(--a);border-radius:4px;padding:10px 16px 6px;margin:4px 0 18px;background:var(--panel)}
+.ev .keypts .kh{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--a);margin-bottom:2px}
+.ev .keypts ul,.ev ul.bl{margin:6px 0 10px;padding-left:20px}
+.ev .keypts li,.ev ul.bl li{margin:3px 0;line-height:1.5}
+.ev .secbody h3{font-size:17px;margin:20px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.ev .secbody .two h3:first-child,.ev .secbody .keypts+h3{margin-top:6px}
+.ev .conds button[aria-pressed=true],.ev .tabs button[aria-pressed=true]{background:var(--a)!important;color:#fff!important;border-color:var(--a)!important}
 .ev .layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1340px;margin:0 auto;padding:0 max(3vw,16px)}
 @media(max-width:1000px){.ev .layout{grid-template-columns:minmax(0,1fr)}}
 .ev .sidenav{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;padding:18px 0 30px;font-size:15px}
@@ -234,8 +243,8 @@
 <header></header>
 <div class="ev">
 <main class="deep"><p class="crumb"><a href="evoked-spontaneous.html#reanalysis">← Back to the explorer</a></p><h1>Re-analysis plan: the same pipeline on public adult mouse data</h1>
-<div class="secbody">
-<p>Berkes's recordings are not public, so the pipeline is planned on the Allen Brain Observatory Neuropixels sessions, using hippsim's port of the authors' estimator. Adult animals only, so it can test Fig. 4 (movie vs gratings in adults), not the developmental trend of Fig. 2.</p>
+<div class="secbody"><div class="keypts"><div class="kh">Key points</div><ul><li>Berkes's recordings are not public: the plan uses the Allen Brain Observatory Neuropixels sessions.</li><li>Adult mice only, so it tests Fig. 4 (movie vs gratings in adults), not the age trend of Fig. 2.</li><li>Same estimator, ported to hippsim, plus transitions and sparseness.</li></ul></div>
+
 <div class="plan">
  <div><b>Units</b>16 V1 (VISp) units per session, layers 2/3 where the probe's CCF depth allows; the paper used multi-unit channels 200 µm apart.</div>
  <div><b>Conditions</b>Gray-screen spontaneous block (not darkness: a uniform screen, which the SOM's derivation also treats as a prior, S43–S46); natural movie; drifting gratings. No block-noise stimulus exists there.</div>
@@ -276,7 +285,7 @@ const D={
    g+=T(i===3?x1:(i===0?x0+12:x0),y-18,`${l} · ${n} animals`,`class="sm" text-anchor="${i===3?'end':'start'}"`)});return g},
  'vz-time'(W,H){const r=mk(5),L=16,R=W-16;let g='';const n=120,X=i=>L+i*(R-L)/n;
   g+=T(L,18,'voltage, a sample every 0.1 ms',`class="sm" style="fill:var(--mute)"`);let v=[];for(let i=0;i<n;i++)v.push((r()-.5)*0.6-((i%37===9||i%53===30)?2.4:0));
-  g+=`<path d="${v.map((y,i)=>(i?'L':'M')+X(i).toFixed(1)+','+(48+y*9).toFixed(1)).join('')}" fill="none" stroke="currentColor"/>`;for(let i=0;i<n;i+=3)g+=`<circle cx="${X(i)}" cy="${48+v[i]*9}" r="1.2" fill="currentColor"/>`;
+  g+=`<path d="${v.map((y,i)=>(i?'L':'M')+X(i).toFixed(1)+','+(48-y*9).toFixed(1)).join('')}" fill="none" stroke="currentColor"/>`;for(let i=0;i<n;i+=3)g+=`<circle cx="${X(i)}" cy="${48-v[i]*9}" r="1.2" fill="currentColor"/>`;
   g+=T(L,96,'2 ms bins (20 samples each)',`class="sm" style="fill:var(--mute)"`);for(let b=0;b<6;b++){const x0=X(b*20),x1=X(b*20+20),on=v.slice(b*20,b*20+20).some(y=>y<-1.5);g+=`<rect x="${x0+1}" y="104" width="${x1-x0-2}" height="22" rx="2" fill="${on?'var(--a)':'none'}" stroke="var(--line)"/>`+T((x0+x1)/2,120,on?'1':'0',`text-anchor="middle" class="sm" style="fill:${on?'#fff':'currentColor'}"`)}
   g+=T(L,152,'word stream, 500 per second (Nyquist 250 Hz)',`class="sm" style="fill:var(--mute)"`);for(let b=0;b<24;b++){const x=L+b*(R-L)/24;g+=`<rect x="${x+1}" y="160" width="${(R-L)/24-2}" height="34" rx="2" fill="var(--panel)" stroke="var(--line)"/>`;for(let k=0;k<6;k++)if(r()<.18)g+=`<rect x="${x+3}" y="${163+k*5}" width="${(R-L)/24-6}" height="3" fill="var(--a)"/>`}
   return g},
@@ -286,11 +295,13 @@ const D={
   bits.forEach((col,j)=>g+=T(L+j*cw+cw/2,H-24,parseInt(col.join(''),2),`text-anchor="middle" class="sm"`));g+=T((L+R)/2,H-6,'word number (of 65,536)',`text-anchor="middle" class="sm" style="fill:var(--mute)"`);return g},
  'vz-kl'(W,H){const r=mk(3),n=12,pa=[],ps=[];for(let i=0;i<n;i++){pa.push(Math.exp(-i/3)*(0.6+r()*0.8));ps.push(Math.exp(-i/4)*(0.6+r()*0.8))}
   const sa=pa.reduce((a,b)=>a+b),ss=ps.reduce((a,b)=>a+b);for(let i=0;i<n;i++){pa[i]/=sa;ps[i]/=ss}
-  const t=pa.map((p,i)=>p*Math.log2(p/ps[i])),L=30,R=W-10,bw=(R-L)/n,top=H*0.52,mx=Math.max(...pa,...ps),tm=Math.max(...t.map(Math.abs));let g='';
-  for(let i=0;i<n;i++){const x=L+i*bw;g+=`<rect x="${x+2}" y="${top-pa[i]/mx*(top-26)}" width="${bw/2-3}" height="${pa[i]/mx*(top-26)}" fill="var(--a)"/><rect x="${x+bw/2}" y="${top-ps[i]/mx*(top-26)}" width="${bw/2-3}" height="${ps[i]/mx*(top-26)}" fill="var(--b)"/>`;
-   const mid=H-60,hh=t[i]/tm*44;g+=`<rect x="${x+bw*.2}" y="${hh>0?mid-hh:mid}" width="${bw*.6}" height="${Math.abs(hh)}" fill="${hh>0?'var(--a)':'var(--n)'}" opacity=".8"/>`}
-  g+=`<line x1="${L}" x2="${R}" y1="${top}" y2="${top}" stroke="currentColor"/><line x1="${L}" x2="${R}" y1="${H-60}" y2="${H-60}" stroke="currentColor"/>`;
-  g+=T(L,16,'P_aEA and P_SA for 12 words',`class="sm"`)+T(L,top+22,'each word\'s term P log₂(P/Q)',`class="sm"`)+T(R,H-8,'sum = KL = '+t.reduce((a,b)=>a+b).toFixed(2)+' bits per word',`text-anchor="end" class="sm" style="fill:var(--a)"`);return g},
+  const t=pa.map((p,i)=>p*Math.log2(p/ps[i])),L=30,R=W-10,bw=(R-L)/n,top=H*0.48,mx=Math.max(...pa,...ps),tm=Math.max(...t.map(Math.abs)),mid=top+36+(H-top-70)/2,hm=(H-top-70)/2;let g='';
+  const sw=(x,y,c,l)=>`<rect x="${x}" y="${y-9}" width="10" height="10" rx="2" fill="${c}"/>`+T(x+14,y,l,`class="sm"`);
+  g+=T(L,14,'1. Word probabilities',`class="sm" style="font-weight:600"`)+sw(R-150,14,'var(--a)','aEA')+sw(R-90,14,'var(--b)','SA');
+  for(let i=0;i<n;i++){const x=L+i*bw;g+=`<rect x="${x+2}" y="${top-pa[i]/mx*(top-28)}" width="${bw/2-3}" height="${pa[i]/mx*(top-28)}" rx="1.5" fill="var(--a)"/><rect x="${x+bw/2}" y="${top-ps[i]/mx*(top-28)}" width="${bw/2-3}" height="${ps[i]/mx*(top-28)}" rx="1.5" fill="var(--b)"/>`;
+   const hh=t[i]/tm*hm;g+=`<rect x="${x+bw*.2}" y="${hh>0?mid-hh:mid}" width="${bw*.6}" height="${Math.abs(hh)}" rx="1.5" fill="${hh>0?'var(--a)':'var(--n)'}" opacity=".85"/>`}
+  g+=`<line x1="${L}" x2="${R}" y1="${top}" y2="${top}" stroke="currentColor"/><line x1="${L}" x2="${R}" y1="${mid}" y2="${mid}" stroke="currentColor"/>`+T(L-4,mid+4,'0',`text-anchor="end" class="sm"`)+T(L,top+14,'word, most common first',`class="sm" style="fill:var(--mute)"`);
+  g+=T(L,top+32,'2. Each word\'s term P log₂(P/Q): above 0 where aEA is more likely',`class="sm" style="font-weight:600"`)+T(R,H-8,'sum = KL = '+t.reduce((a,b)=>a+b).toFixed(2)+' bits per word',`text-anchor="end" class="sm" style="fill:var(--a);font-weight:600"`);return g},
  'vz-dir'(W,H){const r=mk(13),gam=a=>{let s=0;for(let k=0;k<a;k++)s-=Math.log(r()||1e-9);return s},dir=a=>{const v=a.map(gam),s=v[0]+v[1]+v[2];return v.map(x=>x/s)};
   const panel=(cx,a,lab)=>{const sz=Math.min(W/2-30,H-70),A=[cx,40],B=[cx-sz/2,40+sz*.87],C=[cx+sz/2,40+sz*.87];let g=`<path d="M${A}L${B}L${C}Z" fill="var(--panel)" stroke="currentColor"/>`;
    for(let i=0;i<260;i++){const p=dir(a),x=p[0]*A[0]+p[1]*B[0]+p[2]*C[0],y=p[0]*A[1]+p[1]*B[1]+p[2]*C[1];g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="var(--a)" opacity=".7"/>`}
@@ -302,11 +313,11 @@ const D={
   [[1,'N'],[2,'N/2'],[4,'N/4']].forEach(([k,l])=>{const x=k/750000;g+=`<circle cx="${X(x)}" cy="${Y(f(x))}" r="5" fill="var(--a)"/>`+T(X(x),Y(f(x))-10,l,`text-anchor="middle" class="sm"`)});
   g+=`<circle cx="${X(0)}" cy="${Y(f(0))}" r="6" fill="none" stroke="var(--b)" stroke-width="2.5"/>`+T(X(0)+10,Y(f(0))+4,'β₀: estimate at infinite data',`class="sm" style="fill:var(--b)"`);
   g+=T((p.l+W-p.r)/2,H-8,'1 / number of words',`text-anchor="middle" class="sm"`)+`<text transform="translate(14 ${(p.t+H-p.b)/2}) rotate(-90)" text-anchor="middle" class="sm">KL estimate</text>`;return g},
- 'vz-chain'(W,H){const L=8,R=W-8,w=R-L,y=14,s=w*0.42;let g=`<rect x="${L}" y="${y}" width="${w}" height="44" rx="6" fill="var(--panel)" stroke="currentColor"/>`+T(L+w/2,y+20,'joint divergence',`text-anchor="middle"`)+T(L+w/2,y+37,'word pairs (x_t, x_t+τ)',`text-anchor="middle" class="sm" style="fill:var(--mute)"`);
+ 'vz-chain'(W,H){const L=8,R=W-8,w=R-L,y=14,s=w*0.42;let g=`<rect x="${L}" y="${y}" width="${w}" height="44" rx="6" fill="var(--panel)" stroke="currentColor"/>`+T(L+w/2,y+20,'joint divergence',`text-anchor="middle"`)+T(L+w/2,y+37,'word pairs (x<tspan baseline-shift="sub" font-size="75%">t</tspan>, x<tspan baseline-shift="sub" font-size="75%">t+τ</tspan>)',`text-anchor="middle" class="sm" style="fill:var(--mute)"`);
   g+=T(L+w/2,y+72,'=',`text-anchor="middle" style="font-size:18px"`);
   g+=`<rect x="${L}" y="${y+82}" width="${s-14}" height="52" rx="6" fill="var(--b)"/><rect x="${L+s+14}" y="${y+82}" width="${w-s-14}" height="52" rx="6" fill="var(--a)"/>`;
   g+=T(L+(s-14)/2,y+104,'static',`text-anchor="middle" style="fill:#fff;font-weight:600"`)+T(L+(s-14)/2,y+122,'single words',`text-anchor="middle" class="sm" style="fill:#fff"`);
-  g+=T(L+s+14+(w-s-14)/2,y+104,'transitions',`text-anchor="middle" style="fill:#fff;font-weight:600"`)+T(L+s+14+(w-s-14)/2,y+122,'x_t+τ given x_t',`text-anchor="middle" class="sm" style="fill:#fff"`);
+  g+=T(L+s+14+(w-s-14)/2,y+104,'transitions',`text-anchor="middle" style="fill:#fff;font-weight:600"`)+T(L+s+14+(w-s-14)/2,y+122,'x<tspan baseline-shift="sub" font-size="75%">t+τ</tspan> given x<tspan baseline-shift="sub" font-size="75%">t</tspan>',`text-anchor="middle" class="sm" style="fill:#fff"`);
   g+=T(L+s,y+114,'+',`text-anchor="middle" style="font-size:18px"`); return g},
  'vz-mds'(W,H){const pan=(cx,lab,sa)=>{const s=Math.min(W/2-24,H-50)/2,O=[cx,H/2+10];let g=`<circle cx="${O[0]}" cy="${O[1]}" r="${s}" fill="none" stroke="var(--line)"/>`;
    const pts=[['movie-aEA',0,0,'var(--a)'],['noise-aEA',0.62,-0.35,'#7b4fa0'],['grating-aEA',0.55,0.5,'var(--b)'],['SA',sa[0],sa[1],'currentColor']];
