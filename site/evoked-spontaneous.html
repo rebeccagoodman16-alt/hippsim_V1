@@ -360,7 +360,7 @@
   <p class="note">Simulated spikes for illustration, coloured by the selected condition's rate; not recorded data.</p>
  </div>
  <div>
-  <p>A linear array of 16 electrodes, 200 µm apart, sat in layers 2/3 of V1. Signals were band-pass filtered at 600–6,000 Hz and digitized at 10 kHz; spikes were detected offline with a threshold set by hand for each electrode, giving mostly multi-unit and occasionally single-unit activity. Spike times were cut into 2 ms bins and binarized, one 16-bit word per bin. One open point: a 6,000 Hz upper cutoff is above the 5,000 Hz Nyquist limit of 10 kHz sampling, and the supplement gives no filter type, order or anti-aliasing stage, so whether 5–6 kHz content aliased cannot be checked from the paper. The highlighted column is read out as:</p>
+  <p>A linear array of 16 electrodes, 200 µm apart, sat in layers 2/3 of V1. Signals were band-pass filtered at 600–6,000 Hz and digitized at 10 kHz; spikes were detected offline with a threshold set by hand for each electrode, giving mostly multi-unit and occasionally single-unit activity. Spike times were cut into 2 ms bins and binarized, one 16-bit word per bin. The highlighted column is read out as:</p>
   <div class="word" id="word" aria-live="off"></div>
   <div class="figs">
    <div>possible words<div class="big">65,536</div></div>
@@ -388,7 +388,7 @@
 </div><div class="flow">
  <div><b>SA distribution</b><p>How often each of the 65,536 words occurs in darkness (Eq. S1): P<sub>SA</sub>(word), the prior in the Bayesian reading.</p></div>
  <div><b>aEA distribution</b><p>The same count over a whole stimulus ensemble (all movie frames, all noise or all gratings): the average evoked activity, P<sub>aEA</sub>(word), the average posterior.</p></div>
- <div><b>KL divergence</b><p>KL[aEA ‖ SA] = Σ P<sub>aEA</sub> log₂(P<sub>aEA</sub> / P<sub>SA</sub>) (Eq. 1, S4), in bits/s; 0 means identical. Each distribution gets a Dirichlet posterior (counts + α, α = 1, S9) and KL is its posterior mean, in closed form with digamma functions; it is computed on all the words, on halves and on quarters (the words shuffled first), fitted as β₀ + β₁/N + β₂/N² and extrapolated to infinite data, KL∞ = β₀ (S14–S15). Validated on pairs of 2¹⁶-state distributions drawn from a Dirichlet with α = 1, 750,000 samples each: mean error −0.003 ± 0.3% over 197 runs (Fig. S4a). Code: neuro-kl, by Berkes and Lisitsyn.</p></div>
+ <div><b>KL divergence</b><p>KL[aEA ‖ SA] in bits/s (Eq. 1, S4); 0 means identical. Estimated with a Dirichlet posterior and extrapolation to infinite data, as the next section explains.</p></div>
  <div><b>Baseline and tests</b><p>Baseline: movie-evoked activity against itself, its first and second contiguous halves, both directions averaged. One divergence per animal; age trends use Spearman's ρ across animals, and groups of 2 to 6 animals are compared with the m-test below.</p></div>
 </div>
 </div>
@@ -463,11 +463,12 @@
  <div>
   <h3>Chain rule: what the joint KL contains</h3>
   <p>By the chain rule of KL divergence, the divergence between joint distributions is the static divergence plus the expected divergence of the transitions:</p>
-  \[ D_{\mathrm{KL}}(P_{\text{joint}}\|Q_{\text{joint}})=D_{\mathrm{KL}}(P_{\text{static}}\|Q_{\text{static}})+\mathbb E_{\mathbf x_t\sim P}\big[D_{\mathrm{KL}}(P(\mathbf x_{t+\tau}\mid\mathbf x_t)\,\|\,Q(\mathbf x_{t+\tau}\mid\mathbf x_t))\big] \]
+  \[ \begin{aligned} D_{\mathrm{KL}}(P_{\text{joint}}\|Q_{\text{joint}}) &= D_{\mathrm{KL}}(P_{\text{static}}\|Q_{\text{static}})\\ &\quad+\mathbb E_{\mathbf x_t\sim P}\big[D_{\mathrm{KL}}\big(P(\cdot\mid\mathbf x_t)\,\|\,Q(\cdot\mid\mathbf x_t)\big)\big] \end{aligned} \]
+  <p class=\"note\">\(P(\cdot\mid\mathbf x_t)\) is the distribution of the word \(\tau\) later, given the word at \(t\).</p>
   <p>so subtracting the static term isolates the dynamics. Two networks can match in their word distributions and still differ in transitions, autocorrelations and power spectra.</p>
   <p class="note">The identity is standard; whether the paper subtracted the static term in this way was not checked against the supplement.</p>
  </div>
- <figure><svg id="vz-chain" class="vz" role="img" aria-label="Joint KL split into a static part and a transition part"></svg><figcaption>The joint divergence splits into a static part and a transition part.</figcaption></figure>
+ <figure><svg id="vz-chain" class="vz" style="height:156px" role="img" aria-label="Joint KL split into a static part and a transition part"></svg><figcaption>The joint divergence splits into a static part and a transition part: two networks with the same words can still differ in the second.</figcaption></figure>
 </div>
 <p>In the paper, the match of transitions improved with age (ρ = −0.72, P &lt; 0.003), with temporal correlations strong up to about 20 ms in adults.</p><div class="toy" id="tdemo">
  <div>
@@ -495,7 +496,7 @@
   <p>Fig. 4B places every animal's distributions (SA and the three aEAs) in two dimensions so that distances between points match their pairwise divergences, with movie-aEA fixed at the origin. With age SA moves toward all aEAs, and in adults it sits closest to movie-aEA.</p>
   <p>The axes have no physiological meaning; only relative positions count. KL is not symmetric, so an embedding of KL values is itself an approximation.</p>
  </div>
- <figure><svg id="vz-mds" class="vz" role="img" aria-label="Conceptual MDS layout early and late in development"></svg><figcaption>Conceptual, not the data of Fig. 4B: SA far from all aEAs in young animals, near movie-aEA in adults.</figcaption></figure>
+ <figure><svg id="vz-mds" class="vz" style="height:270px" role="img" aria-label="Conceptual MDS layout early and late in development"></svg><figcaption>Conceptual, not the data of Fig. 4B: SA far from all aEAs in young animals, near movie-aEA in adults.</figcaption></figure>
 </div></div>
 <button class="closedot" type="button" aria-label="Close this section"></button></details></section>
 <section class="s" id="sparse"><details class="sec"><summary><h2>Sparseness</h2></summary>
@@ -870,7 +871,7 @@ function spectrum(){
  const pts=[];for(let k=1;k<32;k++)if(C[k]&&P[k]>0)pts.push([Math.log10(k/130),Math.log10(P[k]/C[k])]);return pts}
 function drawSpec(){
  const svg=document.getElementById('spec2');if(!svg)return;const Wd=svg.clientWidth||300,Hd=svg.clientHeight||200,pad={l:44,r:10,t:12,b:36};
- if(cond==='dark'){svg.innerHTML=`<text x="${Wd/2}" y="${Hd/2}" text-anchor="middle" style="fill:var(--mute)">black screen: no image to analyse</text>`;document.getElementById('slope').textContent='In darkness there is no stimulus, but the cortex keeps firing: that ongoing activity is the spontaneous activity (SA) the paper measures. See the raster under Recording.';return}
+ if(cond==='dark'){svg.innerHTML=`<text x="${Wd/2}" y="${Hd/2}" text-anchor="middle" style="fill:var(--mute)">black screen: no image to analyse</text>`;document.getElementById('slope').textContent='In darkness there is no stimulus, but the cortex keeps firing: that ongoing activity is the spontaneous activity (SA) the paper measures. See the raster under Binary words.';return}
  const pts=spectrum(),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
  const X=v=>pad.l+(v-x0)/(x1-x0)*(Wd-pad.l-pad.r),Y=v=>Hd-pad.b-(v-y0)/((y1-y0)||1)*(Hd-pad.t-pad.b);
  const n=xs.length,mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2}const sl=sxy/sxx;
@@ -1064,7 +1065,7 @@ const D={
   g+=`<line x1="${X(30)}" x2="${X(30)}" y1="20" y2="${H-50}" stroke="var(--b)" stroke-dasharray="4 3"/>`+T(X(30)+5,24,'eyes open ≈ P30',`class="sm" style="fill:var(--b)"`);
   [['P29–30',29,30,3],['P44–45',44,45,3],['P83–90',83,90,4],['P129–151',129,151,6]].forEach(([l,a,b,n],i)=>{const y=H-70-i*38,x0=X(a)-3,x1=X(b)+3;
    g+=`<rect x="${x0}" y="${y-13}" width="${x1-x0}" height="13" rx="3" fill="var(--a)"/>`;for(let k=0;k<n;k++)g+=`<circle cx="${(i===3?x0-10-(n-1)*11:x1+10)+k*11}" cy="${y-6.5}" r="4" fill="none" stroke="var(--a)" stroke-width="1.6"/>`;
-   g+=T(i===3?x1:x0,y-18,`${l} · ${n} animals`,`class="sm" text-anchor="${i===3?'end':'start'}"`)});return g},
+   g+=T(i===3?x1:(i===0?x0+12:x0),y-18,`${l} · ${n} animals`,`class="sm" text-anchor="${i===3?'end':'start'}"`)});return g},
  'vz-time'(W,H){const r=mk(5),L=16,R=W-16;let g='';const n=120,X=i=>L+i*(R-L)/n;
   g+=T(L,18,'voltage, a sample every 0.1 ms',`class="sm" style="fill:var(--mute)"`);let v=[];for(let i=0;i<n;i++)v.push((r()-.5)*0.6-((i%37===9||i%53===30)?2.4:0));
   g+=`<path d="${v.map((y,i)=>(i?'L':'M')+X(i).toFixed(1)+','+(48+y*9).toFixed(1)).join('')}" fill="none" stroke="currentColor"/>`;for(let i=0;i<n;i+=3)g+=`<circle cx="${X(i)}" cy="${48+v[i]*9}" r="1.2" fill="currentColor"/>`;
@@ -1093,15 +1094,17 @@ const D={
   [[1,'N'],[2,'N/2'],[4,'N/4']].forEach(([k,l])=>{const x=k/750000;g+=`<circle cx="${X(x)}" cy="${Y(f(x))}" r="5" fill="var(--a)"/>`+T(X(x),Y(f(x))-10,l,`text-anchor="middle" class="sm"`)});
   g+=`<circle cx="${X(0)}" cy="${Y(f(0))}" r="6" fill="none" stroke="var(--b)" stroke-width="2.5"/>`+T(X(0)+10,Y(f(0))+4,'β₀: estimate at infinite data',`class="sm" style="fill:var(--b)"`);
   g+=T((p.l+W-p.r)/2,H-8,'1 / number of words',`text-anchor="middle" class="sm"`)+`<text transform="translate(14 ${(p.t+H-p.b)/2}) rotate(-90)" text-anchor="middle" class="sm">KL estimate</text>`;return g},
- 'vz-chain'(W,H){const L=16,R=W-16,w=R-L,y=60;let g=`<rect x="${L}" y="${y}" width="${w}" height="40" rx="4" fill="var(--panel)" stroke="currentColor"/>`+T(L+w/2,y+25,'D_KL(P joint ‖ Q joint): word pairs (x_t, x_t+τ)',`text-anchor="middle" class="sm"`);
-  const s=w*0.42;g+=`<rect x="${L}" y="${y+70}" width="${s-6}" height="40" rx="4" fill="var(--b)" opacity=".85"/><rect x="${L+s}" y="${y+70}" width="${w-s}" height="40" rx="4" fill="var(--a)" opacity=".85"/>`;
-  g+=T(L+(s-6)/2,y+95,'static: single words',`text-anchor="middle" class="sm" style="fill:#fff"`)+T(L+s+(w-s)/2,y+95,'transitions: x_t+τ given x_t',`text-anchor="middle" class="sm" style="fill:#fff"`);
-  g+=T(L+w/2,y+57,'=',`text-anchor="middle"`)+T(L+s-3,y+95,'+',`text-anchor="middle" style="font-size:18px"`);g+=T(L,y+140,'Same static words, different dynamics: only the transition part differs.',`class="sm" style="fill:var(--mute)"`);return g},
- 'vz-mds'(W,H){const pan=(cx,lab,sa)=>{const s=Math.min(W/2-20,H-50)/2,O=[cx,H/2+10];let g=`<circle cx="${O[0]}" cy="${O[1]}" r="${s}" fill="none" stroke="var(--line)"/>`;
+ 'vz-chain'(W,H){const L=8,R=W-8,w=R-L,y=14,s=w*0.42;let g=`<rect x="${L}" y="${y}" width="${w}" height="44" rx="6" fill="var(--panel)" stroke="currentColor"/>`+T(L+w/2,y+20,'joint divergence',`text-anchor="middle"`)+T(L+w/2,y+37,'word pairs (x_t, x_t+τ)',`text-anchor="middle" class="sm" style="fill:var(--mute)"`);
+  g+=T(L+w/2,y+72,'=',`text-anchor="middle" style="font-size:18px"`);
+  g+=`<rect x="${L}" y="${y+82}" width="${s-14}" height="52" rx="6" fill="var(--b)"/><rect x="${L+s+14}" y="${y+82}" width="${w-s-14}" height="52" rx="6" fill="var(--a)"/>`;
+  g+=T(L+(s-14)/2,y+104,'static',`text-anchor="middle" style="fill:#fff;font-weight:600"`)+T(L+(s-14)/2,y+122,'single words',`text-anchor="middle" class="sm" style="fill:#fff"`);
+  g+=T(L+s+14+(w-s-14)/2,y+104,'transitions',`text-anchor="middle" style="fill:#fff;font-weight:600"`)+T(L+s+14+(w-s-14)/2,y+122,'x_t+τ given x_t',`text-anchor="middle" class="sm" style="fill:#fff"`);
+  g+=T(L+s,y+114,'+',`text-anchor="middle" style="font-size:18px"`); return g},
+ 'vz-mds'(W,H){const pan=(cx,lab,sa)=>{const s=Math.min(W/2-24,H-50)/2,O=[cx,H/2+10];let g=`<circle cx="${O[0]}" cy="${O[1]}" r="${s}" fill="none" stroke="var(--line)"/>`;
    const pts=[['movie-aEA',0,0,'var(--a)'],['noise-aEA',0.62,-0.35,'#7b4fa0'],['grating-aEA',0.55,0.5,'var(--b)'],['SA',sa[0],sa[1],'currentColor']];
-   pts.forEach(([l,x,y,c])=>{const px=O[0]+x*s*0.8,py=O[1]+y*s*0.8;g+=`<circle cx="${px}" cy="${py}" r="7" fill="${c}"/>`+T(px+10,py+4,l,`class="sm"`)});
+   pts.forEach(([l,x,y,c])=>{const px=O[0]+x*s*0.8,py=O[1]+y*s*0.8,lf=l==='SA'||x>0.3;g+=`<circle cx="${px}" cy="${py}" r="7" fill="${c}"/>`+T(lf?px-10:px+10,py+4,l,`class="sm" text-anchor="${lf?'end':'start'}"`)});
    return g+T(cx,22,lab,`text-anchor="middle" class="sm"`)};
-  return pan(W*0.25,'young (P29–30)',[-0.8,-0.55])+pan(W*0.75,'adult (P129–151)',[-0.18,0.1])},
+  return pan(W*0.24,'young (P29–30)',[-0.8,-0.55])+pan(W*0.72,'adult (P129–151)',[-0.22,0.2])},
  'vz-sparse'(W,H){const pats=[['spread evenly',[...Array(16)].map((_,i)=>4+((i*7)%5))],['concentrated',[...Array(16)].map((_,i)=>[2,9,14].includes(i)?14-(i%3):0.3)]];
   const tr=r=>{const n=r.length,m=r.reduce((a,b)=>a+b)/n,m2=r.reduce((a,b)=>a+b*b,0)/n;return (1-m*m/m2)/(1-1/n)};let g='';
   pats.forEach(([l,r],k)=>{const y0=30+k*(H-30)/2,h=(H-30)/2-40,L=16,R=W-16,bw=(R-L)/16,mx=15;
