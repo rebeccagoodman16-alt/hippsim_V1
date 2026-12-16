@@ -1,0 +1,129 @@
+# Spontaneous vs evoked activity
+# Baseline for the hippsim lab tool 'evoked-spontaneous' (evoked-spontaneous.html). Hand-written, kept in step
+# with tools/evoked_template.html; tools/export_baselines.py adds it to the registry. Origin: lab/rebecca.
+schema: hippsim.baseline/1.0
+id: evoked-spontaneous
+title: 'Spontaneous vs evoked activity: stimuli, binary words and the m-test'
+route: /lab/evoked-spontaneous/
+tool: Spontaneous vs evoked (Berkes 2011)
+page: evoked-spontaneous.html
+origin: lab/rebecca
+kind: analysis
+level: 2
+question: Does spontaneous activity in visual cortex come to match the average response to natural scenes, and how
+  are two small groups of animals compared?
+model: 'Berkes et al. 2011 pipeline: four interleaved conditions (darkness, natural movie, block noise, drifting
+  gratings), 16-channel multi-unit activity binarized in 2 ms bins into 16-bit words, KL[aEA || SA] between word
+  distributions, and the Bayesian model-selection test (m-test, SOM Eqs. S16-S33) with simulated data.'
+biology: Awake head-fixed ferrets, V1 layers 2/3, P29-151. In the Bayesian reading, spontaneous activity is the
+  prior and the average evoked activity the average posterior; an optimal internal model makes them match.
+units: KL in bits/s; m-test on KL values shifted and rescaled to mean 0, variance 1
+provenance:
+  modeldb: []
+  doi:
+  - 10.1126/science.1195870
+  code:
+  - https://github.com/pberkes/neuro-kl
+  neuromorpho: []
+references: []
+citation: Berkes P, Orbán G, Lengyel M, Fiser J (2011) Spontaneous cortical activity reveals hallmarks of an optimal
+  internal model of the environment. Science 331:83-87. doi:10.1126/science.1195870
+validation: Stimulus, recording, estimator and test values checked against the main text and Supporting Online Material;
+  spikes, KL values and trial order are simulated. m-test implemented from SOM Eqs. S16-S33 by Monte Carlo (4,000
+  prior draws per model, 400 null datasets per pair of group sizes; the paper does not give its counts).
+python_port: null
+source: hand-written (tools/evoked_template.html); not produced by tools/export_baselines.py
+baseline_table:
+- parameter: Screen
+  value: 4 × 3 ft back-projection at 30 cm; 130 × 100 deg; 1024 × 768 px; 75 Hz
+  unit: ''
+  note: SOM Methods
+- parameter: Trials
+  value: 15 × 100 s interleaved per condition
+  unit: ''
+  note: about 25 min per condition
+- parameter: Gratings
+  value: full-field sinusoidal; 5 periods 0.5-8; 9 orientations, 20 deg steps; 2 s each
+  unit: deg/cycle
+  note: contrast, speed, direction not reported
+- parameter: Noise
+  value: 5 × 5 deg squares, new each refresh, white p = 1/4
+  unit: ''
+  note: ''
+- parameter: Movie
+  value: The Matrix trailer, 720 × 480 px, 24 Hz
+  unit: ''
+  note: page shows a 1/f stand-in
+- parameter: Recording
+  value: 16 electrodes, 200 µm apart, L2/3; 600-6000 Hz, 10 kHz; manual thresholds
+  unit: ''
+  note: mostly multi-unit
+- parameter: Words
+  value: 2 ms bins, 16 bits, 2^16 patterns, 750,000 words per condition
+  unit: ''
+  note: ''
+- parameter: KL estimator
+  value: Dirichlet α = 1; T, T/2, T/4 blocks; β0 + β1/T + β2/T², KL∞ = β0
+  unit: bits/s
+  note: Eqs. S9, S14-S15
+- parameter: m-test priors
+  value: µ ~ N(ȳ, 1/N) (variance); σ0 ~ U(1e-3, 3); σ12, σ1, σ2 ~ U(1e-3, 1)
+  unit: ''
+  note: Eqs. S25-S33
+parameters:
+- key: '#c-dark'
+  id: condition
+  label: Condition shown
+  type: choice
+  value: dark
+  options:
+    dark: Darkness (SA)
+    movie: Natural movie
+    noise: Block noise
+    grat: Gratings
+- key: '#preset'
+  id: preset
+  label: Start from
+  type: menu
+  value: adult
+  options:
+    adult: Adult movie-aEA vs noise-aEA (n = 3, 5)
+    same: No real difference (n = 5, 5)
+    var: Same mean, very different spread (n = 4, 6)
+    big: Large difference (n = 6, 6)
+- key: '#n1'
+  id: n1
+  label: Group 1 animals
+  type: slider
+  value: 3
+  min: 2
+  max: 6
+  step: 1
+- key: '#n2'
+  id: n2
+  label: Group 2 animals
+  type: slider
+  value: 5
+  min: 2
+  max: 6
+  step: 1
+- key: '#dm'
+  id: dm
+  label: True mean difference (group-1 SDs)
+  type: slider
+  value: 1.8
+  min: 0
+  max: 4
+  step: 0.1
+- key: '#sr'
+  id: sr
+  label: True SD ratio, group 2 / group 1
+  type: slider
+  value: 1.6
+  min: 0.25
+  max: 4
+  step: 0.05
+perturbations:
+- perturbations/no-real-difference.yaml
+- perturbations/same-mean-very-different-spread.yaml
+- perturbations/large-difference.yaml

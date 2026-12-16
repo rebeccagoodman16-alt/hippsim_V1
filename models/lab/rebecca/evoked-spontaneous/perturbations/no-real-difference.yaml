@@ -1,0 +1,20 @@
+schema: hippsim.perturbation/1.0
+name: No real difference
+tool: evoked-spontaneous
+kind: statistical scenario
+what: 'Both groups drawn from one Gaussian: the m-test should reject M0 in about 5% of samples.'
+expected_size: see what
+references: []
+doi:
+- 10.1126/science.1195870
+ops:
+- control: '#preset'
+  set: same
+- control: '#n1'
+  set: 5
+- control: '#n2'
+  set: 5
+- control: '#dm'
+  set: 0
+- control: '#sr'
+  set: 1

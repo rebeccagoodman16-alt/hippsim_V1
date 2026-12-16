@@ -1,0 +1,20 @@
+schema: hippsim.perturbation/1.0
+name: Same mean, very different spread
+tool: evoked-spontaneous
+kind: statistical scenario
+what: 'Equal means, SD ratio 3: only M2 can explain it; a t-test has little power here (SOM, Fig. S4).'
+expected_size: see what
+references: []
+doi:
+- 10.1126/science.1195870
+ops:
+- control: '#preset'
+  set: var
+- control: '#n1'
+  set: 4
+- control: '#n2'
+  set: 6
+- control: '#dm'
+  set: 0
+- control: '#sr'
+  set: 3

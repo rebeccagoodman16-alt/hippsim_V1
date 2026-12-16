@@ -1,0 +1,20 @@
+schema: hippsim.perturbation/1.0
+name: Large difference
+tool: evoked-spontaneous
+kind: statistical scenario
+what: 'Means 3 SDs apart with equal spread: M1 should win and M0 be rejected.'
+expected_size: see what
+references: []
+doi:
+- 10.1126/science.1195870
+ops:
+- control: '#preset'
+  set: big
+- control: '#n1'
+  set: 6
+- control: '#n2'
+  set: 6
+- control: '#dm'
+  set: 3
+- control: '#sr'
+  set: 1

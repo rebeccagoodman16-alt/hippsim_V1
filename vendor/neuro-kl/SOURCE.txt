@@ -1,0 +1,4 @@
+Source: https://github.com/pberkes/neuro-kl
+Commit: 7ec3594752fd81679db8147ad0f042f520cc7cc6
+Copied unmodified (LICENSE.txt, README.rst, python/, matlab/). License: GPL v3.
+Python 3 port used by hippsim: hippsim/analysis/neuro_kl.py (tests: tools/test_neuro_kl.py).
