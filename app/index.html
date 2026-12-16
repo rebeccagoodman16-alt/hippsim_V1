@@ -26,6 +26,20 @@ h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.1}
 .sugg button[aria-selected="true"],.sugg button:hover{background:var(--code)}
 .sugg small{color:var(--muted);margin-left:auto;font-family:var(--f-mono);font-size:11px}
 .jump{display:flex;flex-wrap:wrap;gap:6px}
+.fold{border-top:1px solid var(--rule);padding:10px 0}
+.fold:last-of-type{border-bottom:1px solid var(--rule)}
+.fold>summary{cursor:pointer;font:600 14px system-ui,sans-serif;color:var(--ink);list-style:none;display:flex;align-items:center;gap:8px;min-height:32px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.fold[open]>summary::before{transform:rotate(45deg)}
+.fold>summary span{color:var(--muted);font-weight:400}
+.jg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.jg b{flex:1 1 100%;font:600 12px system-ui,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.qlinks{font-size:14px;margin:6px 0 8px}
+.qhome .qs,.fold .qs{margin:0;padding-left:1.3em;display:block;columns:2 340px;column-gap:28px;font-size:14px}
+.fold .qs li{margin:0 0 6px;break-inside:avoid}
+.fold .qs a{color:var(--ink)}
+.fold .qtag{color:var(--muted);font-size:12px}
 .sortbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 -4px;font-size:14px}
 .sortbar label{color:var(--muted)}
 .sortbar select{font:inherit;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
@@ -254,7 +268,6 @@ aside.side > *{flex:none}
       <div class="sugg" id="sugg" role="listbox" hidden></div>
     </div>
   </div>
-  <section class="qhome" id="qhome" aria-label="Start from a question"><h2>Start from a question <a href="docs.html#questions" style="font-weight:500;text-transform:none;letter-spacing:0;margin-left:6px">all questions, explained →</a><a href="compartments.html" style="font-weight:500;text-transform:none;letter-spacing:0;margin-left:10px">1 vs 2 vs thousands of compartments →</a></h2><div class="qs" id="qhs"></div></section>
   <div class="sortbar"><label for="sortby">Arrange neurons by</label>
     <select id="sortby">
       <option value="area">Brain area</option>
@@ -264,7 +277,10 @@ aside.side > *{flex:none}
       <option value="source">Source archive</option>
       <option value="name">Name, A to Z</option>
     </select></div>
-  <nav class="jump" id="jump" aria-label="Groups"></nav>
+  <details class="fold" id="jumpfold"><summary>Jump to a group <span id="jumpn"></span></summary><nav class="jump" id="jump" aria-label="Groups"></nav></details>
+  <details class="fold" id="qhome"><summary>Research questions <span id="qn"></span></summary>
+    <p class="qlinks"><a href="docs.html#questions">All questions, explained</a> · <a href="compartments.html">1 vs 2 vs thousands of compartments</a> · <a href="evoked-spontaneous.html">Spontaneous vs evoked activity (Berkes 2011)</a></p>
+    <ol class="qs" id="qhs"></ol></details>
   <main id="list"></main>
 </div>
 
@@ -380,7 +396,8 @@ function renderIndex() {
   const sects = Object.keys(by).sort((a, b) => so(a) - so(b) || a.localeCompare(b));
   const regs = s => Object.keys(by[s]).sort((a, b) => ((ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99)) || a.localeCompare(b, undefined, {numeric: true}));
   const gid = (s, r) => "r-" + slug(s + "-" + r);
-  $("jump").innerHTML = sects.flatMap(s => regs(s).map(r => `<a href="#${gid(s, r)}">${esc(sects.length > 1 && arrange !== "area" ? r + " · " + s.split(" (")[0] : r)}<span>${by[s][r].length}</span></a>`)).join("");
+  $("jump").innerHTML = sects.map(s => `<div class="jg"><b>${esc(s)}</b>${regs(s).map(r => `<a href="#${gid(s, r)}">${esc(r)}<span>${by[s][r].length}</span></a>`).join("")}</div>`).join("");
+  $("jumpn").textContent = sects.reduce((n, s) => n + regs(s).length, 0);
   $("list").innerHTML = sects.map(s => `<section class="sys"><h2>${esc(s)}</h2>${regs(s).map(r => {
     const gk = g => /^Pyramidal|principal/i.test(g) ? 0 : 1;                       // principal cells first, then interneurons
     const cells = by[s][r].sort((a, b) => gk(a.group) - gk(b.group) || a.group.localeCompare(b.group) || a.name.localeCompare(b.name) || (a.code || "").localeCompare(b.code || ""));
@@ -851,8 +868,8 @@ const cellName = id => { const c = D.cells.find(x => x.id === id); return c ? `$
 const refText = k => ({hodgkin1952: "Hodgkin & Huxley 1952", magee1998: "Magee 1998", hu2002: "Hu et al. 2002", narayanan2007: "Narayanan & Johnston 2007", stuart1994: "Stuart & Sakmann 1994",
   hoffman1997: "Hoffman et al. 1997", golding2002: "Golding et al. 2002", magee2000: "Magee 2000", golomb2006: "Golomb et al. 2006", pouille2001: "Pouille & Scanziani 2001", palop2007: "Palop et al. 2007", busche2008: "Busche et al. 2008", verret2012: "Verret et al. 2012", migliore2005: "Migliore et al. 2005"}[k] || k);
 function renderQHome() {
-  $("qhome").hidden = !QS.length;
-  $("qhs").innerHTML = QS.map(x => `<a href="#${encodeURIComponent(x.cell)}?q=${x.id}" data-ex="${esc(x.expect)}"><span class="qtag">${esc(x.tag)}</span>${esc(x.q)}</a>`).join("");
+  $("qn").textContent = QS.length;
+  $("qhs").innerHTML = QS.map(x => `<li><a href="#${encodeURIComponent(x.cell)}?q=${x.id}" data-ex="${esc(x.expect)}">${esc(x.q)}</a> <span class="qtag">${esc(x.tag)}</span></li>`).join("");
 }
 function renderQ() {
   $("smode").querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.mode === smode)));

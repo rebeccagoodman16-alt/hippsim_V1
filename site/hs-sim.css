@@ -618,6 +618,12 @@ body.hs-hasfull #lesson .nv-on-canvas{display:none}
 @media(max-width:650px){#lesson .nv-on-canvas{position:static;display:inline-block;margin:0 0 8px}}
 
 /* ---------- colour palettes (Display → Colours). Each sets the Guide's tokens, hippsim's, and the library's ---------- */
+html[data-hs-palette="academic"]{--pink:#ffffff;--hot:#d6dde7;--tan:#f4f4f2;--paper:#ffffff;--ink:#111418;--line:#d3d6db;
+  --hs-accent:#1f3a5f;--hs-muted:#5b6170;--hs-card:#ffffff;
+  --bg:#ffffff;--surface:#ffffff;--rule:#e1e3e7;--code:#f2f3f5;--accent:#1f3a5f;--muted:#5b6170;--apical:#a33a4a;--basal:#2a5d8f;--axon:#8a6a2b}
+html[data-hs-palette="academic"] body > header{border-bottom:1px solid #c9ccd1;box-shadow:none}
+html[data-hs-palette="academic"] body > header .brand,html[data-hs-palette="academic"] h1,html[data-hs-palette="academic"] .sys > h2{font-family:Georgia,"Times New Roman",serif;letter-spacing:0}
+html[data-hs-palette="academic"] .cell,html[data-hs-palette="academic"] .card{border-radius:4px}
 html[data-hs-palette="slate"]{--pink:#dbe5ef;--hot:#8fb3d9;--tan:#e3e9f0;--paper:#f7f9fb;--ink:#141a22;--line:#cbd5e0;
   --hs-accent:#1f5f99;--hs-muted:#5a6675;--hs-card:#ffffff;
   --bg:#f7f9fb;--surface:#ffffff;--rule:#dde4ec;--code:#eef2f6;--accent:#1f5f99;--muted:#5a6675;--apical:#b03a5b;--basal:#1f5f99;--axon:#8a6a2b}

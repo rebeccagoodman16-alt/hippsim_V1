@@ -15,12 +15,12 @@
   .hs-tabbar{display:none}
   @media (max-width:640px){
     .hs-tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;
-      background:rgba(255,249,242,.97);border-top:1px solid #d6c8bd;padding:4px max(6px,env(safe-area-inset-left,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-right,0px));
+      background:color-mix(in srgb,var(--paper,#fff9f2) 97%,transparent);border-top:1px solid var(--line,#d6c8bd);padding:4px max(6px,env(safe-area-inset-left,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-right,0px));
       -webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px)}
     body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px)) !important}
   }
   html.hs-standalone .hs-tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;
-      background:rgba(255,249,242,.97);border-top:1px solid #d6c8bd;padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))}
+      background:color-mix(in srgb,var(--paper,#fff9f2) 97%,transparent);border-top:1px solid var(--line,#d6c8bd);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))}
   html.hs-standalone body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px)) !important}
   .hs-tabbar a,.hs-tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:0;background:none;
       font:600 10.5px/1.2 system-ui,sans-serif;color:#75665f;text-decoration:none;border-radius:10px;cursor:pointer;min-height:48px;justify-content:center}
@@ -52,11 +52,11 @@
 
   /* ---------- Display: how each person likes things shown (saved on this device) ---------- */
   const DKEY = 'hs-display';
-  const SWATCH = {"rose": ["#f8cddd", "#a62962", "#fff9f2"], "slate": ["#dbe5ef", "#1f5f99", "#f7f9fb"], "sage": ["#d9e7da", "#2d6a46", "#f8faf5"], "contrast": ["#ffffff", "#0050a0", "#000000"]};
-  const DEFAULTS = {size: 'm', theme: 'light', palette: 'rose', explain: 'short', guide: 'off', layout: 'web', hover: 'on'};
+  const SWATCH = {"academic": ["#ffffff", "#1f3a5f", "#111418"], "rose": ["#f8cddd", "#a62962", "#fff9f2"], "slate": ["#dbe5ef", "#1f5f99", "#f7f9fb"], "sage": ["#d9e7da", "#2d6a46", "#f8faf5"], "contrast": ["#ffffff", "#0050a0", "#000000"]};
+  const DEFAULTS = {size: 'm', theme: 'light', palette: 'academic', explain: 'short', guide: 'off', layout: 'web', hover: 'on'};
   const OPTIONS = [
     ['size', 'Text size', '', [['m', 'Standard'], ['l', 'Large'], ['xl', 'Extra large']]],
-    ['palette', 'Colours', 'High contrast also uses colour-blind-safe colours for cell parts.', [['rose', 'Rose'], ['slate', 'Slate'], ['sage', 'Sage'], ['contrast', 'High contrast']]],
+    ['palette', 'Colours', 'High contrast also uses colour-blind-safe colours for cell parts.', [['academic', 'Academic'], ['rose', 'Rose'], ['slate', 'Slate'], ['sage', 'Sage'], ['contrast', 'High contrast']]],
     ['theme', 'Light or dark', '', [['light', 'Light'], ['dark', 'Dark']]],
     ['layout', 'View', 'Phone shows the app at phone size on a computer.', [['web', 'Web'], ['phone', 'Phone']]],
     ['hover', 'Show explanations on hover', 'Point at (or tap) a model, test, channel or part of the cell for what it is and does. Cards stay short either way; Details holds the full information.', [['on', 'On'], ['off', 'Off']]],
@@ -64,6 +64,7 @@
   const D = (() => { let v = {}; try { v = JSON.parse(localStorage.getItem(DKEY) || '{}'); } catch (e) {}
     try { if (!v.explain) { const m = localStorage.getItem('hs-mode'); if (m) v.explain = m === 'learn' ? 'full' : 'short'; }
           if (!v.hover) { const h = localStorage.getItem('hs-explain'); if (h !== null) v.hover = h === '1' ? 'on' : 'off'; } } catch (e) {}
+    if (!v.pv2) { if (!v.palette || v.palette === 'rose') v.palette = 'academic'; v.pv2 = 1; try { localStorage.setItem(DKEY, JSON.stringify(v)); } catch (e) {} }
     const o = Object.assign({}, DEFAULTS, v); o.guide = 'off'; try { o.layout = window.hsLayout ? hsLayout.get() : 'web'; } catch (e) {} return o; })();
   function applyDisplay() {
     const r = document.documentElement;
@@ -71,6 +72,7 @@
     const dark = D.theme === 'dark';
     r.setAttribute('data-hs-theme', dark ? 'dark' : 'light');
     if (D.palette && D.palette !== 'rose') r.setAttribute('data-hs-palette', D.palette); else r.removeAttribute('data-hs-palette');
+    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', (SWATCH[D.palette] || SWATCH.rose)[0]);
     if (window.hsSetMode) hsSetMode(D.explain !== 'full');
     if (window.hsGuide) hsGuide.refresh();
     r.setAttribute('data-hs-hover', D.hover === 'off' ? 'off' : 'on');
