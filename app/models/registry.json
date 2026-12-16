@@ -729,6 +729,27 @@
    "doi": [],
    "code": [],
    "neuromorpho": []
+  },
+  "/lab/evoked-spontaneous/": {
+   "id": "evoked-spontaneous",
+   "origin": "lab/rebecca",
+   "kind": "analysis",
+   "level": 2,
+   "title": "Spontaneous vs evoked activity: stimuli, binary words and the m-test",
+   "tool": "Spontaneous vs evoked (Berkes 2011)",
+   "page": "evoked-spontaneous.html",
+   "baseline": "models/lab/rebecca/evoked-spontaneous/baseline.yaml",
+   "n_parameters": 6,
+   "n_perturbations": 3,
+   "python_port": null,
+   "modeldb": [],
+   "doi": [
+    "10.1126/science.1195870"
+   ],
+   "code": [
+    "https://github.com/pberkes/neuro-kl"
+   ],
+   "neuromorpho": []
   }
  },
  "build": {

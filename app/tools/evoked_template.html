@@ -1,0 +1,1140 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>hippsim Spontaneous vs evoked</title>
+__APP_HEAD__
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="hs-sim.css">
+<style>
+.ev{color-scheme:light dark;--bg:transparent;--ink:var(--hs-ink,#10131a);--mute:var(--hs-muted,#5a606b);--line:var(--hs-line,#d9dce2);--panel:var(--hs-card,#f4f5f7);--a:light-dark(#c8336e,#f07aa6);--b:light-dark(#d9701a,#f5a45a);--n:light-dark(#3a3f48,#c9ced6)}
+.ev *{box-sizing:border-box;min-width:0}
+.ev{margin:0 auto;max-width:none;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,"Times New Roman",serif;overflow-x:clip}
+.ev .band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.ev .wrap{max-width:1240px;margin:0 auto}
+.ev h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:600;margin:0 0 10px}
+.ev h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;font-weight:600;margin:0 0 8px}
+.ev p{max-width:70ch;margin:0 0 12px}
+.ev .note{color:var(--mute);font-size:14px}
+.ev svg text{font:13px Georgia,"Times New Roman",serif;fill:var(--ink)}
+.ev{scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){.ev *,.ev *::before,.ev *::after{animation:none!important;transition:none!important}}
+.ev .expgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:clamp(18px,3vw,36px);margin-top:14px}
+.ev .expgrid figure{margin:0}
+.ev .expgrid svg:not(mjx-container svg){width:100%;height:auto;display:block}
+.ev .expgrid figcaption{font-size:15px;margin-top:8px}
+.ev .expgrid figcaption b{display:block;font-size:17px;margin-bottom:2px}
+.ev .exp-s text{font:13px Georgia,"Times New Roman",serif;fill:currentColor}
+.ev .exp-s .sm{font-size:11.5px}
+.ev .exp-s .mu{fill:var(--mute)}
+.ev .stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.ev .stage{grid-template-columns:minmax(0,1fr)}}
+.ev .screen{background:#1b1d21;border-radius:10px;padding:clamp(10px,1.6vw,18px);box-shadow:0 10px 0 -4px light-dark(#d4d7dd,#000)}
+.ev canvas{display:block;width:100%;height:auto}
+.ev #scr{aspect-ratio:130/100;background:#000;border-radius:3px;image-rendering:auto}
+.ev .cap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#b8bcc4;font-size:13px;margin-top:8px}
+.ev .conds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.ev .conds button,.ev .btn{font:inherit;font-size:15px;min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer;text-align:left}
+.ev .conds button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ev button:focus-visible,.ev input:focus-visible,.ev select:focus-visible,.ev a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.ev dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 12px;font-size:15px}
+.ev dt{color:var(--mute)}
+.ev dd{margin:0}
+.ev .tl{display:flex;gap:3px;margin:8px 0 2px}
+.ev .tl span{flex:1;height:26px;border-radius:2px;font-size:12px;display:grid;place-items:center;color:#fff;overflow:hidden}
+.ev .rec{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.ev .rec{grid-template-columns:minmax(0,1fr)}}
+.ev #ras{aspect-ratio:3/1.35;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.ev .word{font:600 clamp(18px,2.4vw,26px)/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;overflow-wrap:anywhere;margin:4px 0 2px}
+.ev .word i{font-style:normal;color:var(--b)}
+.ev .big{font-size:clamp(28px,3.4vw,40px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.ev .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-top:14px}
+.ev .figs div{font-size:14px;color:var(--mute)}
+.ev .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:16px 0}
+.ev .flow div{border-top:3px solid var(--ink);padding-top:10px}
+.ev .flow b{display:block;font-size:17px;margin-bottom:4px}
+.ev .flow p{font-size:15px;margin:0}
+.ev .ages{display:grid;grid-template-columns:7em repeat(4,minmax(0,1fr));gap:4px 8px;font-size:14px;align-items:center;margin-top:8px}
+.ev .ages .h{color:var(--mute)}
+.ev .ages i{display:block;height:16px;border-radius:2px}
+.ev .ages span{display:flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
+.ev .find{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:20px}
+.ev .find>div{font-size:15px}
+.ev .find .big{color:var(--b)}
+.ev .toy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,40px);margin:26px 0 10px;padding-top:18px;border-top:2px solid var(--ink)}
+@media(max-width:820px){.ev .toy{grid-template-columns:minmax(0,1fr)}}
+.ev .toy h3{font-size:20px;margin:0 0 6px}
+.ev .ctl2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin:10px 0}
+.ev .ctl2 input{grid-column:1/-1;width:100%;height:28px;accent-color:var(--a)}
+.ev .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.ev .chk input{width:22px;height:22px;accent-color:var(--b)}
+.ev .wl{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:6px;flex-wrap:wrap;gap:6px}
+.ev .wl i{display:inline-block;width:12px;height:10px;margin:0 4px 0 8px}
+.ev .ka{background:var(--a)}
+.ev .ks{background:var(--b)}
+.ev .wr{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:8px;align-items:center;font-size:13px;margin:2px 0}
+.ev .wr code{font:13px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
+.ev .wr span{display:block;height:6px;border-radius:2px;margin:1px 0}
+.ev .figs .big{font-size:clamp(28px,3.4vw,40px);color:var(--ink)}
+.ev .est{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ev .est .btn{min-height:44px;font:inherit;font-size:15px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+.ev .top{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.ev .top{grid-template-columns:minmax(0,1fr)}}
+.ev .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.ev .tabs button,.ev .btn{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.ev .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ev button:focus-visible,.ev input:focus-visible,.ev select:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.ev #fit{width:100%;height:340px;display:block}
+.ev .side{background:var(--panel);border-radius:8px;padding:18px}
+.ev .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin-bottom:12px}
+.ev .ctl label{font-size:15px}
+.ev .ctl output{font-variant-numeric:tabular-nums;font-size:15px}
+.ev .ctl input{grid-column:1/-1;width:100%;accent-color:var(--a);height:28px}
+.ev select{font:inherit;font-size:16px;min-height:44px;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 8px;margin-bottom:12px}
+.ev .row{display:flex;gap:8px;flex-wrap:wrap}
+.ev .res{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.ev .bar{display:grid;grid-template-columns:2.6em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.ev .bar i{display:block;height:14px;border-radius:2px;background:var(--n)}
+.ev .bar span{text-align:right;font-variant-numeric:tabular-nums}
+.ev .big{font-size:clamp(28px,3.4vw,40px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.ev .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:10px}
+.ev .figs div{font-size:14px;color:var(--mute)}
+.ev .lit{list-style:none;margin:18px 0 0;padding:0;border-left:2px solid var(--line)}
+.ev .lit li{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:12px;padding:10px 0 10px 14px;position:relative}
+.ev .lit li::before{content:"";position:absolute;left:-6px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--n)}
+.ev .lit .yr{font-weight:600;font-variant-numeric:tabular-nums;padding-top:2px}
+.ev .lit .tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:3px;background:var(--panel);border:1px solid var(--line)}
+.ev .lit .v-supports::before{background:var(--a)}
+.ev .lit .v-supports .tag{border-color:var(--a);color:var(--a)}
+.ev .lit .v-challenges::before{background:var(--b)}
+.ev .lit .v-challenges .tag{border-color:var(--b);color:var(--b)}
+.ev .lit .prep{color:var(--mute);font-size:14px}
+.ev .lit p{margin:4px 0 0;font-size:15px}
+.ev .lit a{color:inherit}
+.ev .lit .nr{color:var(--mute);font-size:13px}
+.ev .take{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:22px 0 12px}
+.ev .take div{border-top:3px solid var(--ink);padding-top:8px;font-size:15px}
+.ev .take b{display:block;font-size:17px;margin-bottom:4px}
+.ev .plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin:16px 0}
+.ev .plan div{border-top:3px solid var(--ink);padding-top:8px;font-size:15px}
+.ev .plan b{display:block;font-size:17px;margin-bottom:4px}
+.ev .plan code{font-size:14px}
+.ev .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(18px,3vw,40px)}
+.ev .two svg:not(mjx-container svg){width:100%;height:240px;display:block}
+.ev .eq{font-size:15px;color:var(--mute);margin-top:6px}
+.ev .refs{padding-left:1.4em;font-size:15px;max-width:90ch}
+.ev .refs li{margin:6px 0}
+.ev .refs a{color:var(--a)}
+.ev .layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1340px;margin:0 auto;padding:0 max(3vw,16px)}
+@media(max-width:1000px){.ev .layout{grid-template-columns:minmax(0,1fr)}}
+.ev .side{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;padding:18px 0 30px;font-size:15px}
+@media(max-width:1000px){.ev .side{position:static;max-height:none;padding:8px 0;display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
+.ev .side .part{display:none}
+.ev .side a{border:1px solid var(--line);border-radius:999px;padding:8px 12px}}
+.ev .side .part{font-size:13px;color:var(--mute);margin:16px 0 4px}
+.ev .side a{display:block;color:inherit;text-decoration:none;padding:5px 8px;border-radius:5px;min-height:32px}
+.ev .side a:hover,.ev .side a.on{background:var(--panel);color:var(--a)}
+.ev .hero{padding:clamp(28px,4vw,56px) 0 10px}
+.ev .hero h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:600;margin:0 0 12px}
+.ev .lead{font-size:17px;max-width:70ch}
+.ev .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0 4px}
+.ev .facts div{border-top:3px solid var(--a);padding-top:6px;font-size:14px;color:var(--mute)}
+.ev .facts b{display:block;font-size:24px;color:var(--ink)}
+.ev .part-h{font-size:14px;color:var(--mute);margin:36px 0 0;padding-top:12px;border-top:2px solid var(--ink)}
+.ev section.s{padding:10px 0 18px;border-bottom:1px solid var(--line)}
+.ev details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:52px}
+.ev details.sec>summary::-webkit-details-marker{display:none}
+.ev details.sec>summary::before{content:"";flex:none;width:11px;height:11px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.ev details.sec[open]>summary::before{transform:rotate(45deg)}
+.ev details.sec>summary h2{margin:0;font-size:clamp(20px,2.3vw,26px)}
+.ev details.sec>summary:hover h2{color:var(--a)}
+.ev .figlink{display:inline-flex;align-items:center;text-decoration:none;color:var(--a)!important;border-color:var(--a)!important}
+.ev .secbtn{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;cursor:pointer;margin:14px 8px 0 0}
+.ev .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start;margin:10px 0 18px}
+@media(max-width:820px){.ev .two{grid-template-columns:minmax(0,1fr)}}
+.ev figure{margin:0}
+.ev figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.ev svg.vz{width:100%;height:300px;display:block;color:var(--ink)}
+.ev svg.vz text{font:13px Georgia,"Times New Roman",serif;fill:currentColor}
+.ev svg.vz .sm{font-size:12px}
+.ev .defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px;margin:12px 0 16px;font-size:15px}
+.ev .defs b{display:inline-block;min-width:4.5em}
+.ev .tbl{overflow-x:auto;margin:12px 0}
+.ev table{border-collapse:collapse;width:100%;font-size:15px}
+.ev th,.ev td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.ev th{color:var(--mute);font-weight:600}
+.ev .tick{padding-left:1.2em}
+.ev .tick li{margin:4px 0}
+.ev h3{font-size:18px;margin:18px 0 6px}
+.ev .flowline{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;counter-reset:f}
+.ev .flowline li{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px;background:var(--panel)}
+.ev .flowline b{display:block;color:var(--a)}
+.ev mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+</head><body class="hs-hubpage">
+<header></header>
+<main class="ev">
+<div class="layout"><nav class="side" aria-label="Sections"><div class="part">Theory</div><a href="#theory">Bayesian framework</a><div class="part">Experiment</div><a href="#animals">Animals and ages</a><a href="#setup">Set-up</a><a href="#stim">Stimuli</a><a href="#signal">Signal processing</a><a href="#binwords">Binary words</a><div class="part">Analysis</div><a href="#kl">KL divergence and entropy</a><a href="#estimator">Estimating from samples</a><a href="#spatial">Spatial correlations</a><a href="#temporal">Temporal correlations</a><a href="#mds">Multidimensional scaling</a><a href="#sparse">Sparseness</a><a href="#test">Group test (m-test)</a><div class="part">Results</div><a href="#results">Figure by figure</a><div class="part">Context</div><a href="#debate">How it has held up</a><div class="part">Your research</div><a href="#dynamics">Stochastic neural dynamics</a><a href="#bridge">Berkes meets self-consistent theory</a><a href="#reanalysis">Re-analysis plan</a><div class="part">Sources</div><a href="#refs">References</a></nav><div class="content"><section class="hero"><div class="wrap">
+<h1>Does the dark-adapted cortex predict what it will see?</h1>
+<p class="lead">Berkes, Orbán, Lengyel and Fiser (2011) recorded visual cortex in awake ferrets from eye opening to adulthood. With age, activity in darkness came to match the average response to natural movies, and in adults it matched movies better than noise or gratings. This page walks from the theory through the experiment and the analysis to the open questions.</p>
+<div class="facts">
+ <div><b>16</b>ferrets</div><div><b>4</b>age groups, P29–151</div><div><b>16</b>electrodes in V1 L2/3</div><div><b>2 ms</b>binary words</div><div><b>4</b>conditions × 25 min</div><div><b>ρ = −0.70</b>KL falls with age</div>
+</div>
+<div class="row"><button class="secbtn" id="openall" type="button">Expand all</button><button class="secbtn" id="closeall" type="button">Collapse all</button><a class="secbtn figlink" href="literature-figures.html">Figures from the literature →</a></div>
+</div></section><div class="part-h">Theory</div>
+<section class="s" id="theory"><details class="sec" open><summary><h2>Bayesian framework: spontaneous activity as the prior</h2></summary>
+<p>Perception can be read as probabilistic inference: the brain combines what the senses report with what it expects. For a latent cause \(z\) of the sensory input \(s\),</p>
+\[ P(z\mid s)=\frac{P(s\mid z)\,P(z)}{P(s)} \]
+<div class="defs"><div><b>\(z\)</b>latent variable of the environment</div><div><b>\(s\)</b>sensory input</div><div><b>\(P(z)\)</b>prior: what the model expects</div><div><b>\(P(s\mid z)\)</b>likelihood</div><div><b>\(P(z\mid s)\)</b>posterior: belief after seeing \(s\)</div><div><b>\(P(s)\)</b>marginal probability of the input</div></div>
+<div class="two">
+ <div>
+  <p>An optimal internal model should <b>represent inferences as probability distributions</b>, carrying uncertainty, and <b>adapt to the statistics of the environment</b> through experience.</p>
+  <p>Under the sampling hypothesis, neural activity is a sample from these distributions: evoked activity samples the posterior \(P(z\mid s)\), and spontaneous activity, with no input, samples the prior \(P(z)\). Averaged over the inputs the animal meets, posteriors must give back the prior:</p>
+  \[ P(z)=\int P(z\mid s)\,P(s)\,ds \]
+  <p>So the <b>average evoked activity (aEA)</b> over natural scenes should match the <b>spontaneous activity (SA)</b>, and the match should improve as the model adapts with development. It should hold for natural input, for which the model is tuned, and not for noise or gratings.</p>
+  <p class="note">A prediction of the framework, not proof that cortex implements Bayesian inference: other mechanisms can produce a match (see How it has held up).</p>
+ </div>
+ <figure><svg id="vz-bayes" class="vz" role="img" aria-label="Posteriors for several inputs and their average, the prior"></svg><figcaption>Posteriors for five inputs (thin) and their average weighted by how often each input occurs (dashed): the prior. Schematic.</figcaption></figure>
+</div>
+</details></section>
+<div class="part-h">Experiment</div>
+<section class="s" id="animals"><details class="sec"><summary><h2>Animals and ages</h2></summary>
+<p>Each ferret (<i>Mustela putorius furo</i>) was recorded once, at one of four ages: a comparison across age groups, not the same neurons followed through development.</p>
+<div class="tbl"><table class="stack"><thead><tr><th>Group</th><th>Age</th><th>Animals</th><th>Background (not from the paper)</th></tr></thead><tbody>
+<tr><td>I</td><td>P29–30</td><td>3</td><td>around eye opening (about P30 in ferrets)</td></tr>
+<tr><td>II</td><td>P44–45</td><td>3</td><td>orientation tuning and horizontal connections maturing</td></tr>
+<tr><td>III</td><td>P83–90</td><td>4</td><td>visual system largely mature</td></tr>
+<tr><td>IV</td><td>P129–151</td><td>6</td><td>adult</td></tr></tbody></table></div>
+<p class="note">Animal counts from Table S1. The third group is P83–90 in the main text and P83–92 in Table S1.</p>
+<svg id="vz-ages" class="vz" style="height:250px" role="img" aria-label="Age timeline with the four groups"></svg><p style="margin:18px 0 4px">Animals recorded per age group and condition (Table S1)</p>
+<div class="ages" id="ages"></div>
+<p class="note" style="margin-top:6px">The printed Movie column sums to 12, not the stated total of 15; the third group is labelled P83–90 in the main text and P83–92 in Table S1.</p>
+
+</details></section>
+<section class="s" id="setup"><details class="sec"><summary><h2>Set-up: a head-fixed ferret, a screen and 16 electrodes</h2></summary>
+<p>Each animal was recorded at one age, head-fixed and awake with its eyes free to move, while darkness, a film, noise and gratings alternated in 100 s trials. The same set-up was used at four ages, from around eye opening to adulthood.</p><div class="expgrid">
+
+<figure>
+<svg class="exp-s" viewBox="0 0 420 300" role="img" aria-label="Side view: head-fixed ferret 30 cm from a back-projection screen">
+ <defs><linearGradient id="ex-scr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3b3546"/><stop offset="1" stop-color="#1f1b26"/></linearGradient></defs>
+ <!-- projector light -->
+ <path d="M410 150 L352 40 L352 260 Z" fill="var(--b)" opacity=".12"/>
+ <rect x="398" y="138" width="20" height="24" rx="3" fill="var(--n)"/>
+ <text x="418" y="182" text-anchor="end" class="sm mu">projector</text>
+ <!-- screen -->
+ <rect x="340" y="40" width="12" height="220" fill="url(#ex-scr)"/>
+ <text x="346" y="30" text-anchor="middle" class="sm">screen 4 × 3 ft</text>
+ <!-- rays and angle -->
+ <path d="M120 150 L340 40 M120 150 L340 260" stroke="var(--mute)" stroke-dasharray="4 4" fill="none"/>
+ <path d="M150 135 A34 34 0 0 1 150 165" stroke="var(--a)" stroke-width="2.5" fill="none"/>
+ <text x="160" y="154" class="sm" style="fill:var(--a)">100° vertical</text>
+ <!-- distance -->
+ <path d="M120 276 L340 276" stroke="currentColor" marker-start="url(#ex-ar)" marker-end="url(#ex-ar)"/>
+ <defs><marker id="ex-ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+ <text x="230" y="294" text-anchor="middle">30 cm</text>
+ <!-- ferret: long body, small round head facing the screen -->
+ <ellipse cx="62" cy="182" rx="56" ry="20" fill="#c9a98a"/>
+ <path d="M8 178 C-6 170 -4 158 6 160" stroke="#8c6e55" stroke-width="7" fill="none" stroke-linecap="round"/>
+ <ellipse cx="104" cy="160" rx="22" ry="17" fill="#d9bc9c"/>
+ <path d="M90 150 C96 140 112 138 120 148 C114 152 100 154 90 150 Z" fill="#5b4636"/>
+ <ellipse cx="123" cy="163" rx="6" ry="5" fill="#f2e3d2"/>
+ <circle cx="126" cy="162" r="2" fill="#2a2020"/>
+ <circle cx="112" cy="153" r="3" fill="#2a2020"/>
+ <path d="M92 146 C90 138 96 136 99 142" fill="#b0907a"/>
+ <rect x="30" y="198" width="10" height="16" rx="3" fill="#a88a70"/><rect x="84" y="198" width="10" height="16" rx="3" fill="#a88a70"/>
+ <!-- head post and holder -->
+ <rect x="96" y="104" width="8" height="40" fill="var(--n)"/>
+ <rect x="80" y="96" width="40" height="10" rx="2" fill="var(--n)"/>
+ <text x="100" y="88" text-anchor="middle" class="sm">head post</text>
+ <!-- electrode connector -->
+ <rect x="80" y="140" width="10" height="9" rx="2" fill="var(--a)"/>
+ <path d="M84 140 C70 110 40 100 30 80" stroke="var(--a)" stroke-width="1.6" fill="none"/>
+ <text x="30" y="72" class="sm" style="fill:var(--a)">16-channel cable</text>
+ <!-- platform -->
+ <rect x="0" y="214" width="150" height="8" rx="2" fill="var(--line)"/>
+</svg>
+<figcaption><b>Set-up, side view</b>Head-fixed on a post, the ferret faced a back-projection screen covering 130° × 100° of its visual field. For the spontaneous condition the room was completely dark.</figcaption>
+</figure>
+
+<figure>
+<svg class="exp-s" role="img" viewBox="0 0 420 312" aria-label="Cortex block with layers and a row of 16 electrodes ending in layers 2/3">
+ <!-- layers -->
+ <rect x="20" y="70" width="380" height="16" fill="#f3e2ea"/>
+ <rect x="20" y="86" width="380" height="54" fill="#ecd0dc"/>
+ <rect x="20" y="140" width="380" height="34" fill="#e3bfcf"/>
+ <rect x="20" y="174" width="380" height="40" fill="#d9aec2"/>
+ <rect x="20" y="214" width="380" height="40" fill="#cf9fb5"/>
+ <g class="sm"><text x="404" y="82">1</text><text x="404" y="117">2/3</text><text x="404" y="161">4</text><text x="404" y="198">5</text><text x="404" y="238">6</text></g>
+ <text x="210" y="272" text-anchor="middle" class="sm mu">white matter</text>
+ <!-- pyramidal cells in 2/3 -->
+ <g fill="#8a3d5e" opacity=".55">
+  <path d="M60 122 l5 -8 l5 8 z"/><path d="M150 126 l5 -8 l5 8 z"/><path d="M250 120 l5 -8 l5 8 z"/><path d="M330 125 l5 -8 l5 8 z"/><path d="M200 130 l5 -8 l5 8 z"/>
+ </g>
+ <!-- electrodes: 16, tips in L2/3 -->
+ <g id="ex-el"></g>
+ <path d="M42 40 L378 40" stroke="var(--a)" stroke-width="3"/>
+ <text x="210" y="30" text-anchor="middle" style="fill:var(--a)">16 electrodes, 200 µm apart (3 mm)</text>
+ <path d="M42 286 L378 286" stroke="currentColor" marker-start="url(#ex-ar)" marker-end="url(#ex-ar)"/>
+ <text x="210" y="300" text-anchor="middle" class="sm">3 mm along V1</text>
+</svg>
+<figcaption><b>Where the electrodes sat</b>A linear array of 16 electrodes, 200 µm apart, with tips in layers 2/3 of primary visual cortex. Each picked up mostly multi-unit activity from the cells around its tip. Layer thicknesses are drawn schematically.</figcaption>
+</figure>
+
+<figure>
+<svg class="exp-s" viewBox="0 0 420 300" role="img" aria-label="Signal chain from voltage to binary words">
+ <g id="ex-chain"></g>
+</svg>
+<figcaption><b>From voltage to words</b>Each channel was band-pass filtered (600–6,000 Hz), sampled at 10 kHz and thresholded by hand; spikes were then binned at 2 ms, so every 2 ms the 16 channels form one 16-bit word.</figcaption>
+</figure>
+
+
+</div>
+
+</details></section>
+<section class="s" id="stim"><details class="sec"><summary><h2>Stimuli: four conditions in interleaved 100 s trials</h2></summary>
+
+<div class="stage">
+ <div>
+  <div class="screen"><canvas id="scr" width="520" height="400" aria-label="Animated preview of the selected stimulus"></canvas>
+   <div class="cap"><span id="scrcap"></span><span>130° × 100° of visual field</span></div></div>
+ </div>
+ <div>
+  <div class="conds" role="group" aria-label="Condition">
+   <button id="c-dark" aria-pressed="true">Darkness (SA)</button>
+   <button id="c-movie" aria-pressed="false">Natural movie</button>
+   <button id="c-noise" aria-pressed="false">Block noise</button>
+   <button id="c-grat" aria-pressed="false">Gratings</button>
+  </div>
+  <dl id="spec"></dl>
+  <button class="btn" id="play">Pause</button>
+  <p style="margin:16px 0 4px;font-size:15px"><b>Spatial power spectrum of the image on screen</b> <span style="color:var(--mute)">(the stimulus, not the neural activity)</span></p>
+  <svg id="spec2" role="img" aria-label="Spatial power spectrum of the current frame" style="width:100%;height:190px;display:block"></svg>
+  <p class="note" id="slope"></p>
+  <p class="note" style="margin-top:12px">Display: 4 × 3 ft back-projection screen, 30 cm from the head, 1024 × 768 px, 75 Hz. Animals head-fixed, eyes free to move, recorded shortly after recovery from surgery under isoflurane. For an eye centred 30 cm from a flat 4 × 3 ft screen, the screen spans about 128° × 113°; the paper gives 130° × 100°.</p>
+ </div>
+</div>
+<p style="margin-top:20px;margin-bottom:4px">Each condition ran as 15 interleaved trials of 100 s, about 25 min per condition (order below illustrative):</p>
+<div class="tl" id="tl"></div>
+
+</details></section>
+<section class="s" id="signal"><details class="sec"><summary><h2>Signal processing: from voltage to spikes</h2></summary>
+<div class="tbl"><table><thead><tr><th>Step</th><th>Value</th></tr></thead><tbody>
+<tr><td>Array</td><td>linear, 16 electrodes, 200 µm apart, tips in layers 2/3 of V1</td></tr>
+<tr><td>Band-pass filter</td><td>600–6,000 Hz</td></tr>
+<tr><td>Sampling</td><td>10 kHz (one sample every 0.1 ms)</td></tr>
+<tr><td>Spike detection</td><td>offline, voltage threshold set by hand for each electrode</td></tr>
+<tr><td>Signal</td><td>mostly multi-unit activity: a channel can carry spikes of several nearby neurons</td></tr>
+<tr><td>Recording</td><td>awake, head-fixed, eyes free; stable for 8–12 h after surgery under isoflurane</td></tr></tbody></table></div>
+<div class="two">
+ <div>
+  <h3>Three time scales</h3>
+  <p>Raw voltage is sampled every 0.1 ms; spikes are pooled into 2 ms bins; the words then form a stream at 500 Hz. A spectrum of that word stream can only reach 250 Hz, its Nyquist frequency, which matters when comparing it with model power spectra.</p>
+  <h3>An open point: the 6 kHz cutoff</h3>
+  <p>With 10 kHz sampling the Nyquist frequency is \(f_N=f_s/2=5{,}000\) Hz, below the stated 6,000 Hz cutoff. The supplement gives no filter type, order or anti-aliasing stage, so whether 5–6 kHz content aliased cannot be checked. That raises a question; it does not show that aliasing happened or that the results are wrong.</p>
+ </div>
+ <figure><svg id="vz-time" class="vz" role="img" aria-label="Three time scales: voltage samples, 2 ms bins, word stream"></svg><figcaption>0.1 ms samples, 2 ms bins, one word per bin. Schematic.</figcaption></figure>
+</div>
+</details></section>
+<section class="s" id="binwords"><details class="sec"><summary><h2>Binary words: one 16-bit pattern every 2 ms</h2></summary>
+<div class="two">
+ <div>
+  <p>Each channel \(i\) becomes one bit per 2 ms bin, 1 if it fired at least once:</p>
+  \[ x_i(t)=\begin{cases}1, & n_i(t)\ge 1\\ 0, & n_i(t)=0\end{cases} \]
+  <p>and the population state is the word \(\mathbf{x}(t)=(x_1(t),\dots,x_{16}(t))\), one of \(K=2^{16}=65{,}536\) patterns, the all-silent word included. Counting words gives one distribution per condition: \(P_S,\;P_M,\;P_N,\;P_G\).</p>
+  <p class="note">Binarizing keeps whether a channel was active in a bin and drops exact spike times and any second spike in the same bin.</p>
+ </div>
+ <figure><svg id="vz-word" class="vz" role="img" aria-label="Sixteen channels over a few bins and the resulting words"></svg><figcaption>Sixteen channels over eight bins; each column is one word. Synthetic.</figcaption></figure>
+</div>
+<div class="rec">
+ <div>
+  <canvas id="ras" width="900" height="405" aria-label="Simulated 16-channel spike raster with the current 2 ms bin highlighted"></canvas>
+  <p class="note">Simulated spikes for illustration, coloured by the selected condition's rate; not recorded data.</p>
+ </div>
+ <div>
+  <p>A linear array of 16 electrodes, 200 µm apart, sat in layers 2/3 of V1. Signals were band-pass filtered at 600–6,000 Hz and digitized at 10 kHz; spikes were detected offline with a threshold set by hand for each electrode, giving mostly multi-unit and occasionally single-unit activity. Spike times were cut into 2 ms bins and binarized, one 16-bit word per bin. One open point: a 6,000 Hz upper cutoff is above the 5,000 Hz Nyquist limit of 10 kHz sampling, and the supplement gives no filter type, order or anti-aliasing stage, so whether 5–6 kHz content aliased cannot be checked from the paper. The highlighted column is read out as:</p>
+  <div class="word" id="word" aria-live="off"></div>
+  <div class="figs">
+   <div>possible words<div class="big">65,536</div></div>
+   <div>words per condition<div class="big">750,000</div></div>
+  </div>
+  <p class="note" style="margin-top:10px">2¹⁶ patterns; 15 trials × 100 s ÷ 2 ms = 750,000 words. The supplement does not state the rule for a bin with two spikes; here a bin is 1 if any spike falls in it.</p>
+ </div>
+</div>
+
+</details></section>
+<div class="part-h">Analysis</div>
+<section class="s" id="kl"><details class="sec"><summary><h2>KL divergence and entropy</h2></summary>
+<div class="two">
+ <div>
+  <h3>KL divergence</h3>
+  \[ D_{\mathrm{KL}}(P\,\|\,Q)=\sum_{\mathbf x}P(\mathbf x)\log_2\frac{P(\mathbf x)}{Q(\mathbf x)} \]
+  <p>In bits; the paper reports \(D_{\mathrm{KL}}(P_{\mathrm{aEA}}\|P_{\mathrm{SA}})\) per second (bits per word × 500 words/s). It is the extra cost of coding evoked words with a code built for spontaneous ones.</p>
+  <ul class="tick"><li>never negative; 0 only when the distributions are identical</li><li>not symmetric, so not a distance</li><li>on whole-word distributions, it counts dependencies of every order, not only rates or pairwise correlations</li></ul>
+  <h3>Entropy</h3>
+  \[ H(P)=-\sum_{\mathbf x}P(\mathbf x)\log_2 P(\mathbf x),\qquad H_{\max}=\log_2 2^{16}=16\ \text{bits per word} \]
+  <p>Cross-entropy ties the two together: \(H(P,Q)=H(P)+D_{\mathrm{KL}}(P\|Q)\).</p>
+ </div>
+ <figure><svg id="vz-kl" class="vz" role="img" aria-label="Two word distributions and the KL contribution of each word"></svg><figcaption>Top: probabilities of 12 words under aEA (pink) and SA (orange). Bottom: each word's term \(P\log_2(P/Q)\); their sum is the KL. Synthetic.</figcaption></figure>
+</div><div class="flow">
+ <div><b>SA distribution</b><p>How often each of the 65,536 words occurs in darkness (Eq. S1): P<sub>SA</sub>(word), the prior in the Bayesian reading.</p></div>
+ <div><b>aEA distribution</b><p>The same count over a whole stimulus ensemble (all movie frames, all noise or all gratings): the average evoked activity, P<sub>aEA</sub>(word), the average posterior.</p></div>
+ <div><b>KL divergence</b><p>KL[aEA ‖ SA] = Σ P<sub>aEA</sub> log₂(P<sub>aEA</sub> / P<sub>SA</sub>) (Eq. 1, S4), in bits/s; 0 means identical. Each distribution gets a Dirichlet posterior (counts + α, α = 1, S9) and KL is its posterior mean, in closed form with digamma functions; it is computed on all the words, on halves and on quarters (the words shuffled first), fitted as β₀ + β₁/N + β₂/N² and extrapolated to infinite data, KL∞ = β₀ (S14–S15). Validated on pairs of 2¹⁶-state distributions drawn from a Dirichlet with α = 1, 750,000 samples each: mean error −0.003 ± 0.3% over 197 runs (Fig. S4a). Code: neuro-kl, by Berkes and Lisitsyn.</p></div>
+ <div><b>Baseline and tests</b><p>Baseline: movie-evoked activity against itself, its first and second contiguous halves, both directions averaged. One divergence per animal; age trends use Spearman's ρ across animals, and groups of 2 to 6 animals are compared with the m-test below.</p></div>
+</div>
+
+</details></section>
+<section class="s" id="estimator"><details class="sec"><summary><h2>Estimating from samples: Dirichlet prior and extrapolation</h2></summary>
+<p>With 65,536 possible words, many are seen rarely or never; plugging raw frequencies \(\hat p_j=n_j/T\) into the KL gives zeros in denominators and a large bias.</p>
+<div class="two">
+ <div>
+  <h3>Dirichlet prior and posterior</h3>
+  <p>The word probabilities \(\mathbf\pi=(\pi_1,\dots,\pi_K)\), \(\pi_j\ge0,\ \sum_j\pi_j=1\), get a Dirichlet prior</p>
+  \[ p(\mathbf\pi\mid\mathbf\alpha)=\frac{\Gamma(\alpha_0)}{\prod_j\Gamma(\alpha_j)}\prod_j\pi_j^{\alpha_j-1},\quad \alpha_0=\textstyle\sum_j\alpha_j \]
+  <p>with \(\mathbb E[\pi_i]=\alpha_i/\alpha_0\), \(\operatorname{Var}(\pi_i)=\alpha_i(\alpha_0-\alpha_i)/[\alpha_0^2(\alpha_0+1)]\) and \(\operatorname{Cov}(\pi_i,\pi_j)=-\alpha_i\alpha_j/[\alpha_0^2(\alpha_0+1)]\), negative because the probabilities sum to one. It is conjugate to the counts: \(\mathbf\pi\mid\mathbf n\sim\mathrm{Dirichlet}(\mathbf\alpha+\mathbf n)\), with mean \((\alpha_j+n_j)/(\alpha_0+T)\). The paper and its code use \(\alpha_j=1\) for every word.</p>
+  <h3>Posterior-mean KL</h3>
+  <p>The estimate is the KL averaged over both posteriors, \(\widehat D=\mathbb E_{\pi^{(1)},\pi^{(2)}\mid\text{data}}\big[D_{\mathrm{KL}}(\pi^{(1)}\|\pi^{(2)})\big]\), which has a closed form with digamma functions. It is not the KL between the two posterior means.</p>
+ </div>
+ <figure><svg id="vz-dir" class="vz" role="img" aria-label="Dirichlet prior and posterior on three categories"></svg><figcaption>Three categories for illustration: samples from the prior Dirichlet(1,1,1) spread over the simplex; after counts (12, 5, 3) the posterior Dirichlet(13,6,4) concentrates. The real analysis has 65,536 categories.</figcaption></figure>
+</div>
+<div class="two">
+ <div>
+  <h3>Extrapolation to infinite data</h3>
+  <p>The estimate is computed on all words, on halves and on quarters (shuffled first), and fitted as</p>
+  \[ \widehat D(T')=\beta_0+\frac{\beta_1}{T'}+\frac{\beta_2}{T'^2},\qquad D_\infty=\beta_0 \]
+  <p>a quadratic in \(1/T'\), no higher terms (Eqs. S14–S15). 750,000 words at 2 ms are 25 min of recording.</p>
+  <div class="tbl"><table><thead><tr><th>Validation (Fig. S4a)</th><th>Value</th></tr></thead><tbody><tr><td>States</td><td>65,536</td></tr><tr><td>Distributions</td><td>2, drawn from Dirichlet with all α = 1</td></tr><tr><td>Samples each</td><td>750,000</td></tr><tr><td>Error</td><td>−0.003 ± 0.3% over 197 runs</td></tr></tbody></table></div>
+ </div>
+ <figure><svg id="vz-ext" class="vz" role="img" aria-label="Estimates at N/4, N/2 and N with the fitted curve extrapolated to infinite data"></svg><figcaption>Estimates on quarters, halves and all of the data (dots), the quadratic through them, and its value at infinite data, β₀. Illustrative numbers.</figcaption></figure>
+</div>
+<h3>Try the estimator</h3>  <div class="est" style="border-top:0">
+   <div class="ctl2"><label for="estn">Words sampled from each distribution</label><output id="estno"></output><input id="estn" type="range" min="0" max="4" step="1" value="1"></div>
+   <button class="btn" id="estgo" type="button">Draw a new sample</button>
+   <div class="figs">
+    <div>exact<div class="big" id="e0"></div>bits/s</div>
+    <div>plug-in, from counts<div class="big" id="e1"></div>bits/s</div>
+    <div>Berkes estimator<div class="big" id="e2"></div>bits/s</div>
+   </div>
+   <p class="note">Berkes estimator: Dirichlet posterior with α = 1, posterior-mean KL, computed on N, N/2 and N/4 words and extrapolated to infinite N, as in neuro-kl (github.com/pberkes/neuro-kl). Plug-in: observed frequencies, words seen in only one sample dropped.</p>
+  </div>
+<p class="note">The estimator demo samples from the distributions in Spatial correlations below; change the age or surrogate there and draw again.</p>
+</details></section>
+<section class="s" id="spatial"><details class="sec"><summary><h2>Spatial correlations: the factorized surrogate</h2></summary>
+<p>To ask whether the match rests on how channels fire together, each condition's distribution is compared with a <b>factorized surrogate</b> that keeps each channel's rate and removes every dependency between channels (Eq. S2):</p>
+\[ \widetilde P_a(\mathbf x)=\prod_{i=1}^{16}P_a(x_i) \]
+<p>In the paper, correlations grew with age (ρ = 0.73, P &lt; 0.002) and, without them, surrogate SA did not converge to aEA (ρ = 0.34, P = 0.22). Okun et al. (2012) argued for a further control that keeps each unit's rate and the population rate; both are in the demo.</p><div class="toy" id="toy">
+ <div>
+  <h3>Try it: why the correlations matter (Fig. 3)</h3>
+  <p>A small exact model with 8 channels (256 words) in place of 16. Both distributions are mixtures of a few population states; with age, spontaneous states and their weights move toward the evoked ones. Swap SA for a surrogate: the product of each channel's firing probability (Eq. S2, the paper's control), or one that keeps only the rates and the population rate (the control Okun et al. 2012 argued for).</p>
+  <div class="ctl2"><label for="age">Age group</label><output id="ageo"></output><input id="age" type="range" min="0" max="3" step="1" value="0"></div>
+  <div role="radiogroup" aria-label="Spontaneous distribution used">
+   <label class="chk"><input type="radio" name="sur" value="full" checked> SA as it is</label>
+   <label class="chk"><input type="radio" name="sur" value="fact" id="fact"> No correlations: product of each channel's rate (Eq. S2, Fig. 3)</label>
+   <label class="chk"><input type="radio" name="sur" value="pop"> Rates and population rate only (Okun 2012)</label>
+  </div>
+  <div class="figs">
+   <div>KL[aEA ‖ SA]<div class="big" id="klv"></div>bits/s at 500 bins/s</div>
+   <div>mean pairwise correlation in SA<div class="big" id="rho"></div></div>
+  </div>
+  <p style="font-size:15px">In this model, at P129–151 the population-rate surrogate leaves 18.4 bits/s against 52.8 for the factorized one: rates and population rate carry about two thirds of the match, as Okun et al. argued, but not all of it. Which share holds in real data is what the re-analysis would test.</p>
+  <p class="note">Toy model, not data: states, rates and the age steps are chosen to illustrate the result, not fitted to it.</p>
+
+ </div>
+ <div>
+  <div class="wl"><span>16 most common evoked words</span><span><i class="ka"></i>aEA <i class="ks"></i>SA</span></div>
+  <div id="words"></div>
+ </div>
+</div>
+
+</details></section>
+<section class="s" id="temporal"><details class="sec"><summary><h2>Temporal correlations: transitions between words</h2></summary>
+<p>Words also depend on earlier words. The analysis compares joint distributions of word pairs a lag \(\tau\) apart, \(P_a(\mathbf x_{t+\tau},\mathbf x_t)\). With 16 channels that is \(2^{16}\times2^{16}=2^{32}\approx4.3\) billion pairs, so every second electrode was used: 8 channels give \(2^8\times2^8=2^{16}\) pairs, as many as single 16-channel words. The temporal surrogate keeps the spatial structure at each time and removes dependence across time (Eq. S3):</p>
+\[ \widetilde P_a(\mathbf x_{t+\tau},\mathbf x_t)=P_a(\mathbf x_{t+\tau})\,P_a(\mathbf x_t) \]
+<div class="two">
+ <div>
+  <h3>Chain rule: what the joint KL contains</h3>
+  <p>By the chain rule of KL divergence, the divergence between joint distributions is the static divergence plus the expected divergence of the transitions:</p>
+  \[ D_{\mathrm{KL}}(P_{\text{joint}}\|Q_{\text{joint}})=D_{\mathrm{KL}}(P_{\text{static}}\|Q_{\text{static}})+\mathbb E_{\mathbf x_t\sim P}\big[D_{\mathrm{KL}}(P(\mathbf x_{t+\tau}\mid\mathbf x_t)\,\|\,Q(\mathbf x_{t+\tau}\mid\mathbf x_t))\big] \]
+  <p>so subtracting the static term isolates the dynamics. Two networks can match in their word distributions and still differ in transitions, autocorrelations and power spectra.</p>
+  <p class="note">The identity is standard; whether the paper subtracted the static term in this way was not checked against the supplement.</p>
+ </div>
+ <figure><svg id="vz-chain" class="vz" role="img" aria-label="Joint KL split into a static part and a transition part"></svg><figcaption>The joint divergence splits into a static part and a transition part.</figcaption></figure>
+</div>
+<p>In the paper, the match of transitions improved with age (ρ = −0.72, P &lt; 0.003), with temporal correlations strong up to about 20 ms in adults.</p><div class="toy" id="tdemo">
+ <div>
+  <h3>Try it: structure in time (Fig. 3C–D)</h3>
+  <p>Words also depend on the words before them. Here 4 channels (16 words) follow hidden population states that persist for a while; young animals' spontaneous states persist much longer than evoked ones, and with age they converge. The match is measured on transitions between consecutive 2 ms words.</p>
+  <div class="ctl2"><label for="tage">Age group</label><output id="tageo"></output><input id="tage" type="range" min="0" max="3" step="1" value="0"></div>
+  <div class="ctl2"><label for="tlag">Lag for the dependence curve</label><output id="tlago"></output><input id="tlag" type="range" min="2" max="60" step="2" value="20"></div>
+  <label class="chk"><input type="checkbox" id="tshuf"> Remove temporal structure from SA (words independent in time)</label>
+  <div class="figs">
+   <div>KL between transitions, aEA vs SA<div class="big" id="tkl"></div>bits/s at 500 bins/s</div>
+   <div>state persistence, SA vs aEA<div class="big" id="ttau"></div>ms</div>
+  </div>
+  <p class="note">Toy model, not data. In adults the paper found temporal correlations strong up to about 20 ms (8 of 16 channels analysed).</p>
+ </div>
+ <div>
+  <svg id="tmi" role="img" aria-label="Dependence between words against lag, for evoked and spontaneous activity" style="width:100%;height:300px;display:block"></svg>
+  <p class="note">Mutual information between the word at time t and at t + lag: how much the past still tells about the present.</p>
+ </div>
+</div>
+
+</details></section>
+<section class="s" id="mds"><details class="sec"><summary><h2>Multidimensional scaling (Fig. 4B)</h2></summary>
+<div class="two">
+ <div>
+  <p>Fig. 4B places every animal's distributions (SA and the three aEAs) in two dimensions so that distances between points match their pairwise divergences, with movie-aEA fixed at the origin. With age SA moves toward all aEAs, and in adults it sits closest to movie-aEA.</p>
+  <p>The axes have no physiological meaning; only relative positions count. KL is not symmetric, so an embedding of KL values is itself an approximation.</p>
+ </div>
+ <figure><svg id="vz-mds" class="vz" role="img" aria-label="Conceptual MDS layout early and late in development"></svg><figcaption>Conceptual, not the data of Fig. 4B: SA far from all aEAs in young animals, near movie-aEA in adults.</figcaption></figure>
+</div>
+</details></section>
+<section class="s" id="sparse"><details class="sec"><summary><h2>Sparseness</h2></summary>
+<p>Sparseness asks how concentrated activity is, across channels (population) or across time for one channel (lifetime; not the animal's life). Rates in 10 ms bins (Eqs. S34–S37):</p>
+<div class="two">
+ <div>
+  <p><b>Lifetime sparseness</b> per channel over \(T\) time points, then averaged over channels:</p>
+  \[ \mathrm{TR}=\frac{1}{1-1/T}\left[1-\frac{\big(\sum_t r_t/T\big)^2}{\sum_t r_t^2/T}\right] \]
+  <p><b>Population sparseness</b>: rates first divided by each channel's RMS over time (S35), then the same form across the \(N\) channels at each time point (S36).</p>
+  <p><b>Activity sparseness</b> (S37): a channel is active when its rate is above its own 68th percentile; \(n_t\) channels are active at time \(t\), and</p>
+  \[ \mathrm{AS}=\frac1T\sum_t\Big(1-\frac{n_t}{N}\Big) \]
+  <p>All three fell with age in both movie-evoked and spontaneous activity (for movie, AS: ρ = −0.79, P = 0.0004): activity became less sparse, against sparse-coding predictions.</p>
+ </div>
+ <figure><svg id="vz-sparse" class="vz" role="img" aria-label="A dense and a sparse population pattern with their TR values"></svg><figcaption>Two patterns across 16 channels and their TR values: activity spread evenly (low TR) and concentrated in a few channels (high TR). Synthetic.</figcaption></figure>
+</div>
+</details></section>
+<section class="s" id="test"><details class="sec"><summary><h2>Group test: the m-test</h2></summary>
+<div class="two">
+ <div>
+  <p>The question: are two small groups of per-animal KL values from one population? With 2 to 6 animals per group and unequal spreads, a t-test has little power, so the authors built a test from Bayesian model selection. The values are shifted and rescaled to mean 0 and variance 1; the models describe these values, not the 65,536-word distributions.</p>
+  <div class="tbl"><table><thead><tr><th>Model</th><th>Means</th><th>Variances</th></tr></thead><tbody><tr><td>M0 (null)</td><td>shared</td><td>shared</td></tr><tr><td>M1</td><td>separate</td><td>shared</td></tr><tr><td>M2</td><td>separate</td><td>separate</td></tr></tbody></table></div>
+  <p>Each model's evidence integrates over its parameters,</p>
+  \[ P(y\mid M_k)=\int P(y\mid\theta_k,M_k)\,P(\theta_k\mid M_k)\,d\theta_k \]
+  <p>which penalizes needless flexibility (Bayesian Occam's razor), with a strength set by the priors. The statistic is the larger Bayes factor against the null,</p>
+  \[ m=\max\Big\{\frac{P(y\mid M_1)}{P(y\mid M_0)},\ \frac{P(y\mid M_2)}{P(y\mid M_0)}\Big\},\qquad p=P(m>m_{\text{obs}}\mid M_0) \]
+  <p>and its significance comes from a null distribution simulated under M0 for each pair of group sizes: Bayesian evidence, frequentist calibration. The p-value is not the probability that M0 is true. Type I error: rejecting a true M0; Type II: missing a real difference; power = 1 − Type II rate.</p>
+ </div>
+ <figure><svg id="vz-models" class="vz" role="img" aria-label="Three models as Gaussian pairs"></svg><figcaption>M0 one Gaussian; M1 two means, one width; M2 two means, two widths.</figcaption></figure>
+</div>
+<p>With 2 to 6 animals per group and unequal spreads, a t-test has little power, so the authors built a Bayesian model-selection test. Two small groups of KL divergences: are they from one population (M0) or two (M1, M2)? In the paper's adult comparison (Fig. 4) the observed m was 16.47 (log m = 2.80, P &lt; 0.05) for movie vs noise and 943.07 (log m = 6.85, P &lt; 0.002) for movie vs gratings. The preset below uses Table S1's adult group sizes with simulated values. Move the sliders and the fits, marginal likelihoods, test statistic and P-value update.</p>
+<div class="top">
+ <div>
+  <div class="tabs" role="group" aria-label="Hypothesis shown">
+   <button id="t0" aria-pressed="false">M0: one population</button>
+   <button id="t1" aria-pressed="true">M1: different means</button>
+   <button id="t2" aria-pressed="false">M2: different means and SDs</button>
+  </div>
+  <svg id="fit" role="img" aria-label="Data and fitted curves for the selected hypothesis"></svg>
+  <p class="note" id="fitnote"></p>
+ </div>
+ <div class="side">
+  <label for="preset" class="note">Start from</label>
+  <select id="preset">
+   <option value="adult">Adult movie-aEA vs noise-aEA (n = 3, 5)</option>
+   <option value="same">No real difference (n = 5, 5)</option>
+   <option value="var">Same mean, very different spread (n = 4, 6)</option>
+   <option value="big">Large difference (n = 6, 6)</option>
+  </select>
+  <div class="ctl"><label for="n1">Group 1 animals, N₁</label><output id="o1"></output><input id="n1" type="range" min="2" max="6" step="1"></div>
+  <div class="ctl"><label for="n2">Group 2 animals, N₂</label><output id="o2"></output><input id="n2" type="range" min="2" max="6" step="1"></div>
+  <div class="ctl"><label for="dm">True mean difference (in group-1 SDs)</label><output id="o3"></output><input id="dm" type="range" min="0" max="4" step="0.1"></div>
+  <div class="ctl"><label for="sr">True SD ratio, group 2 / group 1</label><output id="o4"></output><input id="sr" type="range" min="0.25" max="4" step="0.05"></div>
+  <div class="row"><button class="btn" id="redraw">New sample</button></div>
+  <div class="res">
+   <div class="note">log marginal likelihood, log P(y | M)</div>
+   <div id="bars"></div>
+   <div class="figs">
+    <div>log m<div class="big" id="logm"></div></div>
+    <div>P (vs M0)<div class="big" id="pval"></div></div>
+   </div>
+   <p class="note" id="verdict" style="margin-top:8px"></p>
+  </div>
+ </div>
+</div>
+<p class="note">Validation in the paper (Fig. S4, 50,000 runs): at a fixed 5% Type I error, the m-test missed up to 25% fewer real differences than a t-test, and at most 1% more when the two variances were equal. Values are simulated, not the paper's data. Monte Carlo: 4,000 prior draws per model; 400 null datasets per pair of group sizes.</p>
+<h3>Priors</h3>
+<p>Each mean's prior is centred on its sample mean with variance 1/N (SD = s.e.m. = 1/√N). M0 pools both groups, so its prior is the narrowest. SD priors are flat; the bound drops from 3 to 1 for single groups, which cannot spread more than the pooled, unit-SD data.</p>
+<div class="two">
+ <div><svg id="pm" role="img" aria-label="Priors over the means"></svg><div class="eq">µ₀ ~ N(ȳ, 1/N); µ₁ ~ N(ȳ⁽¹⁾, 1/N₁); µ₂ ~ N(ȳ⁽²⁾, 1/N₂) &nbsp;(Eqs. S25, S27–S31; second argument is a variance)</div></div>
+ <div><svg id="ps" role="img" aria-label="Priors over the standard deviations"></svg><div class="eq">σ₀ ~ U(ε, 3); σ₁₂, σ₁, σ₂ ~ U(ε, 1); ε = 10⁻³ &nbsp;(Eqs. S26, S29, S32–S33)</div></div>
+</div>
+<h3>Null distribution</h3>
+<p>m is the larger Bayes factor, M1:M0 or M2:M0 (Eq. S21). Simulating datasets from M0 with the same group sizes gives its null distribution; P is the share at or above the observed value (Eq. S22).</p>
+<svg id="nh" role="img" aria-label="Histogram of log m under the null with the observed value" style="width:100%;height:260px;display:block"></svg>
+<p class="note">Source: Berkes, Orbán, Lengyel &amp; Fiser (2011) Science 331:83, Supporting Online Material, Eqs. S16–S33. Data shifted and rescaled to mean 0, variance 1 before testing.</p>
+
+</details></section>
+<div class="part-h">Results</div>
+<section class="s" id="results"><details class="sec"><summary><h2>Results figure by figure</h2></summary>
+<p>Each figure of the paper, its reported statistics and links to the originals: <a href="literature-figures.html">Figures from the literature</a>.</p><div class="find">
+ <div>Fig. 2 · SA vs movie-aEA over age<div class="big">ρ = −0.70</div>P &lt; 0.004. Not different from baseline at P83–90 (m = 5.74, P = 0.11) or P129–151 (m = 2.03, P = 0.25); in young animals SA differed from every aEA.</div>
+ <div>Fig. 3A–B · spatial correlations<div class="big">ρ = 0.73</div>P &lt; 0.002: correlations grew with age in both aEA and SA. With them removed (product of each channel's rates, Eq. S2), surrogate SA did not converge to aEA (ρ = 0.34, P = 0.22).</div>
+ <div>Fig. 3C–D · temporal structure<div class="big">ρ = −0.72</div>P &lt; 0.003: the match of word-to-word transitions improved with age; in adults temporal correlations were strong up to about 20 ms. Estimated on every second channel (8 of 16), so pairs of words need 2¹⁶ bins, as single words do with 16; the surrogate replaces p(word at t+τ, word at t) by the product of the two word distributions (Eq. S3).</div>
+ <div>Fig. 4 · adults, by stimulus<div class="big">movie best</div>SA matched movie-aEA better than noise-aEA (m = 16.47, P &lt; 0.05) and grating-aEA (m = 943.07, P &lt; 0.002). Divergences between the aEAs themselves did not fall with age (ρ = 0.19, 0.5, 0.67; P = 0.49, 0.21, 0.07). Fig. 4B places every animal's distributions by multidimensional scaling of their pairwise divergences, movie-aEA at the origin: SA moves toward all aEAs with age.</div>
+ <div>Fig. S2 · sparseness<div class="big">less sparse</div>with age, activity became less sparse in both movie-evoked and spontaneous activity, against sparse-coding predictions (for movie, activity sparseness ρ = −0.79, P = 0.0004). Rates in 10 ms bins; lifetime (S34) and population sparseness (S35–S36, rates rescaled by each channel's RMS) in the form TR = [1 − (Σr/n)² / (Σr²/n)] / (1 − 1/n); activity sparseness (S37) = mean fraction of channels below their own 68th percentile.</div>
+</div>
+
+</details></section>
+<div class="part-h">Context</div>
+<section class="s" id="debate"><details class="sec"><summary><h2>How the result has held up</h2></summary>
+
+<p>The match itself is well established; what it means is not. A learned internal model predicts it, but so does a network whose population-rate dynamics change with development, with no learning at all. Any replication therefore needs a population-rate surrogate, not only the factorized one of Fig. 3.</p>
+<ol class="lit">
+<li class="v-prior"><span class="yr">2004</span><div><span class="tag">Earlier work</span> <b><a href="https://doi.org/10.1038/nature02907" target="_blank" rel="noopener">Fiser et al., Nature</a></b> <span class="nr">(abstract only)</span><br><span class="prep">Ferret V1, awake, across development</span><p>Spontaneous correlations changed only slightly with visual input at every age; long correlations in young animals gave way to 4–8 Hz oscillations by P83–90.</p></div></li>
+<li class="v-supports"><span class="yr">2011</span><div><span class="tag">Supports</span> <b><a href="https://doi.org/10.1126/science.1195870" target="_blank" rel="noopener">Berkes et al., Science</a></b><br><span class="prep">Ferret V1, awake, 16 animals</span><p>KL[aEA ‖ SA] fell with age; the match needed spatial correlations and was best for natural movies.</p></div></li>
+<li class="v-challenges"><span class="yr">2012</span><div><span class="tag">Challenges</span> <b><a href="https://doi.org/10.1523/JNEUROSCI.1831-12.2012" target="_blank" rel="noopener">Okun et al., J Neurosci</a></b><br><span class="prep">Rat A1, cat V1, anaesthetised; random network model</span><p>Word distributions were dominated by each unit's rate and the population-rate distribution; a 2N-parameter model reproduced the KL pattern, including SA closer to movies than gratings. A non-plastic network turned a mismatch into a match by raising drive and weakening adaptation.</p></div></li>
+<li class="v-debate"><span class="yr">2013</span><div><span class="tag">Debate</span> <b>Fiser et al.; Okun et al., arXiv exchange</b> <span class="nr">(abstract only)</span><br><span class="prep">Commentary</span><p>Berkes's group argued the right controls separate the explanations (arXiv:1301.6554); Okun's replied that a match from shared connectivity and population dynamics is no evidence of a learned model (arXiv:1303.3287). Neither side replicated the ferret experiment.</p></div></li>
+<li class="v-supports"><span class="yr">2016</span><div><span class="tag">Supports</span> <b><a href="https://doi.org/10.1016/j.neuron.2016.09.038" target="_blank" rel="noopener">Orbán et al., Neuron</a></b><br><span class="prep">Sampling model of V1 (Gaussian scale mixture)</span><p>A sampling-based model accounted for noise, signal and spontaneous correlations and reproduced the spontaneous–evoked match for natural images, not for noise or gratings.</p></div></li>
+<li class="v-context"><span class="yr">2018</span><div><span class="tag">Context</span> <b><a href="https://doi.org/10.1038/s41593-018-0247-5" target="_blank" rel="noopener">Smith et al., Nat Neurosci</a></b><br><span class="prep">Ferret V1, before eye opening, imaging</span><p>Spontaneous activity was already modular from P21 and predicted the later orientation map 5–10 days ahead; it survived retinal and LGN silencing, pointing to an intracortical origin.</p></div></li>
+<li class="v-supports"><span class="yr">2020</span><div><span class="tag">Supports</span> <b><a href="https://doi.org/10.1038/s41593-020-0671-1" target="_blank" rel="noopener">Echeveste et al., Nat Neurosci</a></b><br><span class="prep">E–I circuit trained to sample</span><p>Reproduced stimulus-modulated variability, onset transients and gamma; at zero contrast its posterior equals the prior, so its spontaneous activity samples the prior by construction.</p></div></li>
+<li class="v-challenges"><span class="yr">2021</span><div><span class="tag">Challenges</span> <b><a href="https://doi.org/10.7554/eLife.61942" target="_blank" rel="noopener">Avitan et al., eLife</a></b><br><span class="prep">Larval zebrafish tectum, 4–15 dpf</span><p>Spontaneous and evoked patterns became less similar with age and evoked activity stayed higher-dimensional; Berkes's KL measure was not computed.</p></div></li>
+<li class="v-supports"><span class="yr">2025</span><div><span class="tag">Supports</span> <b><a href="https://doi.org/10.1038/s41593-024-01857-3" target="_blank" rel="noopener">Trägenap et al., Nat Neurosci</a></b><br><span class="prep">Ferret V1 across eye opening, imaging</span><p>Evoked patterns started distinct from spontaneous ones, then became reliable and several-fold more aligned with them within a week of experience; binocular lid suture blocked the increase.</p></div></li>
+</ol>
+<div class="take">
+ <div><b>Still open</b>No public dataset combines spikes, darkness, natural movies and a developmental series; Berkes's recordings are not public.</div>
+ <div><b>For a re-analysis</b>Match sample sizes across conditions (the KL estimator was validated at 2¹⁶ words × 750,000 samples) and add a surrogate that keeps each unit's rate and the population-rate distribution.</div>
+ <div><b>Measures differ</b>Mammalian studies point to convergence with experience, the fish study to divergence, with different measures, species and circuits.</div>
+</div>
+<p class="note">Read as full text, through an automatic summary: Berkes 2011 and its supplement, Okun 2012, Orbán 2016, Smith 2018, Echeveste 2020, Avitan 2021, Trägenap 2025 (bioRxiv version). Abstract only: Fiser 2004 and the 2013 arXiv exchange. Check exact numbers against each paper.</p>
+
+</details></section>
+<div class="part-h">Your research</div>
+<section class="s" id="dynamics"><details class="sec"><summary><h2>Stochastic neural dynamics</h2></summary>
+<p class="note">Background for the self-consistent network work, separate from the Berkes methods.</p>
+<div class="two">
+ <div>
+  <h3>Synaptic input as mean plus fluctuation</h3>
+  \[ I(t)=\mu+\eta(t),\quad \mathbb E[\eta]=0,\quad C_\eta(\tau)=\mathbb E[\eta(t)\eta(t+\tau)],\quad C_\eta(0)=\sigma^2 \]
+  <p><b>White noise</b> has no correlation at non-zero lag and a flat spectrum (the diffusion approximation of Brunel's network). <b>Coloured noise</b> is correlated in time, with a frequency-dependent spectrum (the self-consistent fluctuations of Dummer et al.). Gaussianity is about amplitudes and colour about time: separate properties.</p>
+ </div>
+ <figure><svg id="vz-noise" class="vz" role="img" aria-label="White and coloured noise traces and their spectra"></svg><figcaption>White noise and Ornstein–Uhlenbeck noise (τc = 10 ms) of equal variance, and their power spectra. Simulated.</figcaption></figure>
+</div>
+<div class="two">
+ <div>
+  <h3>Fokker–Planck equation</h3>
+  <p>For \(dV=A(V)\,dt+\sqrt{B(V)}\,dW_t\), the voltage density evolves as</p>
+  \[ \frac{\partial P}{\partial t}=-\frac{\partial}{\partial V}\big(A P\big)+\frac12\frac{\partial^2}{\partial V^2}\big(B P\big) \]
+  <p>with probability flux \(J(V,t)=A(V)P(V,t)-\tfrac12\,\partial_V\big[B(V)P(V,t)\big]\). For an integrate-and-fire neuron the firing rate is the flux through threshold, \(\nu(t)=J(V_{\text{th}},t)\); the reset re-injects that flux, which enters as boundary conditions.</p>
+ </div>
+ <figure><svg id="vz-fp" class="vz" role="img" aria-label="Stationary voltage density with threshold and reset"></svg><figcaption>Stationary voltage density of a leaky integrate-and-fire neuron driven by white noise: absorbed at threshold, re-injected at reset. Simulated histogram.</figcaption></figure>
+</div>
+<div class="two">
+ <div>
+  <h3>Markovian embedding</h3>
+  <p>With coloured input, voltage alone is not Markovian. Exponentially correlated noise is an Ornstein–Uhlenbeck process,</p>
+  \[ d\eta=-\frac{\eta}{\tau_c}\,dt+\sqrt{\frac{2\sigma_\eta^2}{\tau_c}}\,dW_t \]
+  <p>so the state becomes \((V,\eta)\) and the density \(P(V,\eta,t)\) obeys a two-dimensional Fokker–Planck equation. Not every coloured noise has an exact finite-dimensional embedding.</p>
+  <h3>Mean-driven and fluctuation-driven firing</h3>
+  <p>When the mean input alone would hold the voltage below threshold, spikes come from fluctuations crossing it: the fluctuation-driven regime of balanced networks in the asynchronous irregular state. When the mean is above threshold, firing is regular and mean-driven.</p>
+ </div>
+ <figure><svg id="vz-drive" class="vz" role="img" aria-label="Mean-driven and fluctuation-driven voltage traces"></svg><figcaption>Leaky integrate-and-fire voltage with a suprathreshold mean (regular, mean-driven) and a subthreshold mean plus noise (irregular, fluctuation-driven). Simulated.</figcaption></figure>
+</div>
+</details></section>
+<section class="s" id="bridge"><details class="sec"><summary><h2>Berkes meets self-consistent theory</h2></summary>
+<div class="tbl"><table class="stack"><thead><tr><th>Property</th><th>Berkes</th><th>Self-consistent framework</th></tr></thead><tbody>
+<tr><td>Mean firing rate</td><td>each channel's activity</td><td>stationary firing rate</td></tr>
+<tr><td>Population distributions</td><td>binary joint distributions</td><td>possible extension</td></tr>
+<tr><td>Temporal structure</td><td>transition probabilities</td><td>autocorrelation and power spectrum</td></tr>
+<tr><td>Spatial dependencies</td><td>evaluated explicitly</td><td>neglected in the independent-input approximation</td></tr>
+<tr><td>Similarity</td><td>KL divergence</td><td>agreement of rates and spectra</td></tr>
+<tr><td>Development</td><td>experimental age groups</td><td>possible changes in parameters or connectivity</td></tr></tbody></table></div>
+<div class="tbl"><table class="stack"><thead><tr><th>Berkes</th><th>Proposed extension</th></tr></thead><tbody>
+<tr><td>Ferret V1</td><td>mouse V1</td></tr><tr><td>Multi-unit channels</td><td>spike-sorted units (a channel is not a neuron)</td></tr><tr><td>Four age groups</td><td>age-dependent data, if available</td></tr><tr><td>Binary patterns</td><td>binary patterns and spike trains</td></tr><tr><td>KL divergence</td><td>KL and spectral comparisons</td></tr><tr><td>Spatial correlations</td><td>pairwise cross-correlations</td></tr><tr><td>Temporal transitions</td><td>autocorrelation and power spectral density</td></tr><tr><td>Experimental distributions</td><td>experimental vs simulated</td></tr></tbody></table></div>
+<h3>Workflow</h3>
+<ol class="flowline"><li><b>Data</b>Allen Neuropixels (experiment) and a recurrent spiking network (simulation)</li><li><b>Matched preprocessing</b>unit selection, recording length, 2 ms binning</li><li><b>Static statistics</b>rates, entropy, KL, sparseness</li><li><b>Temporal statistics</b>power spectrum, autocorrelation, transitions</li><li><b>Validation</b>how well simulated activity matches measured activity</li></ol>
+<p><b>Open question:</b> is agreement in firing rates and power spectra enough to reproduce the joint population statistics? Neither framework settles it.</p>
+</details></section>
+<section class="s" id="reanalysis"><details class="sec"><summary><h2>Re-analysis plan: the same pipeline on public adult mouse data</h2></summary>
+
+<p>Berkes's recordings are not public, so the pipeline is planned on the Allen Brain Observatory Neuropixels sessions, using hippsim's port of the authors' estimator. Adult animals only, so it can test Fig. 4 (movie vs gratings in adults), not the developmental trend of Fig. 2.</p>
+<div class="plan">
+ <div><b>Units</b>16 V1 (VISp) units per session, layers 2/3 where the probe's CCF depth allows; the paper used multi-unit channels 200 µm apart.</div>
+ <div><b>Conditions</b>Gray-screen spontaneous block (not darkness: a uniform screen, which the SOM's derivation also treats as a prior, S43–S46); natural movie; drifting gratings. No block-noise stimulus exists there.</div>
+ <div><b>Words</b>Spikes binned at 2 ms and binarized; <code>spikes2states</code> to 16-bit states. Match lengths across conditions, ideally the paper's 750,000 words.</div>
+ <div><b>Estimator</b><code>states2dict</code> and <code>kl_estimation</code> for KL[aEA ‖ SA] in bits/s; <code>h_estimation</code> for entropy. Baseline: movie against itself, contiguous halves.</div>
+ <div><b>Surrogates</b>Factorized SA (<code>spikes2indep_dict</code>, Fig. 3A–B); time-shuffled transitions on 8 units (<code>states2transition_dict</code>, Fig. 3C–D); and a population-rate surrogate keeping each unit's rate and the population count in every bin (Okun 2012; <code>spikes2poprate_dict</code>).</div>
+ <div><b>Statistics</b>One divergence per session; movie vs gratings with the m-test across sessions, as in Fig. 4.</div>
+</div>
+<p><b>Data length decides it.</b> On synthetic 16-unit data, two samples of the same process gave an extrapolated KL of about 212 bits/s from 2 min per condition and 19 bits/s from 10 min, against a true 0. The paper used 25 min (750,000 words) per condition; with shorter Allen blocks, use 8 units (256 words) or report the baseline beside every value.</p>
+<p class="note">Ready to run: <code>python tools/run_berkes_allen.py --list</code>, then <code>python tools/run_berkes_allen.py SESSION_ID</code> in the <code>allen</code> environment (pipeline in <code>hippsim/analysis/berkes_pipeline.py</code>). Stimulus names, block lengths and unit depths to be checked against each session's stimulus table in the AllenSDK before running. Code: <code>hippsim/analysis/neuro_kl.py</code>, tests <code>tools/test_neuro_kl.py</code>.</p>
+
+</details></section>
+<div class="part-h">Sources</div>
+<section class="s" id="refs"><details class="sec"><summary><h2>Sources</h2></summary>
+
+<ol class="refs">
+<li>Berkes P, Orbán G, Lengyel M, Fiser J (2011) Spontaneous cortical activity reveals hallmarks of an optimal internal model of the environment. Science 331:83–87. <a href="https://doi.org/10.1126/science.1195870" target="_blank" rel="noopener">doi:10.1126/science.1195870</a></li>
+<li>Fiser J, Chiu C, Weliky M (2004) Small modulation of ongoing cortical dynamics by sensory input during natural vision. Nature 431:573–578. <a href="https://doi.org/10.1038/nature02907" target="_blank" rel="noopener">doi:10.1038/nature02907</a></li>
+<li>Okun M, Yger P, Marguet SL, et al. (2012) Population rate dynamics and multineuron firing patterns in sensory cortex. J Neurosci 32:17108–17119. <a href="https://doi.org/10.1523/JNEUROSCI.1831-12.2012" target="_blank" rel="noopener">doi:10.1523/JNEUROSCI.1831-12.2012</a></li>
+<li>Orbán G, Berkes P, Fiser J, Lengyel M (2016) Neural variability and sampling-based probabilistic representations in the visual cortex. Neuron 92:530–543. <a href="https://doi.org/10.1016/j.neuron.2016.09.038" target="_blank" rel="noopener">doi:10.1016/j.neuron.2016.09.038</a></li>
+<li>Smith GB, Hein B, Whitney DE, Fitzpatrick D, Kaschube M (2018) Distributed network interactions and their emergence in developing neocortex. Nat Neurosci 21:1600–1608. <a href="https://doi.org/10.1038/s41593-018-0247-5" target="_blank" rel="noopener">doi:10.1038/s41593-018-0247-5</a></li>
+<li>Echeveste R, Aitchison L, Hennequin G, Lengyel M (2020) Cortical-like dynamics in recurrent circuits optimized for sampling-based probabilistic inference. Nat Neurosci 23:1138–1149. <a href="https://doi.org/10.1038/s41593-020-0671-1" target="_blank" rel="noopener">doi:10.1038/s41593-020-0671-1</a></li>
+<li>Avitan L, Pujic Z, Mölter J, et al. (2021) Spontaneous and evoked activity patterns diverge over development. eLife 10:e61942. <a href="https://doi.org/10.7554/eLife.61942" target="_blank" rel="noopener">doi:10.7554/eLife.61942</a></li>
+<li>Trägenap S, Whitney DE, Fitzpatrick D, Kaschube M (2025) The developmental emergence of reliable cortical representations. Nat Neurosci 28:394–405. <a href="https://doi.org/10.1038/s41593-024-01857-3" target="_blank" rel="noopener">doi:10.1038/s41593-024-01857-3</a></li>
+<li>Park J, Papoutsi A, Ash RT, Marin MA, Poirazi P, Smirnakis SM (2019) Contribution of apical and basal dendrites to orientation encoding in mouse V1 L2/3 pyramidal neurons. Nat Commun 10:5372. <a href="https://doi.org/10.1038/s41467-019-13029-0" target="_blank" rel="noopener">doi:10.1038/s41467-019-13029-0</a></li>
+</ol>
+<p class="note">Methods values on this page come from the paper's Supporting Online Material (Eqs. S1–S37, Table S1, Figs. S1–S4).</p>
+
+</details></section>
+</div></div>
+</main>
+__APP_TAIL__
+<script>
+{
+const $=id=>document.getElementById(id), EPS=1e-3, K=4000, NNULL=400, L2P=0.5*Math.log(2*Math.PI);
+const P={adult:[3,5,1.8,1.6],same:[5,5,0,1],var:[4,6,0,3],big:[6,6,3,1]};
+let seed=11, show=1, data=null, nullCache={};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length, sdp=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length)};
+function norm(a,b){const y=a.concat(b),m=mean(y),s=sdp(y)||1;return[a.map(v=>(v-m)/s),b.map(v=>(v-m)/s)]}
+function ll(y,mu,sd){let s=0;for(const v of y){const z=(v-mu)/sd;s+=-0.5*z*z}return s-y.length*(Math.log(sd)+L2P)}
+function lse(a){const m=Math.max(...a);let s=0;for(const v of a)s+=Math.exp(v-m);return m+Math.log(s)}
+function logML(y1,y2,r){
+ const y=y1.concat(y2),N=y.length,m1=mean(y1),m2=mean(y2),m0=mean(y);
+ const a0=[],a1=[],a2=[];
+ for(let k=0;k<K;k++){
+  const mu0=m0+gauss(r)/Math.sqrt(N), s0=EPS+r()*(3-EPS);
+  a0.push(ll(y,mu0,s0));
+  const u1=m1+gauss(r)/Math.sqrt(y1.length), u2=m2+gauss(r)/Math.sqrt(y2.length);
+  const s12=EPS+r()*(1-EPS); a1.push(ll(y1,u1,s12)+ll(y2,u2,s12));
+  const s1=EPS+r()*(1-EPS), s2=EPS+r()*(1-EPS); a2.push(ll(y1,u1,s1)+ll(y2,u2,s2));
+ }
+ return[a0,a1,a2].map(a=>lse(a)-Math.log(K));
+}
+function getNull(n1,n2){
+ const key=n1+'_'+n2; if(nullCache[key])return nullCache[key];
+ const r=rng(1000+n1*10+n2), out=[];
+ for(let i=0;i<NNULL;i++){
+  const [a,b]=norm(Array.from({length:n1},()=>gauss(r)),Array.from({length:n2},()=>gauss(r)));
+  const [l0,l1,l2]=logML(a,b,r); out.push(Math.max(l1-l0,l2-l0));
+ }
+ return nullCache[key]=out;
+}
+function sample(){
+ const n1=+$('n1').value,n2=+$('n2').value,dm=+$('dm').value,sr=+$('sr').value,r=rng(seed);
+ const [y1,y2]=norm(Array.from({length:n1},()=>gauss(r)),Array.from({length:n2},()=>dm+sr*gauss(r)));
+ const l=logML(y1,y2,rng(seed+7)), lm=Math.max(l[1]-l[0],l[2]-l[0]);
+ const nul=getNull(n1,n2), p=nul.filter(v=>v>=lm).length/nul.length;
+ data={y1,y2,n1,n2,l,lm,p,nul};
+}
+function svgSize(el){return[el.clientWidth||600,el.clientHeight||300]}
+const pdf=(x,m,s)=>Math.exp(-0.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));
+function axisX(W,H,pad,x0,x1,ticks,label){
+ const X=v=>pad.l+(v-x0)/(x1-x0)*(W-pad.l-pad.r);
+ let s=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${H-pad.b}" y2="${H-pad.b}" stroke="var(--ink)"/>`;
+ for(const t of ticks)s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${H-pad.b}" y2="${H-pad.b+5}" stroke="var(--ink)"/><text x="${X(t)}" y="${H-pad.b+19}" text-anchor="middle">${t}</text>`;
+ return [X,s+`<text x="${(pad.l+W-pad.r)/2}" y="${H-4}" text-anchor="middle">${label}</text>`];
+}
+function path(xs,f,X,Y){return xs.map((x,i)=>(i?'L':'M')+X(x).toFixed(1)+','+Y(f(x)).toFixed(1)).join('')}
+function drawFit(){
+ const el=$('fit'),[W,H]=svgSize(el),pad={l:16,r:16,t:16,b:44},{y1,y2}=data;
+ const m1=mean(y1),m2=mean(y2),sw=Math.sqrt((y1.reduce((s,v)=>s+(v-m1)**2,0)+y2.reduce((s,v)=>s+(v-m2)**2,0))/(y1.length+y2.length));
+ const cur=[[[0,1,'var(--n)','']],[[m1,sw,'var(--a)',''],[m2,sw,'var(--b)','6 4']],[[m1,sdp(y1)||.05,'var(--a)',''],[m2,sdp(y2)||.05,'var(--b)','6 4']]][show];
+ const xs=Array.from({length:240},(_,i)=>-3.5+7*i/239);
+ const ymax=Math.max(...cur.map(c=>pdf(c[0],c[0],c[1])))*1.12;
+ const [X,ax]=axisX(W,H,pad,-3.5,3.5,[-3,-2,-1,0,1,2,3],'KL divergence (normalized: mean 0, SD 1)');
+ const base=H-pad.b-46, Y=v=>base-v/ymax*(base-pad.t);
+ let s=ax+`<line x1="${pad.l}" x2="${W-pad.r}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
+ for(const [m,sd,c,d] of cur)s+=`<path d="${path(xs,x=>pdf(x,m,sd),X,Y)}" fill="none" stroke="${c}" stroke-width="2.4" stroke-dasharray="${d}"/>`;
+ for(const v of y1)s+=`<circle cx="${X(v)}" cy="${base+15}" r="5.5" fill="var(--bg)" stroke="var(--a)" stroke-width="2"/>`;
+ for(const v of y2)s+=`<rect x="${X(v)-5}" y="${base+28}" width="10" height="10" fill="var(--b)"/>`;
+ s+=`<text x="${W-pad.r}" y="${base+20}" text-anchor="end" fill="var(--a)" style="fill:var(--a)">group 1 (n = ${y1.length})</text><text x="${W-pad.r}" y="${base+38}" text-anchor="end" style="fill:var(--b)">group 2 (n = ${y2.length})</text>`;
+ el.innerHTML=s;
+ $('fitnote').textContent=['M0 treats all animals as one population: one Gaussian, N(0, 1) after normalizing.','M1: each group has its own mean, both share one SD (pooled within-group SD = '+sw.toFixed(2)+').','M2: each group has its own mean and its own SD ('+sdp(y1).toFixed(2)+' and '+sdp(y2).toFixed(2)+').'][show]+' Curves are maximum-likelihood fits for display; the test averages over the priors below.';
+}
+function drawBars(){
+ const {l,lm,p}=data, lo=Math.min(...l)-2, hi=Math.max(...l);
+ const names=['M0','M1','M2'], cols=['var(--n)','var(--a)','var(--b)'];
+ $('bars').innerHTML=l.map((v,i)=>`<div class="bar"><b>${names[i]}</b><i style="width:${(8+92*(v-lo)/(hi-lo||1)).toFixed(1)}%;background:${cols[i]}"></i><span>${v.toFixed(2)}</span></div>`).join('');
+ $('logm').textContent=lm.toFixed(2); $('pval').textContent=p<0.0025?'< 0.003':p.toFixed(3);
+ const best=l[1]>=l[2]?'M1':'M2';
+ $('verdict').textContent=(p<0.05?'Reject M0 at P < 0.05. ':'Cannot reject M0 at P < 0.05. ')+'m = exp('+lm.toFixed(2)+') = '+Math.exp(lm).toFixed(2)+', set by '+best+' vs M0.';
+}
+function drawPriors(){
+ const {y1,y2}=data,N1=y1.length,N2=y2.length,m1=mean(y1),m2=mean(y2);
+ let el=$('pm'),[W,H]=svgSize(el),pad={l:16,r:16,t:16,b:44};
+ let [X,ax]=axisX(W,H,pad,-3,3,[-3,-2,-1,0,1,2,3],'mean parameter µ');
+ const cs=[[0,1/Math.sqrt(N1+N2),'var(--n)','','M0'],[m1,1/Math.sqrt(N1),'var(--a)','','µ₁'],[m2,1/Math.sqrt(N2),'var(--b)','6 4','µ₂']];
+ const ym=pdf(0,0,cs[0][1])*1.15,Y=v=>H-pad.b-v/ym*(H-pad.b-pad.t),xs=Array.from({length:240},(_,i)=>-3+6*i/239);
+ let s=ax; for(const [m,sd,c,d,lab] of cs){s+=`<path d="${path(xs,x=>pdf(x,m,sd),X,Y)}" fill="none" stroke="${c}" stroke-width="2.2" stroke-dasharray="${d}"/>`}
+ s+=`<text x="${X(0)+8}" y="${Y(pdf(0,0,cs[0][1]))+4}" style="fill:var(--n)">M0: SD 1/√${N1+N2}</text>`;
+ s+=`<text x="${pad.l+4}" y="${pad.t+14}" style="fill:var(--a)">M1, M2 µ₁: SD 1/√${N1}</text><text x="${pad.l+4}" y="${pad.t+32}" style="fill:var(--b)">M1, M2 µ₂: SD 1/√${N2}</text>`;
+ el.innerHTML=s;
+ el=$('ps');[W,H]=svgSize(el);[X,ax]=axisX(W,H,pad,0,3.4,[0,1,2,3],'SD parameter σ');
+ const Y2=v=>H-pad.b-v/1.25*(H-pad.b-pad.t);
+ s=ax+`<rect x="${X(EPS)}" y="${Y2(1/3)}" width="${X(3)-X(EPS)}" height="${Y2(0)-Y2(1/3)}" fill="var(--n)" opacity=".2"/><path d="M${X(EPS)},${Y2(0)}V${Y2(1/3)}H${X(3)}V${Y2(0)}" fill="none" stroke="var(--n)" stroke-width="2"/>`;
+ s+=`<path d="M${X(EPS)},${Y2(0)}V${Y2(1)}H${X(1)}V${Y2(0)}" fill="none" stroke="var(--a)" stroke-width="2.2"/>`;
+ s+=`<text x="${X(2)}" y="${Y2(1/3)-8}" text-anchor="middle" style="fill:var(--n)">M0: σ₀ ~ U(ε, 3)</text><text x="${X(1)+8}" y="${Y2(1)+14}" style="fill:var(--a)">M1, M2: σ ~ U(ε, 1)</text>`;
+ el.innerHTML=s;
+}
+function drawNull(){
+ const el=$('nh'),[W,H]=svgSize(el),pad={l:48,r:16,t:20,b:44},{nul,lm,p}=data;
+ const lo=Math.min(...nul,lm)-0.2,hi=Math.max(Math.min(Math.max(...nul),lo+12),lm)+0.4,nb=40,bw=(hi-lo)/nb,h=new Array(nb).fill(0);
+ for(const v of nul){const i=Math.min(nb-1,Math.max(0,Math.floor((v-lo)/bw)));h[i]++}
+ const tk=[];for(let t=Math.ceil(lo);t<=hi;t+=hi-lo>8?2:1)tk.push(t);
+ const [X,ax]=axisX(W,H,pad,lo,hi,tk,'log m under M0 (N₁ = '+data.n1+', N₂ = '+data.n2+')'),hm=Math.max(...h)*1.1,Y=v=>H-pad.b-v/hm*(H-pad.b-pad.t);
+ let s=ax;h.forEach((c,i)=>{const x0=lo+i*bw;s+=`<rect x="${X(x0)+.5}" y="${Y(c)}" width="${Math.max(0,X(x0+bw)-X(x0)-1)}" height="${Y(0)-Y(c)}" fill="${x0+bw/2>=lm?'var(--b)':'var(--line)'}"/>`});
+ const q=[...nul].sort((a,b)=>a-b)[Math.floor(0.95*nul.length)];
+ s+=`<line x1="${X(q)}" x2="${X(q)}" y1="${pad.t}" y2="${H-pad.b}" stroke="var(--mute)" stroke-dasharray="4 3"/><text x="${X(q)+5}" y="${pad.t+40}" style="fill:var(--mute)">5% cut-off</text>`;
+ s+=`<line x1="${X(lm)}" x2="${X(lm)}" y1="${pad.t}" y2="${H-pad.b}" stroke="var(--ink)" stroke-width="2"/><text x="${X(lm)+5}" y="${pad.t+12}">observed, P = ${p<0.0025?'< 0.003':p.toFixed(3)}</text>`;
+ s+=`<text x="${pad.l-8}" y="${pad.t+6}" text-anchor="end">${Math.round(hm)}</text><text x="${pad.l-8}" y="${H-pad.b}" text-anchor="end">0</text><text transform="translate(14 ${(pad.t+H-pad.b)/2}) rotate(-90)" text-anchor="middle">datasets</text>`;
+ el.innerHTML=s;
+}
+function draw(){drawFit();drawBars();drawPriors();drawNull()}
+function labels(){$('o1').textContent=$('n1').value;$('o2').textContent=$('n2').value;$('o3').textContent=(+$('dm').value).toFixed(1);$('o4').textContent=(+$('sr').value).toFixed(2)}
+function update(){labels();sample();draw()}
+function preset(k){const v=P[k];$('n1').value=v[0];$('n2').value=v[1];$('dm').value=v[2];$('sr').value=v[3];seed=11;update()}
+['n1','n2','dm','sr'].forEach(id=>$(id).addEventListener('input',update));
+$('preset').addEventListener('change',e=>preset(e.target.value));
+$('redraw').addEventListener('click',()=>{seed=(seed*7919+13)%100003;update()});
+[0,1,2].forEach(i=>$('t'+i).addEventListener('click',()=>{show=i;[0,1,2].forEach(j=>$('t'+j).setAttribute('aria-pressed',j===i));drawFit()}));
+const ro=new ResizeObserver(()=>{if(data)draw()});ro.observe($('fit'));ro.observe($('nh'));
+preset('adult');
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const C={
+ dark:{cap:'Complete darkness',rate:.018,col:'#3a3f48',spec:[['Condition','Spontaneous activity (SA)'],['Screen','Off, room fully dark'],['Control','No difference from a black-padded closed box']]},
+ movie:{cap:'Generated stand-in film, 24 frames/s with scene cuts; the paper showed The Matrix trailer (link at right)',rate:.035,col:'#c8336e',spec:[['Content','Trailer of the film The Matrix'],['Format','720 × 480 px, 24 frames/s'],['Purpose','Natural-scene statistics at the level of V1'],['Preview','A generated film with the same kinds of structure: scene cuts, camera motion, objects, edges and a falling power spectrum; not the trailer'],['Watch','<a href="https://m.imdb.com/title/tt0133093/videogallery" target="_blank" rel="noopener" style="color:var(--a)">Original theatrical trailer (IMDb, opens outside)</a>']]},
+ noise:{cap:'New pattern every 75 Hz refresh',rate:.045,col:'#7b4fa0',spec:[['Elements','Black and white squares, 5° × 5°'],['Update','New random pattern each refresh (75 Hz)'],['White','Each square independently, p = 1/4']]},
+ grat:{cap:'',rate:.04,col:'#d9701a',spec:[['Type','Full-field drifting sinusoidal gratings'],['Duration','2 s each, random order'],['Spatial','5 periods, 0.5–8 deg/cycle'],['Orientation','9, at 20° steps'],['Not reported','Contrast, speed, drift direction']]}
+};
+let cond='dark',playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scr=$('scr'),g=scr.getContext('2d'),W=scr.width,H=scr.height,img=g.createImageData(W,H);
+// 1/f texture stand-in for natural movie
+const T=256,tex=new Float32Array(T*T);
+{const comps=[];let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=0;i<70;i++){const f=1+r()*24,a=r()*Math.PI*2;comps.push([Math.cos(a)*f,Math.sin(a)*f,r()*6.28,1/f])}
+ let mn=1e9,mx=-1e9;
+ for(let y=0;y<T;y++)for(let x=0;x<T;x++){let v=0;for(const[c,d,p,a]of comps)v+=a*Math.sin(2*Math.PI*(c*x+d*y)/T+p);tex[y*T+x]=v;if(v<mn)mn=v;if(v>mx)mx=v}
+ for(let i=0;i<tex.length;i++)tex[i]=(tex[i]-mn)/(mx-mn)*255}
+// generated natural-scene film for the movie preview: three shots with cuts, camera motion, 24 frames/s
+const SC=(()=>{let s=97;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ const far=Array.from({length:18},(_,i)=>({x:i*48+r()*20,w:36+r()*30,h:60+r()*90})),near=Array.from({length:12},(_,i)=>({x:i*80+r()*20,w:56+r()*30,h:120+r()*140,win:Array.from({length:30},()=>r()<0.35)}));
+ const trees=Array.from({length:40},(_,i)=>({x:r()*1400,d:r(),h:180+r()*200,c:r()}));
+ const hills=[0,1,2].map(k=>Array.from({length:30},(_,i)=>[i*40,60+k*40+r()*50]));
+ const birds=Array.from({length:6},()=>({x:r()*520,y:40+r()*80,p:r()*6}));
+ return {far,near,trees,hills,birds}})();
+function film(t){
+ const tq=Math.floor(t/(1000/24))*(1000/24),shot=Math.floor(tq/3200)%3,u=(tq%3200)/1000;
+ if(shot===0){ // city at dusk, slow pan right
+  let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2a2c48');gr.addColorStop(.55,'#c9785e');gr.addColorStop(1,'#f0c08a');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.fillStyle='#ffe0a8';g.beginPath();g.arc(380,250,34,0,7);g.fill();
+  const p1=u*14,p2=u*40;g.fillStyle='#6a4f63';SC.far.forEach(b=>g.fillRect(((b.x-p1)%880+880)%880-80,300-b.h,b.w,b.h+20));
+  SC.near.forEach(b=>{const x=((b.x-p2)%960+960)%960-120;g.fillStyle='#231d2a';g.fillRect(x,330-b.h,b.w,b.h+10);g.fillStyle='#f5c86b';
+   for(let k=0;k<b.win.length;k++)if(b.win[k]){const cx=x+6+(k%3)*16,cy=340-b.h+12+Math.floor(k/3)*20;if(cy<320)g.fillRect(cx,cy,7,9)}});
+  g.fillStyle='#17141c';g.fillRect(0,330,W,70);g.fillStyle='#3d3540';g.fillRect(0,352,W,4);
+  const cx=-80+u*200;g.fillStyle='#8a2e3a';g.fillRect(cx,336,70,18);g.fillRect(cx+12,326,40,12);g.fillStyle='#0c0b0f';g.beginPath();g.arc(cx+14,356,7,0,7);g.arc(cx+56,356,7,0,7);g.fill();
+  g.fillStyle='rgba(255,230,160,.85)';g.fillRect(cx+68,340,6,5);
+ } else if(shot===1){ // forest, push in
+  const z=1+u*0.08;g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-W/2,-H/2);
+  let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#cfe3d8');gr.addColorStop(1,'#7f9a6a');g.fillStyle=gr;g.fillRect(-40,-40,W+80,H+80);
+  g.fillStyle='rgba(255,250,220,.25)';g.beginPath();g.moveTo(300,-40);g.lineTo(360,-40);g.lineTo(220,H+40);g.lineTo(150,H+40);g.fill();
+  [...SC.trees].sort((a,b)=>a.d-b.d).forEach(tr=>{const k=0.4+tr.d*0.9,x=((tr.x-u*30*k)%700+700)%700-90,shade=Math.round(40+(1-tr.d)*120);
+   g.fillStyle=`rgb(${shade*0.8|0},${shade*0.65|0},${shade*0.5|0})`;g.fillRect(x,H-tr.h*k,10*k,tr.h*k);
+   g.fillStyle=`rgb(${(shade*0.5+tr.c*30)|0},${(shade*0.9+30)|0},${(shade*0.45)|0})`;g.beginPath();g.ellipse(x+5*k,H-tr.h*k,40*k,55*k,0,0,7);g.fill()});
+  g.fillStyle='#4b5a33';g.fillRect(-40,H-28,W+80,68);g.restore();
+ } else { // hills and water, tilt with birds
+  let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#9ec3dc');gr.addColorStop(.6,'#e8eef0');gr.addColorStop(.61,'#5f7f95');gr.addColorStop(1,'#2e4658');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  const cols=['#a9b7c4','#7b8f9e','#4f6575'];SC.hills.forEach((h,k)=>{g.fillStyle=cols[k];g.beginPath();g.moveTo(0,244);h.forEach(([x,y])=>g.lineTo(x-u*(6+k*10),244-y+k*20));g.lineTo(W,244);g.fill()});
+  g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;for(let i=0;i<14;i++){const y=256+i*10,o=(u*40+i*23)%80;g.beginPath();for(let x=-80+o;x<W;x+=80){g.moveTo(x,y);g.lineTo(x+30,y)}g.stroke()}
+  g.fillStyle='#1c252d';const bx=420-u*40;g.beginPath();g.moveTo(bx,300);g.lineTo(bx+60,300);g.lineTo(bx+50,312);g.lineTo(bx+8,312);g.fill();g.fillRect(bx+28,262,3,38);
+  g.strokeStyle='#1c252d';g.lineWidth=2;SC.birds.forEach(b=>{const x=(b.x+u*50)%W,y=b.y+Math.sin(u*3+b.p)*6,f=Math.sin(u*12+b.p)*5;g.beginPath();g.moveTo(x-8,y-f);g.lineTo(x,y);g.lineTo(x+8,y-f);g.stroke()});
+ }
+}
+// spatial power spectrum of the current frame (64 × 64, Hann window), radially averaged
+const sc=document.createElement('canvas');sc.width=sc.height=64;const sg=sc.getContext('2d',{willReadFrequently:true});
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+ for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const ur=re[i+k],ui=im[i+k],vr=re[i+k+len/2]*cr-im[i+k+len/2]*ci,vi=re[i+k+len/2]*ci+im[i+k+len/2]*cr;re[i+k]=ur+vr;im[i+k]=ui+vi;re[i+k+len/2]=ur-vr;im[i+k+len/2]=ui-vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+function spectrum(){
+ sg.drawImage(scr,0,0,64,64);const d=sg.getImageData(0,0,64,64).data,N=64,re=new Float64Array(N*N),im=new Float64Array(N*N);let m=0;
+ for(let i=0;i<N*N;i++){re[i]=(d[4*i]+d[4*i+1]+d[4*i+2])/3;m+=re[i]}m/=N*N;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const w=(0.5-0.5*Math.cos(2*Math.PI*x/(N-1)))*(0.5-0.5*Math.cos(2*Math.PI*y/(N-1)));re[y*N+x]=(re[y*N+x]-m)*w}
+ const rr=new Float64Array(N),ii=new Float64Array(N);
+ for(let y=0;y<N;y++){for(let x=0;x<N;x++){rr[x]=re[y*N+x];ii[x]=im[y*N+x]}fft(rr,ii);for(let x=0;x<N;x++){re[y*N+x]=rr[x];im[y*N+x]=ii[x]}}
+ for(let x=0;x<N;x++){for(let y=0;y<N;y++){rr[y]=re[y*N+x];ii[y]=im[y*N+x]}fft(rr,ii);for(let y=0;y<N;y++){re[y*N+x]=rr[y];im[y*N+x]=ii[y]}}
+ const P=new Float64Array(32),C=new Float64Array(32);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const fx=x<N/2?x:x-N,fy=y<N/2?y:y-N,k=Math.round(Math.hypot(fx,fy));if(k>=1&&k<32){P[k]+=re[y*N+x]**2+im[y*N+x]**2;C[k]++}}
+ const pts=[];for(let k=1;k<32;k++)if(C[k]&&P[k]>0)pts.push([Math.log10(k/130),Math.log10(P[k]/C[k])]);return pts}
+function drawSpec(){
+ const svg=document.getElementById('spec2');if(!svg)return;const Wd=svg.clientWidth||300,Hd=svg.clientHeight||200,pad={l:44,r:10,t:12,b:36};
+ if(cond==='dark'){svg.innerHTML=`<text x="${Wd/2}" y="${Hd/2}" text-anchor="middle" style="fill:var(--mute)">black screen: no image to analyse</text>`;document.getElementById('slope').textContent='In darkness there is no stimulus, but the cortex keeps firing: that ongoing activity is the spontaneous activity (SA) the paper measures. See the raster under Recording.';return}
+ const pts=spectrum(),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const X=v=>pad.l+(v-x0)/(x1-x0)*(Wd-pad.l-pad.r),Y=v=>Hd-pad.b-(v-y0)/((y1-y0)||1)*(Hd-pad.t-pad.b);
+ const n=xs.length,mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2}const sl=sxy/sxx;
+ let h=`<line x1="${pad.l}" x2="${Wd-pad.r}" y1="${Hd-pad.b}" y2="${Hd-pad.b}" stroke="currentColor"/><line x1="${pad.l}" x2="${pad.l}" y1="${pad.t}" y2="${Hd-pad.b}" stroke="currentColor"/>`;
+ h+=`<text x="${(pad.l+Wd-pad.r)/2}" y="${Hd-6}" text-anchor="middle" style="font-size:12px">spatial frequency (c/deg, log)</text><text transform="translate(12 ${(pad.t+Hd-pad.b)/2}) rotate(-90)" text-anchor="middle" style="font-size:12px">power (log)</text>`;
+ h+=`<line x1="${X(x0)}" y1="${Y(my+(-2)*(x0-mx))}" x2="${X(x1)}" y2="${Y(my+(-2)*(x1-mx))}" stroke="var(--mute)" stroke-dasharray="4 3"/>`;
+ h+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${C[cond].col}" stroke-width="2.2"/>`;
+ svg.innerHTML=h;document.getElementById('slope').textContent=cond==='grat'?'One sharp peak at the grating\'s spatial frequency, nothing else (dashed: slope −2, typical of natural scenes).':cond==='noise'?'Fitted slope '+sl.toFixed(2)+': flatter than natural scenes; power falls off past the 5° squares (dashed: −2).':'Fitted slope '+sl.toFixed(2)+'; natural scenes fall close to −2 (dashed): much more power at coarse than at fine scales.';
+}
+const PER=[0.5,1,2,4,8],ORI=[0,20,40,60,80,100,120,140,160];
+let gr={p:2,o:40,t0:0},nz=null,nzT=-1;
+function put(f){const d=img.data;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=f(x,y),i=(y*W+x)*4;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}g.putImageData(img,0,0)}
+function frame(t){
+ if(cond==='dark'){g.fillStyle='#000';g.fillRect(0,0,W,H);g.fillStyle='#2a2d33';g.font='16px Literata,Georgia,serif';g.textAlign='center';g.fillText('no light',W/2,H/2);return}
+ if(cond==='movie'){film(t);return}
+ if(cond==='noise'){const k=Math.floor(t/(1000/75));if(k!==nzT){nzT=k;nz=Array.from({length:26*20},()=>Math.random()<.25)}
+  const cw=W/26,ch=H/20;g.fillStyle='#000';g.fillRect(0,0,W,H);g.fillStyle='#fff';nz.forEach((w,i)=>{if(w)g.fillRect((i%26)*cw,Math.floor(i/26)*ch,cw+.5,ch+.5)});return}
+ if(t-gr.t0>2000||!gr.t0){gr={p:PER[Math.random()*5|0],o:ORI[Math.random()*9|0],t0:t};$('scrcap').textContent=`${gr.o}°, ${gr.p} deg/cycle (fine periods alias in this preview)`}
+ const ph=(t-gr.t0)/1000,a=(gr.o+90)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),k=130/W/gr.p;
+ put((x,y)=>127.5+127.5*Math.sin(2*Math.PI*((x-W/2)*ca+(H/2-y)*sa)*k-2*Math.PI*ph));
+}
+// raster
+const ras=$('ras'),rg=ras.getContext('2d'),RW=ras.width,RH=ras.height,NB=150,bins=[];let drive=0,word='';
+function step(){drive=0.92*drive+0.08*(Math.random()*2-1)*3;const r=C[cond].rate*Math.max(0.2,1+drive*(cond==='dark'?1.6:1.1));
+ const b=Array.from({length:16},(_,i)=>Math.random()<r*(0.7+0.6*((i*37)%10)/10)?1:0);bins.push(b);if(bins.length>NB)bins.shift()}
+for(let i=0;i<NB;i++)step();
+function drawRas(){
+ const ink=getComputedStyle(document.body).color,mute=getComputedStyle($('word').parentElement.querySelector('.note')||document.body).color;
+ rg.clearRect(0,0,RW,RH);const L=60,R=10,Tp=10,B=34,cw=(RW-L-R)/NB,rh=(RH-Tp-B)/16;
+ rg.font='20px Literata,Georgia,serif';rg.fillStyle=ink;rg.textAlign='right';
+ for(let c=0;c<16;c++){if(c%3===0||c===15)rg.fillText('ch '+(c+1),L-8,Tp+rh*(c+.75))}
+ const hx=L+(NB-1)*cw;rg.fillStyle='rgba(217,112,26,.2)';rg.fillRect(hx-1,Tp,cw+2,RH-Tp-B);
+ rg.fillStyle=C[cond].col==='#3a3f48'?ink:C[cond].col;
+ bins.forEach((b,j)=>b.forEach((v,c)=>{if(v)rg.fillRect(L+j*cw,Tp+c*rh+2,Math.max(2,cw*.8),rh-4)}));
+ rg.fillStyle=ink;rg.textAlign='center';rg.fillText('last 300 ms (150 bins of 2 ms)',(L+RW-R)/2,RH-8);
+ const w=bins[bins.length-1];$('word').innerHTML=w.map(v=>v?'<i>1</i>':'0').join('');
+}
+let last=0,acc=0;
+let specT=0;
+function loop(t){if(playing){frame(t);acc+=t-last;if(acc>60){step();drawRas();acc=0}if(t-specT>300){specT=t;drawSpec()}}last=t;requestAnimationFrame(loop)}
+function setCond(k){cond=k;gr.t0=0;['dark','movie','noise','grat'].forEach(c=>$('c-'+c).setAttribute('aria-pressed',c===k));
+ $('spec').innerHTML=C[k].spec.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');if(k!=='grat')$('scrcap').textContent=C[k].cap;frame(performance.now());drawRas();drawSpec()}
+['dark','movie','noise','grat'].forEach(c=>$('c-'+c).addEventListener('click',()=>setCond(c)));
+$('play').addEventListener('click',()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play'});
+$('play').textContent=playing?'Pause':'Play';
+// trial timeline
+const tc={Dark:'#22252b',Movie:'#c8336e',Noise:'#7b4fa0',Grating:'#d9701a'};
+$('tl').innerHTML=['Grating','Movie','Dark','Noise','Movie','Dark','Grating','Noise','Dark','Movie'].map(n=>`<span style="background:${tc[n]}">${n}</span>`).join('');
+// Table S1
+const S1=[['P29–30',3,3,2,3],['P44–45',3,3,2,3],['P83–92',3,4,1,4],['P129–151',3,5,4,6]],hd=['Movie','Noise','Grating','Dark'],cl=['#c8336e','#7b4fa0','#d9701a','#22252b'];
+$('ages').innerHTML='<span class="h">Age</span>'+hd.map(h=>`<span class="h">${h}</span>`).join('')+S1.map(r=>`<span>${r[0]}</span>`+r.slice(1).map((v,i)=>`<span><i style="width:${v*14}px;background:${cl[i]}"></i>${v}</span>`).join('')).join('');
+setCond('dark');requestAnimationFrame(loop);
+}
+</script>
+<script>
+{
+const N=8,W=1<<N,$=id=>document.getElementById(id);
+let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+const mk=(k)=>Array.from({length:k},(_,j)=>Array.from({length:N},()=>j===0?0.03:(r()<0.4?0.32:0.04)));
+const pA=mk(4),pY=mk(4),wA=[0.55,0.15,0.15,0.15],wY=[0.85,0.1,0.05,0];
+const AGES=[['P29–30',0.1],['P44–45',0.45],['P83–90',0.85],['P129–151',0.97]];
+function dist(w,p){const P=new Float64Array(W);for(let x=0;x<W;x++){let t=0;for(let k=0;k<w.length;k++){let q=w[k];for(let i=0;i<N;i++){const b=(x>>i)&1;q*=b?p[k][i]:1-p[k][i]}t+=q}P[x]=t}return P}
+function marg(P){const m=new Array(N).fill(0);for(let x=0;x<W;x++)for(let i=0;i<N;i++)if((x>>i)&1)m[i]+=P[x];return m}
+function fact(P){return dist([1],[marg(P)])}
+// keeps the distribution of the number of active channels and weights words of each size by the channels' odds (approximately each channel's rate)
+function poprate(P){const m=marg(P),o=m.map(v=>v/(1-v)),pk=new Float64Array(N+1),wk=new Float64Array(N+1),q=new Float64Array(W),pc=x=>{let c=0;for(let i=0;i<N;i++)c+=(x>>i)&1;return c};
+ for(let x=0;x<W;x++){const k=pc(x);pk[k]+=P[x];let v=1;for(let i=0;i<N;i++)if((x>>i)&1)v*=o[i];q[x]=v;wk[k]+=v}
+ return q.map((v,x)=>pk[pc(x)]*v/wk[pc(x)])}
+function corr(P){const m=marg(P);let c=0,n=0;for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){let pij=0;for(let x=0;x<W;x++)if(((x>>i)&1)&&((x>>j)&1))pij+=P[x];c+=(pij-m[i]*m[j])/Math.sqrt(m[i]*(1-m[i])*m[j]*(1-m[j]));n++}return c/n}
+let curPS=null;
+const NS=[2000,20000,100000,300000,750000];
+function dg(x){let r=0;while(x<6){r-=1/x;x+=1}const f=1/(x*x);return r+Math.log(x)-0.5/x-f*(1/12-f*(1/120-f*(1/252-f*(1/240-f/132))))}
+function mH(a){let a0=0,s=0;for(const v of a)a0+=v;for(const v of a)s+=v*dg(v+1);return (s/a0-dg(a0+1))/Math.LN2}
+function mKL(a,b){let a0=0,b0=0;for(const v of a)a0+=v;for(const v of b)b0+=v;const g=dg(b0);let s=0;for(let i=0;i<a.length;i++)s+=a[i]/a0*(dg(b[i])-g);return mH(a)-s/Math.LN2}
+function sampler(P){const c=new Float64Array(W);let t=0;for(let i=0;i<W;i++){t+=P[i];c[i]=t}return u=>{u*=t;let lo=0,hi=W-1;while(lo<hi){const m=(lo+hi)>>1;if(c[m]<u)lo=m+1;else hi=m}return lo}}
+function counts(arr,a,b){const h=new Float64Array(W);for(let i=a;i<b;i++)h[arr[i]]++;return h}
+function estimate(){
+ const n=NS[+$('estn').value];$('estno').textContent=n.toLocaleString('en-US');
+ let kl=0;for(let x=0;x<W;x++)if(PA[x]>0)kl+=PA[x]*Math.log2(PA[x]/curPS[x]);$('e0').textContent=(kl*500).toFixed(1);
+ const sa=sampler(PA),ss=sampler(curPS),A=new Uint16Array(n),S=new Uint16Array(n);
+ for(let i=0;i<n;i++){A[i]=sa(Math.random());S[i]=ss(Math.random())}
+ const ca=counts(A,0,n),cs=counts(S,0,n);let pl=0;for(let x=0;x<W;x++)if(ca[x]&&cs[x])pl+=ca[x]/n*Math.log2((ca[x]/n)/(cs[x]/n));
+ $('e1').textContent=(pl*500).toFixed(1);
+ const est=[4,2,1].map(d=>{const L=Math.floor(n/d);let m=0;for(let i=0;i<d;i++){const a=counts(A,i*L,(i+1)*L).map(v=>v+1),b=counts(S,i*L,(i+1)*L).map(v=>v+1);m+=mKL(a,b)}return [1/L,m/d]});
+ // est(N) = b0 + b1/N + b2/N^2 through the three points; b0 is the value at 1/N = 0
+ let b0=0;for(let i=0;i<3;i++){let l=1;for(let j=0;j<3;j++)if(j!==i)l*=(0-est[j][0])/(est[i][0]-est[j][0]);b0+=l*est[i][1]}
+ $('e2').textContent=(b0*500).toFixed(1);
+}
+const PA=dist(wA,pA),top=[...PA.keys()].sort((a,b)=>PA[b]-PA[a]).slice(0,16);
+function draw(){
+ const [lab,m]=AGES[+$('age').value];$('ageo').textContent=lab;
+ const w=wA.map((v,k)=>(1-m)*wY[k]+m*v),p=pA.map((row,k)=>row.map((v,i)=>(1-m)*pY[k][i]+m*v));
+ let PS=dist(w,p);const mode=document.querySelector('input[name=sur]:checked').value;if(mode==='fact')PS=fact(PS);else if(mode==='pop')PS=poprate(PS);curPS=PS;
+ let kl=0;for(let x=0;x<W;x++)if(PA[x]>0)kl+=PA[x]*Math.log2(PA[x]/PS[x]);
+ $('klv').textContent=(kl*500).toFixed(1);{const c=corr(PS);$("rho").textContent=(Math.abs(c)<5e-4?0:c).toFixed(3)}
+ const mx=Math.max(...top.map(x=>Math.max(PA[x],PS[x])));
+ $('words').innerHTML=top.map(x=>`<div class="wr"><code>${x.toString(2).padStart(N,'0')}</code><div><span style="width:${(PA[x]/mx*100).toFixed(1)}%;background:var(--a)"></span><span style="width:${(PS[x]/mx*100).toFixed(1)}%;background:var(--b)"></span></div></div>`).join('');
+}
+$('age').addEventListener('input',()=>{draw();estimate()});document.querySelectorAll('input[name=sur]').forEach(r=>r.addEventListener('change',()=>{draw();estimate()}));$('estn').addEventListener('input',estimate);$('estgo').addEventListener('click',estimate);draw();estimate();
+}
+</script>
+<script>
+{
+const N=4,W=16,$=id=>document.getElementById(id);
+let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+const em=k=>Array.from({length:k},(_,j)=>Array.from({length:N},()=>j===0?0.04:(r()<0.5?0.35:0.05)));
+const eA=em(3),eY=em(3),piA=[0.6,0.2,0.2],piY=[0.8,0.15,0.05],tauA=10,tauY=60;
+const AG=[['P29–30',0.1],['P44–45',0.45],['P83–90',0.85],['P129–151',0.97]];
+const E=e=>e.map(p=>Array.from({length:W},(_,w)=>p.reduce((q,v,i)=>q*(((w>>i)&1)?v:1-v),1)));
+function joint(pi,e,tau,lagMs){const n=lagMs/2,a=Math.exp(-2*n/tau),ew=E(e),J=new Float64Array(W*W),K=pi.length;
+ for(let k=0;k<K;k++)for(let k2=0;k2<K;k2++){const t=pi[k]*((k===k2?a:0)+(1-a)*pi[k2]);if(!t)continue;
+  for(let w=0;w<W;w++){const x=t*ew[k][w];for(let v=0;v<W;v++)J[w*W+v]+=x*ew[k2][v]}}return J}
+function marg(J){const m=new Float64Array(W);for(let w=0;w<W;w++)for(let v=0;v<W;v++)m[w]+=J[w*W+v];return m}
+function mi(J){const m=marg(J);let x=0;for(let w=0;w<W;w++)for(let v=0;v<W;v++){const p=J[w*W+v];if(p>0)x+=p*Math.log2(p/(m[w]*m[v]))}return x}
+function sa(m){return [piA.map((v,k)=>(1-m)*piY[k]+m*v),eA.map((row,k)=>row.map((v,i)=>(1-m)*eY[k][i]+m*v)),(1-m)*tauY+m*tauA]}
+function draw(){
+ const [lab,m]=AG[+$('tage').value],lag=+$('tlag').value,shuf=$('tshuf').checked;$('tageo').textContent=lab;$('tlago').textContent=lag+' ms';
+ const [pS,eS,tS]=sa(m),tSe=shuf?1e-9:tS;
+ const JA=joint(piA,eA,tauA,2),JS=joint(pS,eS,tSe,2),mA=marg(JA),mS=marg(JS);
+ let kl=0;for(let w=0;w<W;w++)for(let v=0;v<W;v++){const p=JA[w*W+v];if(p>0)kl+=p*Math.log2((p/mA[w])/(JS[w*W+v]/mS[w]))}
+ $('tkl').textContent=(kl*500).toFixed(1);$('ttau').textContent=(shuf?'0':tS.toFixed(0))+' vs '+tauA;
+ const svg=$('tmi'),Wd=svg.clientWidth||500,H=svg.clientHeight||300,pad={l:52,r:16,t:16,b:44},lags=[];for(let l=2;l<=60;l+=2)lags.push(l);
+ const ya=lags.map(l=>mi(joint(piA,eA,tauA,l))),ys=lags.map(l=>mi(joint(pS,eS,tSe,l))),ym=Math.max(...ya,...ys)*1.1||1;
+ const X=l=>pad.l+(l-2)/58*(Wd-pad.l-pad.r),Y=v=>H-pad.b-v/ym*(H-pad.b-pad.t);
+ const path=v=>lags.map((l,i)=>(i?'L':'M')+X(l).toFixed(1)+','+Y(v[i]).toFixed(1)).join('');
+ let g=`<line x1="${pad.l}" x2="${Wd-pad.r}" y1="${H-pad.b}" y2="${H-pad.b}" stroke="currentColor"/><line x1="${pad.l}" x2="${pad.l}" y1="${pad.t}" y2="${H-pad.b}" stroke="currentColor"/>`;
+ for(const t of [2,20,40,60])g+=`<text x="${X(t)}" y="${H-pad.b+18}" text-anchor="middle">${t}</text>`;
+ g+=`<text x="${(pad.l+Wd-pad.r)/2}" y="${H-6}" text-anchor="middle">lag (ms)</text><text x="${pad.l-8}" y="${pad.t+10}" text-anchor="end">${ym.toFixed(3)}</text><text x="${pad.l-8}" y="${H-pad.b}" text-anchor="end">0</text><text transform="translate(14 ${(pad.t+H-pad.b)/2}) rotate(-90)" text-anchor="middle">bits</text>`;
+ g+=`<line x1="${X(lag)}" x2="${X(lag)}" y1="${pad.t}" y2="${H-pad.b}" stroke="var(--mute)" stroke-dasharray="4 3"/>`;
+ g+=`<path d="${path(ya)}" fill="none" stroke="var(--a)" stroke-width="2.4"/><path d="${path(ys)}" fill="none" stroke="var(--b)" stroke-width="2.4" stroke-dasharray="6 4"/>`;
+ const i=lags.indexOf(lag);g+=`<circle cx="${X(lag)}" cy="${Y(ya[i])}" r="4" fill="var(--a)"/><circle cx="${X(lag)}" cy="${Y(ys[i])}" r="4" fill="var(--b)"/>`;
+ g+=`<text x="${Wd-pad.r}" y="${pad.t+12}" text-anchor="end" style="fill:var(--a)">aEA (solid)</text><text x="${Wd-pad.r}" y="${pad.t+30}" text-anchor="end" style="fill:var(--b)">SA (dashed)</text>`;
+ svg.innerHTML=g;
+}
+['tage','tlag'].forEach(id=>$(id).addEventListener('input',draw));$('tshuf').addEventListener('change',draw);
+const tro=new ResizeObserver(draw);tro.observe($('tmi'));draw();
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+let s=21;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+// electrodes
+let g='';for(let i=0;i<16;i++){const x=42+i*22.4;g+=`<line x1="${x}" y1="40" x2="${x}" y2="110" stroke="var(--a)" stroke-width="2"/><circle cx="${x}" cy="112" r="2.6" fill="var(--a)"/>`}
+$('ex-el').innerHTML=g;
+// signal chain
+{const W=420,rows=[['raw voltage',30],['600–6,000 Hz, 10 kHz',95],['threshold → spikes',160]];let h='';
+ const n=200,raw=[],flt=[];let lf=0;const sp=[];for(let i=0;i<n;i++){lf=0.97*lf+0.03*(r()*2-1)*6;const spike=(r()<0.035)?1:0;if(spike)sp.push(i);raw.push(lf+(r()-.5)*0.5-(spike?2.6:0));flt.push((r()-.5)*0.5-(spike?2.6:0))}
+ const X=i=>20+i*(W-40)/n,pth=(a,y0,k)=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+(y0-v*k).toFixed(1)).join('');
+ h+=`<text x="20" y="18" class="sm mu">${rows[0][0]}</text><path d="${pth(raw,48,6)}" fill="none" stroke="currentColor" stroke-width="1"/>`;
+ h+=`<text x="20" y="84" class="sm mu">${rows[1][0]}</text><path d="${pth(flt,108,8)}" fill="none" stroke="currentColor" stroke-width="1"/>`;
+ h+=`<line x1="20" x2="${W-20}" y1="${108+1.6*8}" y2="${108+1.6*8}" stroke="var(--b)" stroke-dasharray="4 3"/><text x="${W-20}" y="${108+1.6*8+14}" text-anchor="end" class="sm" style="fill:var(--b)">threshold</text>`;
+ h+=`<text x="20" y="150" class="sm mu">${rows[2][0]}</text>`;sp.forEach(i=>h+=`<line x1="${X(i)}" x2="${X(i)}" y1="156" y2="172" stroke="var(--a)" stroke-width="2"/>`);
+ // 2 ms bins for 16 channels (small raster) + word
+ h+=`<text x="20" y="196" class="sm mu">16 channels in 2 ms bins</text>`;const cols=24,cw=(W-40)/cols,rh=4.2,bits=[];
+ for(let c=0;c<16;c++)for(let j=0;j<cols;j++){const on=r()<0.07;if(j===cols-1)bits[c]=on?1:0;h+=`<rect x="${20+j*cw+0.5}" y="${202+c*rh}" width="${cw-1}" height="${rh-0.6}" fill="${on?'var(--a)':'var(--line)'}" opacity="${on?1:.45}"/>`}
+ h+=`<rect x="${20+(cols-1)*cw-1}" y="200" width="${cw+1}" height="${16*rh+3}" fill="none" stroke="var(--b)" stroke-width="2"/>`;
+ h+=`<text x="${W-20}" y="290" text-anchor="end" style="font-family:ui-monospace,Menlo,monospace;font-size:13px">word ${bits.join('')}</text>`;
+ $('ex-chain').innerHTML=h}
+// ages
+{const L=30,R=400,X=d=>L+d/160*(R-L);let h=`<line x1="${L}" x2="${R}" y1="230" y2="230" stroke="currentColor"/>`;
+ for(const t of [0,40,80,120,160])h+=`<line x1="${X(t)}" x2="${X(t)}" y1="230" y2="236" stroke="currentColor"/><text x="${X(t)}" y="252" text-anchor="middle" class="sm">P${t}</text>`;
+ h+=`<text x="${(L+R)/2}" y="276" text-anchor="middle" class="sm mu">postnatal day</text>`;
+ h+=`<line x1="${X(30)}" x2="${X(30)}" y1="40" y2="230" stroke="var(--b)" stroke-dasharray="4 3"/><text x="${X(30)+4}" y="36" class="sm" style="fill:var(--b)">eyes open ≈ P30</text>`;
+ const G=[['P29–30',29,30,3],['P44–45',44,45,3],['P83–90',83,90,4],['P129–151',129,151,6]];
+ G.forEach(([lab,a,b,n],i)=>{const x0=X(a)-3,x1=X(b)+3,y=200-i*36;h+=`<rect x="${x0}" y="${y-14}" width="${x1-x0}" height="14" rx="3" fill="var(--a)"/>`;
+  const cx0=x1+10+n*11>R?x0-10-(n-1)*11:x1+10;for(let k=0;k<n;k++)h+=`<circle cx="${cx0+k*11}" cy="${y-7}" r="4" fill="none" stroke="var(--a)" stroke-width="1.6"/>`;
+  h+=`<text x="${i===3?x1:x0}" y="${y-19}" class="sm" text-anchor="${i===3?'end':'start'}">${lab} · ${n} animals</text>`});
+ if($('ex-ages'))$('ex-ages').innerHTML=h}
+}
+</script>
+<script>
+{
+// explanatory figures, drawn at each SVG's width; all synthetic or schematic as their captions say
+const $=id=>document.getElementById(id);
+const mk=s=>{let x=s;return()=>(x=(x*16807)%2147483647)/2147483647};
+const gn=r=>{let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())};
+const pdf=(x,m,s)=>Math.exp(-0.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));
+const P=(xs,f,X,Y)=>xs.map((x,i)=>(i?'L':'M')+X(x).toFixed(1)+','+Y(f(x)).toFixed(1)).join('');
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`;
+const axes=(W,H,p)=>`<line x1="${p.l}" x2="${W-p.r}" y1="${H-p.b}" y2="${H-p.b}" stroke="currentColor"/><line x1="${p.l}" x2="${p.l}" y1="${p.t}" y2="${H-p.b}" stroke="currentColor"/>`;
+const D={
+ 'vz-bayes'(W,H){const p={l:20,r:16,t:58,b:40},xs=[...Array(240)].map((_,i)=>-4+8*i/239),C=[-2.2,-1,0.1,1.2,2.4],w=[.15,.25,.25,.2,.15],s=.55;
+  const prior=x=>C.reduce((a,c,k)=>a+w[k]*pdf(x,c,s),0),ym=pdf(0,0,s)*1.05,X=x=>p.l+(x+4)/8*(W-p.l-p.r),Y=v=>H-p.b-v/ym*(H-p.b-p.t);
+  let g=axes(W,H,p);C.forEach((c,k)=>g+=`<path d="${P(xs,x=>pdf(x,c,s),X,Y)}" fill="none" stroke="var(--a)" stroke-width="1.4" opacity=".75"/>`);
+  g+=`<path d="${P(xs,x=>prior(x)*2.6,X,Y)}" fill="none" stroke="var(--b)" stroke-width="2.6" stroke-dasharray="7 4"/>`;
+  g+=T(W-p.r,16,'thin: P(z | s) for five inputs',`text-anchor="end" class="sm" style="fill:var(--a)"`)+T(W-p.r,34,'dashed: their average = P(z)',`text-anchor="end" class="sm" style="fill:var(--b)"`)+T((p.l+W-p.r)/2,H-10,'latent variable z',`text-anchor="middle"`);
+  g+=T(p.l+4,16,'evoked activity ~ posterior',`class="sm" style="fill:var(--a)"`)+T(p.l+4,34,'spontaneous activity ~ prior',`class="sm" style="fill:var(--b)"`);return g},
+ 'vz-ages'(W,H){const L=40,R=W-20,X=d=>L+d/160*(R-L);let g=`<line x1="${L}" x2="${R}" y1="${H-50}" y2="${H-50}" stroke="currentColor"/>`;
+  for(const t of [0,40,80,120,160])g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${H-50}" y2="${H-44}" stroke="currentColor"/>`+T(X(t),H-28,'P'+t,`text-anchor="middle" class="sm"`);
+  g+=`<line x1="${X(30)}" x2="${X(30)}" y1="20" y2="${H-50}" stroke="var(--b)" stroke-dasharray="4 3"/>`+T(X(30)+5,24,'eyes open ≈ P30',`class="sm" style="fill:var(--b)"`);
+  [['P29–30',29,30,3],['P44–45',44,45,3],['P83–90',83,90,4],['P129–151',129,151,6]].forEach(([l,a,b,n],i)=>{const y=H-70-i*38,x0=X(a)-3,x1=X(b)+3;
+   g+=`<rect x="${x0}" y="${y-13}" width="${x1-x0}" height="13" rx="3" fill="var(--a)"/>`;for(let k=0;k<n;k++)g+=`<circle cx="${(i===3?x0-10-(n-1)*11:x1+10)+k*11}" cy="${y-6.5}" r="4" fill="none" stroke="var(--a)" stroke-width="1.6"/>`;
+   g+=T(i===3?x1:x0,y-18,`${l} · ${n} animals`,`class="sm" text-anchor="${i===3?'end':'start'}"`)});return g},
+ 'vz-time'(W,H){const r=mk(5),L=16,R=W-16;let g='';const n=120,X=i=>L+i*(R-L)/n;
+  g+=T(L,18,'voltage, a sample every 0.1 ms',`class="sm" style="fill:var(--mute)"`);let v=[];for(let i=0;i<n;i++)v.push((r()-.5)*0.6-((i%37===9||i%53===30)?2.4:0));
+  g+=`<path d="${v.map((y,i)=>(i?'L':'M')+X(i).toFixed(1)+','+(48+y*9).toFixed(1)).join('')}" fill="none" stroke="currentColor"/>`;for(let i=0;i<n;i+=3)g+=`<circle cx="${X(i)}" cy="${48+v[i]*9}" r="1.2" fill="currentColor"/>`;
+  g+=T(L,96,'2 ms bins (20 samples each)',`class="sm" style="fill:var(--mute)"`);for(let b=0;b<6;b++){const x0=X(b*20),x1=X(b*20+20),on=v.slice(b*20,b*20+20).some(y=>y<-1.5);g+=`<rect x="${x0+1}" y="104" width="${x1-x0-2}" height="22" rx="2" fill="${on?'var(--a)':'none'}" stroke="var(--line)"/>`+T((x0+x1)/2,120,on?'1':'0',`text-anchor="middle" class="sm" style="fill:${on?'#fff':'currentColor'}"`)}
+  g+=T(L,152,'word stream, 500 per second (Nyquist 250 Hz)',`class="sm" style="fill:var(--mute)"`);for(let b=0;b<24;b++){const x=L+b*(R-L)/24;g+=`<rect x="${x+1}" y="160" width="${(R-L)/24-2}" height="34" rx="2" fill="var(--panel)" stroke="var(--line)"/>`;for(let k=0;k<6;k++)if(r()<.18)g+=`<rect x="${x+3}" y="${163+k*5}" width="${(R-L)/24-6}" height="3" fill="var(--a)"/>`}
+  return g},
+ 'vz-word'(W,H){const r=mk(9),L=40,R=W-10,cols=8,cw=(R-L)/cols,rh=(H-60)/16;let g='';const bits=[...Array(cols)].map(()=>[...Array(16)].map(()=>r()<.15?1:0));
+  for(let c=0;c<16;c++)if(c%3===0||c===15)g+=T(L-6,18+c*rh+rh*.75,'ch '+(c+1),`text-anchor="end" class="sm"`);
+  bits.forEach((col,j)=>col.forEach((b,c)=>g+=`<rect x="${L+j*cw+2}" y="${18+c*rh+1}" width="${cw-4}" height="${rh-2}" fill="${b?'var(--a)':'var(--panel)'}" stroke="var(--line)" stroke-width=".5"/>`));
+  bits.forEach((col,j)=>g+=T(L+j*cw+cw/2,H-24,parseInt(col.join(''),2),`text-anchor="middle" class="sm"`));g+=T((L+R)/2,H-6,'word number (of 65,536)',`text-anchor="middle" class="sm" style="fill:var(--mute)"`);return g},
+ 'vz-kl'(W,H){const r=mk(3),n=12,pa=[],ps=[];for(let i=0;i<n;i++){pa.push(Math.exp(-i/3)*(0.6+r()*0.8));ps.push(Math.exp(-i/4)*(0.6+r()*0.8))}
+  const sa=pa.reduce((a,b)=>a+b),ss=ps.reduce((a,b)=>a+b);for(let i=0;i<n;i++){pa[i]/=sa;ps[i]/=ss}
+  const t=pa.map((p,i)=>p*Math.log2(p/ps[i])),L=30,R=W-10,bw=(R-L)/n,top=H*0.52,mx=Math.max(...pa,...ps),tm=Math.max(...t.map(Math.abs));let g='';
+  for(let i=0;i<n;i++){const x=L+i*bw;g+=`<rect x="${x+2}" y="${top-pa[i]/mx*(top-26)}" width="${bw/2-3}" height="${pa[i]/mx*(top-26)}" fill="var(--a)"/><rect x="${x+bw/2}" y="${top-ps[i]/mx*(top-26)}" width="${bw/2-3}" height="${ps[i]/mx*(top-26)}" fill="var(--b)"/>`;
+   const mid=H-60,hh=t[i]/tm*44;g+=`<rect x="${x+bw*.2}" y="${hh>0?mid-hh:mid}" width="${bw*.6}" height="${Math.abs(hh)}" fill="${hh>0?'var(--a)':'var(--n)'}" opacity=".8"/>`}
+  g+=`<line x1="${L}" x2="${R}" y1="${top}" y2="${top}" stroke="currentColor"/><line x1="${L}" x2="${R}" y1="${H-60}" y2="${H-60}" stroke="currentColor"/>`;
+  g+=T(L,16,'P_aEA and P_SA for 12 words',`class="sm"`)+T(L,top+22,'each word\'s term P log₂(P/Q)',`class="sm"`)+T(R,H-8,'sum = KL = '+t.reduce((a,b)=>a+b).toFixed(2)+' bits per word',`text-anchor="end" class="sm" style="fill:var(--a)"`);return g},
+ 'vz-dir'(W,H){const r=mk(13),gam=a=>{let s=0;for(let k=0;k<a;k++)s-=Math.log(r()||1e-9);return s},dir=a=>{const v=a.map(gam),s=v[0]+v[1]+v[2];return v.map(x=>x/s)};
+  const panel=(cx,a,lab)=>{const sz=Math.min(W/2-30,H-70),A=[cx,40],B=[cx-sz/2,40+sz*.87],C=[cx+sz/2,40+sz*.87];let g=`<path d="M${A}L${B}L${C}Z" fill="var(--panel)" stroke="currentColor"/>`;
+   for(let i=0;i<260;i++){const p=dir(a),x=p[0]*A[0]+p[1]*B[0]+p[2]*C[0],y=p[0]*A[1]+p[1]*B[1]+p[2]*C[1];g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="var(--a)" opacity=".7"/>`}
+   return g+T(cx,24,lab,`text-anchor="middle" class="sm"`)+T(A[0],A[1]-4,'π₁',`text-anchor="middle" class="sm"`)+T(B[0]-4,B[1]+14,'π₂',`text-anchor="middle" class="sm"`)+T(C[0]+4,C[1]+14,'π₃',`text-anchor="middle" class="sm"`)};
+  return panel(W*0.25,[1,1,1],'prior Dirichlet(1, 1, 1)')+panel(W*0.75,[13,6,4],'posterior after counts (12, 5, 3)')},
+ 'vz-ext'(W,H){const p={l:50,r:16,t:16,b:44},b=[2.1,-.9e5*0,0],pts=[[4/750000,2.1+ 0.9*4/0.75+0.5*(4/0.75)**2*0.01],[2/750000,0],[1/750000,0]];
+  const f=x=>2.0+4.2e5*x+3.1e10*x*x,xs=[0,1/750000,2/750000,4/750000],X=x=>p.l+x/(4.6/750000)*(W-p.l-p.r),ym=f(4.6/750000)*1.05,Y=v=>H-p.b-v/ym*(H-p.b-p.t);
+  let g=axes(W,H,p)+`<path d="${P([...Array(60)].map((_,i)=>i/59*4.6/750000),f,X,Y)}" fill="none" stroke="var(--b)" stroke-width="2" stroke-dasharray="6 4"/>`;
+  [[1,'N'],[2,'N/2'],[4,'N/4']].forEach(([k,l])=>{const x=k/750000;g+=`<circle cx="${X(x)}" cy="${Y(f(x))}" r="5" fill="var(--a)"/>`+T(X(x),Y(f(x))-10,l,`text-anchor="middle" class="sm"`)});
+  g+=`<circle cx="${X(0)}" cy="${Y(f(0))}" r="6" fill="none" stroke="var(--b)" stroke-width="2.5"/>`+T(X(0)+10,Y(f(0))+4,'β₀: estimate at infinite data',`class="sm" style="fill:var(--b)"`);
+  g+=T((p.l+W-p.r)/2,H-8,'1 / number of words',`text-anchor="middle" class="sm"`)+`<text transform="translate(14 ${(p.t+H-p.b)/2}) rotate(-90)" text-anchor="middle" class="sm">KL estimate</text>`;return g},
+ 'vz-chain'(W,H){const L=16,R=W-16,w=R-L,y=60;let g=`<rect x="${L}" y="${y}" width="${w}" height="40" rx="4" fill="var(--panel)" stroke="currentColor"/>`+T(L+w/2,y+25,'D_KL(P joint ‖ Q joint): word pairs (x_t, x_t+τ)',`text-anchor="middle" class="sm"`);
+  const s=w*0.42;g+=`<rect x="${L}" y="${y+70}" width="${s-6}" height="40" rx="4" fill="var(--b)" opacity=".85"/><rect x="${L+s}" y="${y+70}" width="${w-s}" height="40" rx="4" fill="var(--a)" opacity=".85"/>`;
+  g+=T(L+(s-6)/2,y+95,'static: single words',`text-anchor="middle" class="sm" style="fill:#fff"`)+T(L+s+(w-s)/2,y+95,'transitions: x_t+τ given x_t',`text-anchor="middle" class="sm" style="fill:#fff"`);
+  g+=T(L+w/2,y+57,'=',`text-anchor="middle"`)+T(L+s-3,y+95,'+',`text-anchor="middle" style="font-size:18px"`);g+=T(L,y+140,'Same static words, different dynamics: only the transition part differs.',`class="sm" style="fill:var(--mute)"`);return g},
+ 'vz-mds'(W,H){const pan=(cx,lab,sa)=>{const s=Math.min(W/2-20,H-50)/2,O=[cx,H/2+10];let g=`<circle cx="${O[0]}" cy="${O[1]}" r="${s}" fill="none" stroke="var(--line)"/>`;
+   const pts=[['movie-aEA',0,0,'var(--a)'],['noise-aEA',0.62,-0.35,'#7b4fa0'],['grating-aEA',0.55,0.5,'var(--b)'],['SA',sa[0],sa[1],'currentColor']];
+   pts.forEach(([l,x,y,c])=>{const px=O[0]+x*s*0.8,py=O[1]+y*s*0.8;g+=`<circle cx="${px}" cy="${py}" r="7" fill="${c}"/>`+T(px+10,py+4,l,`class="sm"`)});
+   return g+T(cx,22,lab,`text-anchor="middle" class="sm"`)};
+  return pan(W*0.25,'young (P29–30)',[-0.8,-0.55])+pan(W*0.75,'adult (P129–151)',[-0.18,0.1])},
+ 'vz-sparse'(W,H){const pats=[['spread evenly',[...Array(16)].map((_,i)=>4+((i*7)%5))],['concentrated',[...Array(16)].map((_,i)=>[2,9,14].includes(i)?14-(i%3):0.3)]];
+  const tr=r=>{const n=r.length,m=r.reduce((a,b)=>a+b)/n,m2=r.reduce((a,b)=>a+b*b,0)/n;return (1-m*m/m2)/(1-1/n)};let g='';
+  pats.forEach(([l,r],k)=>{const y0=30+k*(H-30)/2,h=(H-30)/2-40,L=16,R=W-16,bw=(R-L)/16,mx=15;
+   r.forEach((v,i)=>g+=`<rect x="${L+i*bw+2}" y="${y0+h-v/mx*h}" width="${bw-4}" height="${v/mx*h}" fill="${k?'var(--b)':'var(--a)'}"/>`);
+   g+=`<line x1="${L}" x2="${R}" y1="${y0+h}" y2="${y0+h}" stroke="currentColor"/>`+T(L,y0-6,`${l}: TR = ${tr(r).toFixed(2)}`,`class="sm"`)});return g},
+ 'vz-models'(W,H){const xs=[...Array(200)].map((_,i)=>-3.5+7*i/199),pw=W/3,sets=[[[0,1]],[[-0.9,0.7],[0.9,0.7]],[[-0.9,0.45],[0.9,1.0]]],lab=['M0','M1','M2'];let g='';
+  sets.forEach((s,k)=>{const L=k*pw+8,R=(k+1)*pw-8,X=x=>L+(x+3.5)/7*(R-L),ym=0.95,Y=v=>H-30-v/ym*(H-60);
+   s.forEach(([m,sd],j)=>g+=`<path d="${P(xs,x=>pdf(x,m,sd),X,Y)}" fill="none" stroke="${j?'var(--b)':'var(--a)'}" stroke-width="2" ${j?'stroke-dasharray="6 4"':''}/>`);
+   g+=`<line x1="${L}" x2="${R}" y1="${H-30}" y2="${H-30}" stroke="currentColor"/>`+T((L+R)/2,H-10,lab[k],`text-anchor="middle" class="sm"`)});return g},
+ 'vz-noise'(W,H){const r=mk(21),n=512,dt=0.5e-3,tc=0.01,a=Math.exp(-dt/tc),w=[],c=[];let z=0;for(let i=0;i<n;i++){w.push(gn(r));z=a*z+Math.sqrt(1-a*a)*gn(r);c.push(z)}
+  const L=16,R=W-16,h=(H-40)/4;let g='';[[w,'white noise','var(--n)'],[c,'coloured (Ornstein–Uhlenbeck, τc = 10 ms)','var(--a)']].forEach(([v,l,col],k)=>{const y0=22+k*(h+18)+h/2;
+   g+=T(L,y0-h/2-4,l,`class="sm"`)+`<path d="${v.map((y,i)=>(i?'L':'M')+(L+i*(R-L)/n).toFixed(1)+','+(y0-y*h/6).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="1"/>`});
+  const ps=v=>{const m=64,out=[];for(let f=1;f<m;f++){let re=0,im=0;for(let i=0;i<n;i++){re+=v[i]*Math.cos(2*Math.PI*f*i/n);im-=v[i]*Math.sin(2*Math.PI*f*i/n)}out.push([f/(n*dt),(re*re+im*im)/n])}return out};
+  const sw=ps(w),sc=ps(c),y0=H-12,yh=(H-40)/2-20,all=[...sw,...sc].map(p=>Math.log10(p[1])),lo=Math.min(...all),hi=Math.max(...all),X=f=>L+Math.log10(f/sw[0][0])/Math.log10(sw[sw.length-1][0]/sw[0][0])*(R-L),Y=v=>y0-(Math.log10(v)-lo)/(hi-lo)*yh;
+  const sm=s=>s.map((p,i)=>[p[0],s.slice(Math.max(0,i-2),i+3).reduce((a,q)=>a+q[1],0)/Math.min(5,s.length)]);
+  g+=T(L,y0-yh-6,'power spectra (log–log)',`class="sm"`)+[[sm(sw),'var(--n)'],[sm(sc),'var(--a)']].map(([s,col])=>`<path d="${s.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="2"/>`).join('');return g},
+ 'vz-fp'(W,H){const r=mk(31),dt=1e-4,tau=0.02,th=1,re=0,mu=0.8,sig=0.25,bins=new Float64Array(60),lo=-0.5;let v=0;for(let i=0;i<400000;i++){v+=dt/tau*(mu-v)+sig*Math.sqrt(2*dt/tau)*gn(r);if(v>=th)v=re;const b=Math.floor((v-lo)/(th-lo)*60);if(b>=0&&b<60)bins[b]++}
+  const p={l:20,r:20,t:20,b:40},mx=Math.max(...bins),X=b=>p.l+b/60*(W-p.l-p.r),Y=c=>H-p.b-c/mx*(H-p.b-p.t);let g=axes(W,H,p);
+  g+=`<path d="M${X(0)},${Y(0)}${[...bins].map((c,i)=>'L'+X(i+.5).toFixed(1)+','+Y(c).toFixed(1)).join('')}L${X(60)},${Y(0)}Z" fill="var(--a)" opacity=".35" stroke="var(--a)"/>`;
+  const xt=X(60),xr=X((re-lo)/(th-lo)*60);g+=`<line x1="${xt}" x2="${xt}" y1="${p.t}" y2="${H-p.b}" stroke="var(--b)" stroke-width="2"/>`+T(xt-4,p.t+10,'threshold',`text-anchor="end" class="sm" style="fill:var(--b)"`);
+  g+=`<line x1="${xr}" x2="${xr}" y1="${p.t+20}" y2="${H-p.b}" stroke="currentColor" stroke-dasharray="4 3"/>`+T(xr+4,p.t+30,'reset',`class="sm"`);
+  g+=`<path d="M${xt-2},${H-p.b-24} C ${(xt+xr)/2},${H-p.b-80} ${(xt+xr)/2},${H-p.b-80} ${xr+4},${H-p.b-20}" fill="none" stroke="var(--b)" stroke-width="1.6" marker-end="url(#vz-ar)"/>`+T((xt+xr)/2,H-p.b-70,'flux ν re-injected',`text-anchor="middle" class="sm" style="fill:var(--b)"`);
+  g+=`<defs><marker id="vz-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--b)"/></marker></defs>`+T((p.l+W-p.r)/2,H-10,'membrane voltage V (threshold = 1)',`text-anchor="middle" class="sm"`);return g},
+ 'vz-drive'(W,H){const r=mk(41),dt=1e-4,tau=0.02,n=4000,L=16,R=W-16,h=(H-50)/2;let g='';
+  [[1.3,0,'mean-driven: μ above threshold','var(--b)'],[0.8,0.3,'fluctuation-driven: μ below threshold, noise crosses','var(--a)']].forEach(([mu,sig,l,col],k)=>{let v=0;const ys=[];for(let i=0;i<n;i++){v+=dt/tau*(mu-v)+sig*Math.sqrt(2*dt/tau)*gn(r);if(v>=1){ys.push(1.5);v=0}else ys.push(v)}
+   const y0=30+k*(h+20)+h,Y=u=>y0-u/1.6*h;g+=T(L,y0-h-4,l,`class="sm"`)+`<line x1="${L}" x2="${R}" y1="${Y(1)}" y2="${Y(1)}" stroke="var(--mute)" stroke-dasharray="3 3"/>`+`<line x1="${L}" x2="${R}" y1="${Y(mu)}" y2="${Y(mu)}" stroke="${col}" stroke-dasharray="1 4"/>`;
+   g+=`<path d="${ys.map((u,i)=>(i?'L':'M')+(L+i*(R-L)/n).toFixed(1)+','+Y(u).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="1.2"/>`});return g}
+};
+function drawVz(){for(const id in D){const s=$(id);if(!s||!s.clientWidth)continue;s.setAttribute('viewBox',`0 0 ${s.clientWidth} ${s.clientHeight}`);s.innerHTML=D[id](s.clientWidth,s.clientHeight)}}
+const vro=new ResizeObserver(drawVz);for(const id in D){const s=$(id);if(s)vro.observe(s)}drawVz();
+}
+</script>
+<script>
+{
+const secs=()=>[...document.querySelectorAll('details.sec')];
+document.getElementById('openall').addEventListener('click',()=>secs().forEach(d=>d.open=true));
+document.getElementById('closeall').addEventListener('click',()=>secs().forEach(d=>d.open=false));
+const openTo=id=>{const el=document.getElementById(id);const d=el&&el.querySelector('details.sec');if(d)d.open=true};
+document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>openTo(a.getAttribute('href').slice(1))));
+if(location.hash)openTo(location.hash.slice(1));
+secs().forEach(d=>d.addEventListener('toggle',()=>{if(d.open)window.dispatchEvent(new Event('resize'))}));
+const links=[...document.querySelectorAll('.side a')],io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('section.s').forEach(s=>io.observe(s));
+}
+</script>
+</body></html>

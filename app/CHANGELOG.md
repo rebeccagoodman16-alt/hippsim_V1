@@ -1,5 +1,41 @@
 # Release notes
 
+## 0.18 · 15 Dec 2026
+- Seven more V1 reconstructions from ModelDB (catalog now 95): a rhesus monkey V1 layer 3 pyramidal cell (Amatrudo et al. 2012, ModelDB 144553) and six mouse VISp cells from the Allen Cell Types models (layer 2/3 pyramidal ×2, layer 2/3 PV interneuron, layer 5 ×2, layer 6a). The importer reads SWC as well as hoc and can add a subset (--only).
+- Spontaneous vs evoked page: a dot at the bottom of each section closes it; sticky section strip on phones; spacing and equation layout tidied; repeated m-test text removed.
+- Spontaneous vs evoked page rebuilt as a website: sections grouped by part (theory, experiment, analysis, results, context, your research) with a sticky section list, equations (MathJax, served offline from the app), and new explanatory figures (Bayes prior as average posterior, time scales, binary words, KL terms, Dirichlet prior and posterior, extrapolation, chain rule, MDS, sparseness, m-test models, white vs coloured noise, Fokker–Planck density, mean- vs fluctuation-driven firing). New sections: stochastic neural dynamics and Berkes vs self-consistent theory.
+- New page literature-figures.html: every figure of Berkes et al. 2011 and its supplement with reported statistics, links to the originals and the redrawn methods figures, plus the main result of related papers.
+- **Spontaneous vs evoked activity** (new page, `evoked-spontaneous.html`, linked from Models): the Berkes et al. 2011
+  ferret V1 experiment end to end. An animated screen for each condition (darkness, natural-movie stand-in with a
+  link to the trailer used, 5° block noise at 75 Hz, full-field drifting gratings at 9 orientations × 5 periods,
+  2 s each) with the display geometry and the interleaved 100 s trials; a 16-channel raster read out as 16-bit
+  words in 2 ms bins; how SA and aEA word distributions are compared by KL divergence, with Table S1's animals per
+  age and condition; and the m-test (SOM Eqs. S16–S33) with live group sizes, effect, spread ratio, priors,
+  marginal likelihoods and a simulated null distribution with its P-value. Spikes, KL values and trial order on the
+  page are simulated for illustration.
+  Later additions: a timeline of how the result has held up (Fiser 2004 to Trägenap 2025), two exact toy
+  demos of Fig. 3 (spatial correlations, 8 channels; temporal transitions and mutual information vs lag,
+  4 channels) with factorized and time-shuffled surrogates, and a sources list with checked DOIs.
+- **Berkes's estimator in hippsim** (`hippsim/analysis/neuro_kl.py`): a Python 3 port of neuro-kl (Berkes &
+  Lisitsyn 2011, GPL v3; original kept unmodified in `vendor/neuro-kl/`) for the entropy and KL divergence of
+  binary-word distributions: Dirichlet posterior means and the N, N/2, N/4 extrapolation, factorized and
+  time-shuffled surrogates. Tests in `tools/test_neuro_kl.py` (the original tests, seeded, plus a bias check).
+  The evoked-spontaneous page runs the same estimator live against exact and plug-in values, and has a
+  re-analysis plan for the Allen Neuropixels sessions.
+  Also added: `raster_marginals_shuffle` and `spikes2poprate_dict`, the population-rate surrogate of Okun et al.
+  (2012), which keeps each unit's rate and the population count in every bin; the page's correlation demo
+  compares it with the factorized surrogate. Later page changes: illustrated experiment section, a generated
+  natural film with a live spatial power spectrum, and collapsible sections.
+- **Berkes pipeline** (`hippsim/analysis/berkes_pipeline.py`): spike times and condition intervals to 2 ms words,
+  KL[aEA || SA] and entropy in bits/s, factorized and population-rate surrogates and the movie-vs-itself
+  baseline. `tools/run_berkes_allen.py` runs it on an Allen Neuropixels session (AllenSDK). Tests on synthetic
+  spikes (`tools/test_berkes_pipeline.py`) record that 16 units need long recordings: about 212 bits/s of bias
+  from 2 min per condition and 19 from 10 min, for two samples of one process.
+- **A V1 layer 2/3 pyramidal cell** (`v1-l23-park`, Neocortex): the cell type of Berkes et al.'s recordings, from
+  mouse V1 (Park et al. 2019, ModelDB 231185; doi:10.1038/s41467-019-13029-0), imported with
+  `tools/import_modeldb_morphologies.py` (now handles neocortical cells) with its NEURON passive check
+  (R_in 250 MΩ, λ₀ 230 µm). 88 neurons in all; the evoked-spontaneous page links to it.
+
 ## 0.17 · 14 Nov 2026
 - **Saving runs works everywhere**: on the GitHub Pages site and the installed app (no online store), runs are now
   saved on the device, with every parameter and plot for tool runs (IndexedDB), and appear in Runs where they open

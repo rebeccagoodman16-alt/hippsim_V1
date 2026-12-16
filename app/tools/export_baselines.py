@@ -28,6 +28,8 @@ SCHEMA = "hippsim.baseline/1.0"
 # tools Rebecca implemented and tested herself; everything else re-implements published work
 REBECCA = {"interleaved-resonance", "research-resonance", "research-spiking", "research-reduction",
            "research-reproduction", "research-morphology", "research-circuit", "research-place-fields"}
+# lab tools with a page of their own (route -> folder); not harvested from the Guide
+HAND_WRITTEN = {"/lab/evoked-spontaneous/": "models/lab/rebecca/evoked-spontaneous"}
 DATA_VIEWS = {"cell-atlas", "neuron-viewer", "whole-brain", "mechanisms"}
 # browser tool -> Python model in models/ that reproduces its cell (subset of controls)
 PYTHON_PORT = {"research-morphology": "ca1_morph_ih_gradient", "dendritic-resonance": "ca1_morph_ih_gradient",
@@ -153,6 +155,13 @@ def main() -> None:
                                     "title": doc["title"], "tool": doc["tool"], "page": doc["page"], "baseline": f"models/{origin}/{tid}/baseline.yaml",
                                     "n_parameters": len(doc["parameters"]), "n_perturbations": len(doc["perturbations"]),
                                     "python_port": doc["python_port"], **prov}
+    # hand-written lab tools that are pages of their own, not Guide routes: their baseline.yaml is kept by hand
+    for route, rel in HAND_WRITTEN.items():
+        doc = yaml.safe_load((ROOT / rel / "baseline.yaml").read_text())
+        registry["tools"][route] = {"id": doc["id"], "origin": doc["origin"], "kind": doc["kind"], "level": doc["level"],
+                                    "title": doc["title"], "tool": doc["tool"], "page": doc["page"], "baseline": f"{rel}/baseline.yaml",
+                                    "n_parameters": len(doc["parameters"]), "n_perturbations": len(doc["perturbations"]),
+                                    "python_port": doc["python_port"], **doc["provenance"]}
     import hashlib, datetime
     blob = json.dumps(registry["tools"], sort_keys=True) + (ROOT / "site/hs-cards.js").read_text()
     registry["build"] = {"sha": hashlib.sha256(blob.encode()).hexdigest()[:12], "date": datetime.date.today().isoformat()}

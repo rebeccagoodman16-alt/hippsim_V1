@@ -1,6 +1,10 @@
 # Release notes
 
 ## 0.18 · 15 Dec 2026
+- Seven more V1 reconstructions from ModelDB (catalog now 95): a rhesus monkey V1 layer 3 pyramidal cell (Amatrudo et al. 2012, ModelDB 144553) and six mouse VISp cells from the Allen Cell Types models (layer 2/3 pyramidal ×2, layer 2/3 PV interneuron, layer 5 ×2, layer 6a). The importer reads SWC as well as hoc and can add a subset (--only).
+- Spontaneous vs evoked page: a dot at the bottom of each section closes it; sticky section strip on phones; spacing and equation layout tidied; repeated m-test text removed.
+- Spontaneous vs evoked page rebuilt as a website: sections grouped by part (theory, experiment, analysis, results, context, your research) with a sticky section list, equations (MathJax, served offline from the app), and new explanatory figures (Bayes prior as average posterior, time scales, binary words, KL terms, Dirichlet prior and posterior, extrapolation, chain rule, MDS, sparseness, m-test models, white vs coloured noise, Fokker–Planck density, mean- vs fluctuation-driven firing). New sections: stochastic neural dynamics and Berkes vs self-consistent theory.
+- New page literature-figures.html: every figure of Berkes et al. 2011 and its supplement with reported statistics, links to the originals and the redrawn methods figures, plus the main result of related papers.
 - **Spontaneous vs evoked activity** (new page, `evoked-spontaneous.html`, linked from Models): the Berkes et al. 2011
   ferret V1 experiment end to end. An animated screen for each condition (darkness, natural-movie stand-in with a
   link to the trailer used, 5° block noise at 75 Hz, full-field drifting gratings at 9 orientations × 5 periods,

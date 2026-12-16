@@ -33,6 +33,8 @@ MODELDB_PAPER = {
     "237595": {"pmcid": "PMC6694133"},                                     # Tzilivaki et al. 2019
     "144450": {"doi": "10.3389/fncom.2011.00044", "pmcid": "PMC3214726"},  # Gómez González, Mel & Poirazi 2011 (cells: Pyapali et al. 1998, PMID 9492204)
     "137259": {"doi": "10.1007/s10827-010-0304-x"},                        # Baker et al. 2011
+    "231185": {"doi": "10.1038/s41467-019-13029-0", "pmcid": "PMC6879601"},  # Park et al. 2019 (mouse V1 L2/3)
+    "144553": {"doi": "10.1523/JNEUROSCI.2581-12.2012", "pmcid": "PMC3485081", "pmid": "23035077"},  # Amatrudo et al. 2012 (monkey V1 L3)
 }
 
 

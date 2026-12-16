@@ -37,7 +37,7 @@ def harvest() -> set[str]:
         shutil.copy(f, T / f.name)
     shutil.copytree(SITE / "icons", T / "icons", dirs_exist_ok=True)
     page = json.loads(re.search(r"HS_PAGE = (\{.*?\});", (SITE / "sim-studio.html").read_text()).group(1))
-    urls = ["index.html", "simulator.html", "runs.html", "models.html", "library.html", "about.html", "atlas.html", "docs.html", "validation.html", "file.html", "welcome.html", "compartments.html", "evoked-spontaneous.html"] + \
+    urls = ["index.html", "simulator.html", "runs.html", "models.html", "library.html", "about.html", "atlas.html", "docs.html", "validation.html", "file.html", "welcome.html", "compartments.html", "evoked-spontaneous.html", "literature-figures.html"] + \
            [f"sim-{slug}.html#" + ".".join(x for x in r.split("/") if x) for r, _, slug, _ in page["all"]]
     srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=T, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1)
@@ -73,6 +73,8 @@ def main() -> None:
         shutil.copy(SITE / "engine_traces.json", APP / "engine_traces.json")
     if (SITE / "placefields-compare.json").exists():      # Place fields: every cell, same session (tools/placefield_compare.js)
         shutil.copy(SITE / "placefields-compare.json", APP / "placefields-compare.json")
+    if (SITE / "img").exists():                           # redrawn figures shown by literature-figures.html
+        shutil.copytree(SITE / "img", APP / "img", dirs_exist_ok=True)
     if (SITE / "compare").exists():                       # hippsim vs NEURON comparison (tools/compare_engines.py), fetched on demand
         shutil.copytree(SITE / "compare", APP / "compare", dirs_exist_ok=True)
 
