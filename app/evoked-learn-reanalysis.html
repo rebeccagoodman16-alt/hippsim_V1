@@ -242,7 +242,7 @@
 </head><body class="hs-hubpage">
 <header></header>
 <div class="ev">
-<main class="deep"><p class="crumb"><a href="evoked-spontaneous.html#reanalysis">← Back to the explorer</a></p><h1>Re-analysis plan: the same pipeline on public adult mouse data</h1>
+<main class="deep"><p class="crumb"><a href="evoked-part-mine.html#reanalysis">← Back to the part</a></p><h1>Re-analysis plan: the same pipeline on public adult mouse data</h1>
 <div class="secbody"><div class="keypts"><div class="kh">Key points</div><ul><li>Berkes's recordings are not public: the plan uses the Allen Brain Observatory Neuropixels sessions.</li><li>Adult mice only, so it tests Fig. 4 (movie vs gratings in adults), not the age trend of Fig. 2.</li><li>Same estimator, ported to hippsim, plus transitions and sparseness.</li></ul></div>
 
 <div class="plan">
@@ -256,7 +256,7 @@
 <p><b>Data length decides it.</b> On synthetic 16-unit data, two samples of the same process gave an extrapolated KL of about 212 bits/s from 2 min per condition and 19 bits/s from 10 min, against a true 0. The paper used 25 min (750,000 words) per condition; with shorter Allen blocks, use 8 units (256 words) or report the baseline beside every value.</p>
 <p class="note">Ready to run: <code>python tools/run_berkes_allen.py --list</code>, then <code>python tools/run_berkes_allen.py SESSION_ID</code> in the <code>allen</code> environment (pipeline in <code>hippsim/analysis/berkes_pipeline.py</code>). Stimulus names, block lengths and unit depths to be checked against each session's stimulus table in the AllenSDK before running. Then combine sessions: <code>python tools/berkes_group_stats.py results/berkes_*.json --key movie.kl_aEA_SA</code> (Spearman age trend, m-test). Each run also gives transitions (Fig. 3C–D, every second unit, Eq. S3) and sparseness (Eqs. S34–S37). Code: <code>hippsim/analysis/neuro_kl.py</code>, <code>berkes_pipeline.py</code>, <code>berkes_stats.py</code>; tests in <code>tools/</code>.</p>
 </div>
-<p class="crumb"><a href="evoked-spontaneous.html#reanalysis">← Back to the explorer</a></p></main>
+<p class="crumb"><a href="evoked-part-mine.html#reanalysis">← Back to the part</a></p></main>
 </div>
 <script src="hs-app-config.js"></script><script src="hs-backend-firebase.js"></script><script src="hs-app.js"></script>
 
