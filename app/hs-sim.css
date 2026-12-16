@@ -719,3 +719,11 @@ html *:not(svg):not(svg *){border-radius:3px !important}
 html .hs-dsheet,html .hs-reg,html .hs-tbl{border-radius:0 !important}
 html [class*="card"],html .cell{box-shadow:none !important}
 body > header{border-bottom:1px solid color-mix(in srgb,var(--ink,#111) 18%,transparent) !important;box-shadow:none !important}
+/* folded "About" notes: one line until opened */
+.hs-fold{border-top:1px solid var(--hs-line);border-bottom:1px solid var(--hs-line);margin:6px 0 14px;font-size:14.5px}
+.hs-fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:40px;color:var(--hs-muted);font-weight:600}
+.hs-fold>summary::-webkit-details-marker{display:none}
+.hs-fold>summary::before{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.hs-fold[open]>summary::before{transform:rotate(45deg)}
+.hs-fold p,.hs-fold ul{margin:2px 0 12px;color:var(--hs-muted)}
+.hs-fold ul{padding-left:1.1em}.hs-fold li{margin:2px 0}
