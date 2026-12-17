@@ -19,7 +19,7 @@ spectra, power laws, coupling, Berkes KL and a self-consistent model}
 \maketitle
 
 \begin{abstract}
-Spike trains from 24 adult mice in the Allen Visual Coding Neuropixels functional-connectivity sessions were compared between a gray-screen spontaneous block and a natural movie, in primary visual cortex layer 2/3 (\visp) and hippocampal \cao. Every comparison is shown several ways: regions alone and superimposed, on linear, semi-log and log--log axes, as medians, as every mouse, as paired lines, scatter plots and difference distributions. The movie raises slow (1--4\,Hz) spike power in \visp\ and steepens its log--log spectral slope from $-0.336$ to $-0.447$ ($p = 3.0\times10^{-5}$), while \cao\ keeps a nearly flat slope and a theta peak. VISp--CA1 count correlations rise with the movie ($p = 1.2\times10^{-6}$). Movie--spontaneous KL divergence exceeds the split-half baseline in \visp\ but falls below it in \cao. A homogeneous self-consistent network (Pena et al.\ 2018) reaches the data's slow power only with an added slow input, and then its spectrum is steeper than the data and has no theta.
+Spike trains from 24 adult mice in the Allen Visual Coding Neuropixels functional-connectivity sessions were compared between a gray-screen spontaneous block and a natural movie, in primary visual cortex layer 2/3 (\visp) and hippocampal \cao. Every comparison is shown several ways: regions alone and superimposed, on linear, semi-log and log--log axes, as medians, as every mouse, as paired lines, scatter plots and difference distributions. The movie raises slow (1--4\,Hz) spike power in \visp\ and steepens its log--log spectral slope from $-0.336$ to $-0.447$ ($p = 3.0\times10^{-5}$), while \cao\ keeps a nearly flat slope and a theta peak. VISp--CA1 count correlations rise with the movie ($p = 1.2\times10^{-6}$). Movie--spontaneous KL divergence exceeds the split-half baseline in \visp\ but falls below it in \cao. Against time-matched baselines, however, most of these KL differences are drift over the 2.3\,h session: the same movie shown 85\,min apart differs almost as much as movie and gray screen do in \visp\ ($p = 0.082$) and more in \cao, and \visp\ drift follows the change in running ($\rho = 0.75$). The movie was not new to the mice, the order of blocks was identical in every session, and no measure depended on age (108--142 days), sex or Cre line. A homogeneous self-consistent network (Pena et al.\ 2018) reaches the data's slow power only with an added slow input, and then its spectrum is steeper than the data and has no theta.
 \end{abstract}
 
 \tableofcontents
@@ -151,11 +151,82 @@ Model, shape fit (0.1\,s) & $-0.558$ & $-0.364$\\
 
 \textbf{Reading.} A single Ornstein--Uhlenbeck input gives a Lorentzian, which is steeper than the data on log--log axes and leaves a dip below Poisson near 8\,Hz. The data's shallower, near power-law excess suggests slow input spread over many timescales (a sum of Lorentzians, or $1/f^\gamma$ input). No variant produces \cao\ theta, which needs a theta-band input or a resonant neuron. \visp\ in the shape fit also fires faster than the data (3.58 vs about 2.75\,Hz).
 
+
+%-------------------------------------------------------------
+\section{The mice, their stimulus history and the session design}
+\begin{table}[H]\centering\small
+\begin{tabular}{ll}
+\toprule
+Age at recording & 108--142 days (median 121); all adult\\
+Sex & 18 male, 6 female\\
+Genotype & 13 wild-type C57BL/6J; 11 Cre $\times$ Ai32 (ChR2) for opto-tagging: 6 Sst, 3 Pvalb, 2 Vip\\
+Recorded & November 2018 -- April 2019; one session per mouse\\
+Task & none: passive viewing on a running wheel, no reward\\
+\bottomrule
+\end{tabular}
+\caption{The 24 mice (Allen session table).}\end{table}
+
+\textbf{Was the movie novel?} No. Following the methods of Siegle et al.\ (2021), mice had two weeks of habituation: in the first week handling, the running wheel and progressively longer head fixation; in the second week free running with visual stimuli for 10--50\,min per day. They then had two habituation sessions on the recording rig (75 and 100\,min) in which they viewed a truncated version of the same stimulus set used during recording. Natural Movie One (a 30\,s clip from \emph{Touch of Evil}) was therefore familiar, and there was no task to learn. Any change across the recording session reflects adaptation, arousal, running or recording drift, not learning a task.
+
+\textbf{Session design.} In the functional-connectivity set, Natural Movie One was shown 60 times in two blocks of 30 repeats starting about 38 and 123\,min into the session, with 20 repeats of a temporally shuffled version (frames in random order) at about 53 and 118\,min, and the 30-min gray screen at about 73\,min. Block start times differed by less than 0.1\,min across mice, so stimulus, time in session and fatigue are confounded in exactly the same way in every mouse.
+
+%-------------------------------------------------------------
+\section{Change over the session}
+Every movie repeat was analysed separately: population rate (units above 0.5\,Hz), response reliability (correlation of each unit's 100\,ms PSTH on that repeat with its mean over the other repeats of the same block, averaged over units) and running speed.
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrl}
+\toprule
+VISp ($n = 21$) & Movie 1 & Movie 2 & $p$ (Movie 2 higher)\\
+\midrule
+Population rate (Hz) & 4.68 & 5.70 & $8.4\times10^{-5}$ (20/21)\\
+Reliability ($r$) & 0.33 & 0.38 & 0.082 (14/21)\\
+Running speed (cm/s) & 2.40 & 11.86 & 0.014 (16/21)\\
+\midrule
+CA1 ($n = 24$) & & & \\
+Population rate (Hz) & 6.88 & 7.64 & 0.15 (14/24)\\
+Reliability ($r$) & 0.01 & 0.03 & 0.13 (15/24)\\
+\bottomrule
+\end{tabular}
+\caption{Medians over mice, two-sided Wilcoxon signed-rank tests.}\end{table}
+Mice ran much more during the second movie block, and \visp\ fired more and slightly more reliably. Within the first block, reliability tended to fall over repeats (median Spearman $\rho = -0.08$ over repeats, positive in 8/24 mice, $p = 0.065$), consistent with mild adaptation rather than learning.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig09_time_in_session.png}
+\caption{(a) Block order, identical in every mouse. (b--d) Population rate, running speed and \visp\ response reliability for every repeat (median over mice; bands = IQR). (e--g) Block means per mouse. (h) The KL divergence between the two movie blocks grows with the change in running ($\rho = 0.75$, $p = 7.7\times10^{-5}$). (i) The rate change follows running too ($\rho = 0.42$, $p = 0.055$).}\end{figure}
+
+%-------------------------------------------------------------
+\section{Fairer KL baselines and natural vs shuffled movie}
+The split-half baseline of Sections 2 and 7 compares the two halves of one contiguous gray-screen block. Here every comparison uses the same 8 units and the same length of data (600\,s; 531\,s for early gray screen), so estimator bias is equal across comparisons.
+\begin{table}[H]\centering\small
+\begin{tabular}{lrr}
+\toprule
+KL (bits/s), median & VISp ($n=21$) & CA1 ($n=24$)\\
+\midrule
+Gray screen, two stretches 20\,min apart & 2.24 & 5.32\\
+Gray screen, early blocks vs 30-min block & 16.44 & 39.82\\
+Movie 1 vs Movie 2 (same clip, 85\,min apart) & 11.78 & 39.21\\
+Movie 1 vs gray screen & 15.10 & 21.06\\
+Movie 2 vs gray screen & 23.58 & 17.26\\
+Shuffled movie vs gray screen & 15.66 & 6.80\\
+\midrule
+Movie vs gray (mean of 1, 2) vs Movie 1 vs 2 & $p = 0.082$ (13/21) & $p = 0.0048$ (5/24)\\
+Shuffled vs natural, distance to gray & $p = 0.36$ (12/21) & $p = 0.0096$ (4/24)\\
+\bottomrule
+\end{tabular}
+\caption{Equal-length KL comparisons; Wilcoxon signed-rank tests.}\end{table}
+Two conclusions follow. First, activity drifts: the same gray screen 20--70\,min apart, or the same movie 85\,min apart, differs nearly as much as movie and gray screen do. Against this time-matched baseline the movie effect in \visp\ is marginal ($p = 0.082$), and in \cao\ the drift is larger than the stimulus effect. Second, Berkes et al.\ found natural movies closest to spontaneous activity; here the shuffled version of the same movie is as close in \visp\ and closer in \cao. The shuffled blocks sit nearer in time to the gray screen (15\,min vs 20\,min), so this too may partly be drift.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig10_kl_baselines.png}
+\caption{(a, d) All equal-length comparisons, one dot per mouse, log axis. (b, e) Movie 1 vs Movie 2 (time-matched, same stimulus) against movie vs gray screen. (c, f) Distance to gray screen for the natural and shuffled movie.}\end{figure}
+
+%-------------------------------------------------------------
+\section{Age, sex and genotype}
+\begin{figure}[H]\centering\includegraphics[width=0.92\textwidth]{fig11_age_sex_line.png}
+\caption{Six per-mouse measures against age (Spearman), Cre line (wild-type vs any Cre, Mann--Whitney) and sex (Mann--Whitney). No test reached $p < 0.05$; the closest was a higher \cao\ theta index in Cre mice ($p = 0.064$). The age range (108--142 days) covers adults only, so it cannot address development.}\end{figure}
+
 %-------------------------------------------------------------
 \section{Limits}
 \begin{itemize}
 \item Adult mice only; no developmental comparison is possible with these sessions.
-\item The movie is a single 30\,s clip repeated; spontaneous and movie blocks differ in time within the session.
+\item The movie is a single familiar 30\,s clip; every session has the same block order, so stimulus and time in session (running, arousal, recording drift) are confounded. Time-matched baselines show that much of the KL difference is drift.
+\item No novel stimulus and no task: nothing in these sessions tests learning.
 \item KL uses 8 units; region and number of recorded units are confounded.
 \item Running changes CA1 theta and coupling strongly; still-only checks were run for 1--4\,Hz power only.
 \item The model is homogeneous (one population, delta synapses) and fitted to medians, not to each mouse.
