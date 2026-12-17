@@ -221,6 +221,44 @@ Two conclusions follow. First, activity drifts: the same gray screen 20--70\,min
 \begin{figure}[H]\centering\includegraphics[width=0.92\textwidth]{fig11_age_sex_line.png}
 \caption{Six per-mouse measures against age (Spearman), Cre line (wild-type vs any Cre, Mann--Whitney) and sex (Mann--Whitney). No test reached $p < 0.05$; the closest was a higher \cao\ theta index in Cre mice ($p = 0.064$). The age range (108--142 days) covers adults only, so it cannot address development.}\end{figure}
 
+
+%-------------------------------------------------------------
+\section{A second dataset: familiar vs novel images (Visual Behavior Neuropixels)}
+\label{sec:vbn}
+\textbf{Why.} Berkes et al.\ predicted that spontaneous activity matches evoked activity for stimuli whose statistics the animal has learned. The Allen Visual Behavior Neuropixels dataset records each mouse on two days: once with the image set it was trained on for weeks (familiar) and once with a set it has never seen (novel), with VISp and hippocampus on up to six probes. Each session has an active change-detection block (0--60\,min), a 289\,s gray screen at about 76\,min and a passive replay of the same images (86--146\,min).
+
+\textbf{Mice.} Of 81 mice, 24 had both days with at least 8 VISp L2/3 units (11--39\,\% of the VISp span on the probe) and 20 CA1 units after the same quality filters. In 22 of the 24 the familiar day came first, so day order is confounded with novelty in all but 2 mice.
+
+\textbf{Measure.} For each session and region: KL between passive-replay words (first 144\,s) and gray-screen words (second half), against a baseline of the two gray-screen halves; all with the same 8 units and length.
+
+\textbf{Result (24 mice).} In VISp, replayed images sat somewhat farther from the gray screen on the novel day, but not reliably: median 19.3 vs 25.4 bits/s, novel higher in 17/24 mice, $p = 0.12$; relative to each session's gray-screen baseline, novel higher in 15/22 ($p = 0.26$; two mice dropped because a near-zero baseline gave a negative estimate). The VISp rate gain from gray screen to images was larger on the novel day (1.41 vs 2.84\,Hz, 16/24, $p = 0.053$), and mice ran somewhat more during the novel replay (median 39 vs 46\,cm/s). CA1 showed no difference (3.95 vs 3.16 bits/s, $p = 0.51$). With novelty confounded with the second recording day in 22 of 24 mice and drift within one replay as large as the images-vs-gray distance (panel h), this dataset does not show the learned-prior effect.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig12_familiar_novel.png}
+\caption{(a, d) KL between replayed images and gray screen, familiar vs novel day, per mouse (gold lines: novel day first). (b, e) The same relative to each session's gray-screen baseline. (c, f) Novel against familiar, each mouse. (g) log$_2$ novel/familiar by day order. (h) KL images vs gray against KL between start and end of the replay (drift). (i) VISp rate gain, images minus gray, of the 8 units.}\end{figure}
+
+%-------------------------------------------------------------
+\section{Young rodents: CA1 spontaneous spiking from P4 to P12}
+\label{sec:dev}
+\textbf{Data.} Pochinok et al.\ (2024) recorded single units in CA1 of 111 non-anesthetized, head-fixed mice aged P4--P12, about 60\,min of spontaneous activity each (dataset on G-Node GIN, CC0). 93 mice had at least one unit (1044 units). Before eye opening there is no visual stimulus, so this dataset gives the developmental trajectory of the spontaneous statistics, not a Berkes KL.
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Measure (median per mouse) & P4 & P12 & Spearman with age\\
+\midrule
+Rate per unit (Hz) & 0.034 & 0.369 & $\rho = +0.67$, $p = 1.6\times10^{-13}$\\
+Silent 1\,s bins (fraction) & 0.82 & 0.05 & $\rho = -0.71$, $p = 2.9\times10^{-15}$\\
+Population Fano factor (1\,s) & 2.4 & 8.2 & $\rho = +0.64$, $p = 7\times10^{-12}$\\
+1--4\,Hz power / rate & & & $\rho = +0.47$, $p = 1.1\times10^{-5}$\\
+Theta index & & & $\rho = +0.41$, $p = 1.3\times10^{-4}$\\
+Log--log slope, 1--8\,Hz & $-0.13$ & $-0.12$ & $\rho = -0.21$, $p = 0.058$\\
+Pairwise correlation (50\,ms) & 0.045 & 0.046 & $\rho = +0.15$, $p = 0.16$\\
+\bottomrule
+\end{tabular}
+\caption{P4--P12 CA1 (n = 93 mice with units). Adult CA1 (Allen, n = 24): rate 4.9\,Hz, 1--4\,Hz power 1.47, theta index 1.10, slope $-0.07$.}\end{table}
+Activity turns from discontinuous (most 1\,s bins silent at P4) to continuous by P12, rates rise tenfold but stay an order of magnitude below adult, and slow power and theta grow toward adult values. The log--log slope and pairwise correlations change little.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig13_dev_ca1.png}
+\caption{(a) Median CA1 spectra (power/rate) by age group and adult, log--log; pups: units above 0.1\,Hz, adult: units above 0.5\,Hz. (b--i) Per-mouse measures against postnatal day (lines: median per day; Spearman $\rho$), with the adult Allen CA1 values at right where comparable.}\end{figure}
+\textbf{Limit.} Pups were head-fixed in a stereotaxic frame; adults were head-fixed on a running wheel in front of a gray screen. Probes, spike sorting and unit counts differ (7 channels vs Neuropixels). Treat the adult column as a reference, not a matched point.
+
 %-------------------------------------------------------------
 \section{Limits}
 \begin{itemize}
@@ -236,6 +274,7 @@ Two conclusions follow. First, activity drifts: the same gray screen 20--70\,min
 \begin{itemize}\small
 \item Berkes P, Orbán G, Lengyel M, Fiser J (2011). Spontaneous cortical activity reveals hallmarks of an optimal internal model of the environment. \emph{Science} 331:83--87. \href{https://doi.org/10.1126/science.1195870}{doi:10.1126/science.1195870}
 \item Dummer B, Wieland S, Lindner B (2014). Self-consistent determination of the spike-train power spectrum in a neural network with sparse connectivity. \emph{Front Comput Neurosci} 8:104. \href{https://doi.org/10.3389/fncom.2014.00104}{doi:10.3389/fncom.2014.00104}
+\item Pochinok I, Stöber TM, Triesch J, Chini M, Hanganu-Opatz IL (2024). A developmental increase of inhibition promotes the emergence of hippocampal ripples. \emph{Nat Commun} 15:738. \href{https://doi.org/10.1038/s41467-024-44983-z}{doi:10.1038/s41467-024-44983-z}
 \item Pena RFO, Vellmer S, Bernardi D, Roque AC, Lindner B (2018). Self-consistent scheme for spike-train power spectra in heterogeneous sparse networks. \emph{Front Comput Neurosci} 12:9. \href{https://doi.org/10.3389/fncom.2018.00009}{doi:10.3389/fncom.2018.00009}
 \item Siegle JH et al.\ (2021). Survey of spiking in the mouse visual system reveals functional hierarchy. \emph{Nature} 592:86--92. \href{https://doi.org/10.1038/s41586-020-03171-x}{doi:10.1038/s41586-020-03171-x}
 \end{itemize}
