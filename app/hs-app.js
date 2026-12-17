@@ -130,7 +130,7 @@
   if (!document.querySelector('.hs-foot')) {
     const f = document.createElement('footer'); f.className = 'hs-foot';
     const v = (window.HS_APP && HS_APP.version) || '';
-    f.innerHTML = `<span>hippsim${v ? ' ' + v : ''}</span><a href="welcome.html">How hippsim works</a><a href="docs.html">Docs</a><a href="docs.html#citing">How to cite</a><a href="docs.html#release-notes">Release notes</a><a href="library.html#files">Data &amp; files</a>`;
+    f.innerHTML = `<span>hippsim${v ? ' ' + v : ''}</span><a href="welcome.html">How hippsim works</a><a href="docs.html">Docs</a><a href="docs.html#citing">How to cite</a><a href="docs.html#release-notes">Release notes</a><a href="library.html#files">Data &amp; files</a><a href="index.html#segments">All segments</a><a href="vispsim/index.html">vispsim</a>`;
     document.body.appendChild(f);
   }
 
