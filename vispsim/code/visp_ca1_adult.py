@@ -12,6 +12,7 @@ Data: Allen Visual Coding - Neuropixels, functional-connectivity sessions (Siegl
    50 ms pairwise count correlations, and Berkes KL on the 8 most active units per region
    (hippsim.analysis.berkes_pipeline).
 5. Writes visp_ca1_sessions.csv (one row per session x region x condition) and curves_<session>.npz.
+6. Running vs still: coupling and CA1 theta in running and still windows -> visp_ca1_running.csv.
 
 Needs numpy, pandas, scipy, h5py, remfile.
 """
@@ -174,6 +175,46 @@ def analyse(path: Path, sid: int, n_ca1_corr=60):
     return pd.DataFrame(rows), curves
 
 
+def running_vs_still(path: Path, sid: int, run_cm_s: float = 5.0, min_windows: int = 60):
+    """Coupling and CA1 theta in running (> run_cm_s) vs still (< STILL_CM_S) 2 s windows,
+    spontaneous and movie pooled. Returns one row per state with enough windows."""
+    sp, ep, run = load(path)
+    W = windows(ep)
+    reg = {r: [s for _, (rr, s) in sp.items() if rr == r] for r in ("VISp", "CA1")}
+    t, v = run
+    states = {"still": [], "running": []}
+    for t0 in W["spont"][1] + W["movie"][1]:
+        sel = (t >= t0) & (t < t0 + 2.0)
+        if not sel.any():
+            continue
+        s = np.nanmean(np.abs(v[sel]))
+        if s < STILL_CM_S:
+            states["still"].append(t0)
+        elif s > run_cm_s:
+            states["running"].append(t0)
+    rng = np.random.default_rng(0)
+    pick = rng.choice(len(reg["CA1"]), min(60, len(reg["CA1"])), replace=False)
+    rows = []
+    for state, st0 in states.items():
+        if len(st0) < min_windows:
+            continue
+        X = Y = XY = 0
+        for t0 in st0:
+            a = sum(SP.counts(s, t0) for s in reg["VISp"]); b = sum(SP.counts(s, t0) for s in reg["CA1"])
+            fa = np.fft.rfft(SP.tapers * (a - a.mean()), axis=1); fb = np.fft.rfft(SP.tapers * (b - b.mean()), axis=1)
+            X = X + (abs(fa) ** 2).sum(0); Y = Y + (abs(fb) ** 2).sum(0); XY = XY + (fa * fb.conj()).sum(0)
+        coh = abs(XY) ** 2 / (X * Y)
+        cnt = lambda st: np.concatenate([np.histogram(st, np.arange(t0, t0 + 2.0 + 1e-9, 0.05))[0] for t0 in st0])
+        Mv = np.array([cnt(s) for s in reg["VISp"]]); Ma = np.array([cnt(reg["CA1"][i]) for i in pick])
+        M = np.corrcoef(np.vstack([Mv, Ma])); nv = len(Mv)
+        S = np.array([P for P, r in (SP.psd(s, st0) for s in reg["CA1"]) if r >= 0.5])
+        th = band(SP.freqs, S, 6, 10) / ((band(SP.freqs, S, 2, 4) + band(SP.freqs, S, 14, 20)) / 2)
+        rows.append(dict(session=sid, state=state, n_windows=len(st0), coh_theta=band(SP.freqs, coh, 6, 10),
+                         coh_low=band(SP.freqs, coh, 1, 4), corr_between=np.nanmean(M[:nv, nv:]),
+                         corr_within_VISp=np.nanmean(M[:nv, :nv][np.triu_indices(nv, 1)]), ca1_theta_index=np.nanmedian(th)))
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", default=str(Path.home() / "allen_cache" / "visp_ca1"))
@@ -190,6 +231,8 @@ def main() -> None:
         np.savez(cache / f"curves_{sid}.npz", F=SP.freqs, **curves)
         frames.append(d); print(sid, "done", flush=True)
     pd.concat(frames, ignore_index=True).to_csv(a.out, index=False)
+    pd.concat([running_vs_still(cache / f"sess_{s}.h5", s) for s in sids], ignore_index=True).to_csv(
+        Path(a.out).with_name("visp_ca1_running.csv"), index=False)
 
 
 if __name__ == "__main__":

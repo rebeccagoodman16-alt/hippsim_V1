@@ -18,9 +18,15 @@ Berkes KL (8 most active units, 2 ms words). In VISp L2/3 the movie differs from
 
 All values per session, region and condition are in `../data/visp_ca1_sessions.csv`.
 
+## Running vs still
+
+![Running vs still](../figs/visp_ca1_running.png)
+
+Splitting the same 2 s windows by wheel speed (still < 2 cm/s, running > 5 cm/s; 21 mice with at least 60 windows of each): running raised the CA1 theta index in every mouse (median 1.05 to 1.25, p = 9.5e-07). VISp–CA1 6–10 Hz coherence stayed near zero (0.0005 to 0.0008, p = 0.089), and between-region pairwise r fell (0.0035 to 0.0008, p = 0.009). Per-mouse values: `../data/visp_ca1_running.csv`.
+
 ## What this means for Part 7
 
-In adult mice passively viewing a gray screen or a movie, V1 L2/3 and CA1 are each internally correlated but almost uncoupled at the spike level: no theta coherence, near-zero cross-region correlations. The adult V1–hippocampus link reported during navigation (Saleem 2018; Haggerty & Ji 2015) is therefore not visible in this passive-viewing protocol. A developmental comparison would need active navigation, or at least running epochs analysed on their own.
+In adult mice passively viewing a gray screen or a movie, V1 L2/3 and CA1 are each internally correlated but almost uncoupled at the spike level: no theta coherence, near-zero cross-region correlations. The adult V1–hippocampus link reported during navigation (Saleem 2018; Haggerty & Ji 2015) is therefore not visible in this passive-viewing protocol. Running alone does not bring it out either: CA1 theta switches on with running, but V1 does not follow. A developmental comparison needs a task where visual input predicts position.
 
 ## Limits
 
