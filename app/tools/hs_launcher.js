@@ -39,22 +39,19 @@
       links: [['Runs', 'runs.html'], ['Models', 'models.html'], ['Docs', 'docs.html']]
     },
     home: {
-      title: 'hippsim', lede: 'Neurons and circuits. Pick a cell, or open a workspace of model tools.', back: true,
+      title: 'hippsim', lede: 'Neurons and circuits. Start from a cell, or from a model.', back: true,
       blocks: [
-        { group: 'Explore', icon: 'atlas', name: 'Neurons', sub: 'Cell atlas in 3D', close: true,
-          text: 'Every reconstructed cell, searchable by area, type and layer. Rotate it, hover a branch, then Simulate.' },
-        { icon: 'data', name: 'Cells & data', sub: 'Library', href: 'library.html',
-          text: 'Morphologies, sources, measurements and the repository files behind every model.' },
-        { group: 'Model tools', icon: 'morph', name: 'Cells & morphology', sub: 'Workspace 1', href: 'sim-studio.html',
-          text: 'Real neuron shapes, signals, channels, simple circuits and whole-brain axons.' },
-        { icon: 'trace', name: 'CA1 neuron', sub: 'Workspace 2', href: 'sim-ca1-neuron.html',
+        { icon: 'atlas', name: 'Cells', sub: 'Atlas, library and morphology tools', close: true,
+          text: 'Every reconstructed cell in 3D, searchable by area, type and layer, with its sources, measurements, signals and channels.',
+          more: [['Library', 'library.html'], ['Morphology tools', 'sim-studio.html']] },
+        { icon: 'trace', name: 'CA1 neuron', sub: 'Published models', href: 'sim-ca1-neuron.html',
           text: 'Published CA1 models: dendritic resonance, back-propagating spikes, AIS inhibition, bursting.' },
-        { icon: 'ladder', name: 'Lab research models', sub: 'Workspace 3', href: 'sim-lab-models.html',
+        { icon: 'ladder', name: 'Lab research models', sub: 'Our models', href: 'sim-lab-models.html',
           text: 'The model ladder, resonance and spiking analyses, full morphology, the PYR / PV / OLM circuit and place fields.' },
-        { icon: 'circuit', name: 'Hippocampal circuit', sub: 'Workspace 4', href: 'sim-circuit.html',
+        { icon: 'circuit', name: 'Hippocampal circuit', sub: 'Networks', href: 'sim-circuit.html',
           text: 'Signal flow EC → DG → CA3 → CA1, in a reduced network and with real cells connected.' },
-        { icon: 'other', name: 'Other systems', sub: 'Workspace 5', href: 'sim-other-systems.html',
-          text: 'Beyond the hippocampus: the action potential, a reflex arc, muscle and the fly escape circuit.' }
+        { icon: 'other', name: 'Other systems', sub: 'Beyond the hippocampus', href: 'sim-other-systems.html',
+          text: 'The action potential, a reflex arc, muscle and the fly escape circuit.' }
       ],
       links: [['All tools', 'simulator.html'], ['Runs', 'runs.html'], ['Models', 'models.html'], ['Docs', 'docs.html'], ['About', 'about.html']]
     },
@@ -102,6 +99,10 @@
 #hsl .seg i{display:block;font-style:normal;font-weight:600;margin:4px 0 8px;font-size:14px;color:var(--muted,#75665f)}
 #hsl .seg span{display:block;color:var(--muted,#75665f);font-size:14.5px;line-height:1.45}
 #hsl .seg em{display:block;font-style:normal;margin-top:12px;color:var(--accent,#a62961);font-weight:600;font-size:14px}
+#hsl .seg.card{cursor:default}
+#hsl .more{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;font-size:14px}
+#hsl .more a,#hsl .more button{white-space:nowrap;font:600 14px var(--f-body,system-ui,sans-serif);color:var(--accent,#a62961);background:none;border:0;padding:0;cursor:pointer;text-decoration:none}
+#hsl .more a:not(.go){color:var(--ink,#1b1616);text-decoration:underline;text-underline-offset:2px;font-weight:400}
 #hsl .foot{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:30px;padding-top:12px;border-top:1px solid var(--line,#cdb8ad);font-size:14px}
 #hsl .foot a{color:var(--ink,#1b1616)}#hsl .foot span{color:var(--muted,#75665f);margin-left:auto}
 @media (prefers-reduced-motion:reduce){#hsl{transition:none}}`;
@@ -123,18 +124,23 @@
     const ver = (window.HS_APP && HS_APP.version) ? 'version ' + HS_APP.version : '';
     const block = (b, k) => {
       const inner = `<svg viewBox="0 0 48 48" aria-hidden="true">${I[b.icon] || ''}</svg><div><b>${esc(b.name)}</b><i>${esc(b.sub)}</i><span>${esc(b.text)}</span><em>Open ${esc(b.name)} →</em></div>`;
+      if (b.more) {                                     // a card with one main action and extra links
+        const main = b.href ? `<a class="go" href="${b.href}">Open ${esc(b.name)} →</a>` : `<button class="go" type="button" data-k="${k}">Open ${esc(b.name)} →</button>`;
+        return `<div class="seg card"><svg viewBox="0 0 48 48" aria-hidden="true">${I[b.icon] || ''}</svg><div><b>${esc(b.name)}</b><i>${esc(b.sub)}</i><span>${esc(b.text)}</span>`
+          + `<p class="more">${main}${b.more.map(([t, h]) => `<a href="${h}">${esc(t)}</a>`).join('')}</p></div></div>`;
+      }
       return b.href ? `<a class="seg" href="${b.href}">${inner}</a>` : `<button class="seg" type="button" data-k="${k}">${inner}</button>`;
     };
     el.innerHTML = `<div class="in">${S.back ? '<a class="bk" href="#segments">← All segments</a>' : ''}<h1 id="hslt">${esc(S.title)}</h1>
 <p class="lede">${esc(S.lede)}</p>${groups(S.blocks, block)}
 <nav class="foot" aria-label="More">${S.links.map(([t, h]) => `<a href="${h}">${esc(t)}</a>`).join('')}<span>${ver}</span></nav></div>`;
-    el.querySelectorAll('button.seg').forEach(btn => btn.addEventListener('click', () => {
+    el.querySelectorAll('button.seg, button.go').forEach(btn => btn.addEventListener('click', () => {
       const b = S.blocks[+btn.dataset.k];
       if (b.screen) go(b.screen); else if (b.close) close();
     }));
     el.querySelectorAll('a').forEach(a => a.addEventListener('click', mark));
     el.scrollTop = 0;
-    (el.querySelector('.seg') || el).focus({ preventScroll: true });
+    (el.querySelector('a.seg, button.seg, .go') || el).focus({ preventScroll: true });
   }
 
   function go(id) {                                     // open a screen (and keep it in the address, so Back works)
