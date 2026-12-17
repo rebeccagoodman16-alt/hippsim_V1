@@ -1,0 +1,171 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,amssymb,hyperref,xcolor,caption,float,siunitx}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\definecolor{visp}{HTML}{D63C8A}
+\definecolor{caone}{HTML}{1F3F8F}
+\hypersetup{colorlinks=true,linkcolor=caone,urlcolor=caone,citecolor=caone}
+\captionsetup{font=small,labelfont=bf}
+\newcommand{\visp}{\textcolor{visp}{\textbf{VISp}}}
+\newcommand{\cao}{\textcolor{caone}{\textbf{CA1}}}
+
+\title{Spontaneous and evoked activity in mouse VISp L2/3 and CA1:\\
+spectra, power laws, coupling, Berkes KL and a self-consistent model}
+\author{Rebecca Goodman}
+\date{17 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Spike trains from 24 adult mice in the Allen Visual Coding Neuropixels functional-connectivity sessions were compared between a gray-screen spontaneous block and a natural movie, in primary visual cortex layer 2/3 (\visp) and hippocampal \cao. Every comparison is shown several ways: regions alone and superimposed, on linear, semi-log and log--log axes, as medians, as every mouse, as paired lines, scatter plots and difference distributions. The movie raises slow (1--4\,Hz) spike power in \visp\ and steepens its log--log spectral slope from $-0.336$ to $-0.447$ ($p = 3.0\times10^{-5}$), while \cao\ keeps a nearly flat slope and a theta peak. VISp--CA1 count correlations rise with the movie ($p = 1.2\times10^{-6}$). Movie--spontaneous KL divergence exceeds the split-half baseline in \visp\ but falls below it in \cao. A homogeneous self-consistent network (Pena et al.\ 2018) reaches the data's slow power only with an added slow input, and then its spectrum is steeper than the data and has no theta.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%-------------------------------------------------------------
+\section{Data and measures}
+\textbf{Data.} 24 of 26 Allen Visual Coding Neuropixels functional-connectivity sessions (adult mice), streamed from the public S3 bucket. Units passed ISI violations $<0.5$, amplitude cutoff $<0.1$ and presence ratio $>0.9$. \visp\ L2/3 = units at 11--39\,\% cortical depth; \cao\ = all good units. Spontaneous = gray-screen blocks of at least 30\,s; evoked = \texttt{natural\_movie\_one\_more\_repeats}.
+
+\textbf{Spectra.} Multitaper spectrum of each unit's spike train in 2\,s windows, divided by its rate, so that a Poisson process gives $S(f)/r = 1$; median over units per mouse, then median over mice.
+
+\textbf{Spectral summaries.}
+\begin{align}
+P_{1\text{--}4} &= \big\langle S(f)/r \big\rangle_{1\le f<4\,\mathrm{Hz}},\\
+\text{theta index} &= \frac{\langle S\rangle_{6\text{--}10}}{\tfrac12\left(\langle S\rangle_{2\text{--}4}+\langle S\rangle_{14\text{--}20}\right)}.
+\end{align}
+
+\textbf{Power law.} The excess over Poisson was fitted on 1--20\,Hz by least squares on log power,
+\begin{equation}
+\frac{S(f)}{r} = 1 + A\,f^{-\alpha},
+\end{equation}
+and the log--log slope $\beta$ is the straight-line slope of $\log_{10}(S/r)$ on $\log_{10} f$ over 1--8\,Hz.
+
+\textbf{Coupling.} Pearson correlation of 50\,ms spike counts for every pair of units (median per mouse) within \visp, within \cao\ and between them; multitaper coherence of the summed \visp\ and summed \cao\ trains.
+
+\textbf{Berkes KL.} Binary words of 8 units in 2\,ms bins; KL divergence between movie and spontaneous word distributions with the neuro-kl Dirichlet estimator, extrapolated in sample size, in bits/s. Baseline: KL between the two contiguous halves of the spontaneous block. \visp: mice with at least 8 L2/3 units ($n = 21$); \cao: $n = 24$.
+
+\textbf{Statistics.} Two-sided Wilcoxon signed-rank tests on paired per-mouse values.
+
+%-------------------------------------------------------------
+\section{Summary of results}
+\begin{table}[H]\centering\small
+\begin{tabular}{llrrrl}
+\toprule
+Measure & Region & Spont. & Movie & $p$ & $n$\\
+\midrule
+1--4\,Hz power / rate & VISp & 1.492 & 1.689 & 0.0048 & 24\\
+1--4\,Hz power / rate (still only) & VISp & 1.485 & 1.634 & 0.048 & 23\\
+1--4\,Hz power / rate & CA1 & -- & -- & 0.51 & 24\\
+Theta index & VISp & 0.911 & 0.864 & 0.0018 & 24\\
+Theta index & CA1 & 1.103 & 1.116 & 0.039 & 24\\
+Log--log slope $\beta$ (1--8\,Hz) & VISp & $-0.336$ & $-0.447$ & $3.0\times10^{-5}$ & 24\\
+Log--log slope $\beta$ (1--8\,Hz) & CA1 & $-0.069$ & $-0.058$ & 0.32 & 24\\
+Power-law amplitude $A$ & VISp & 1.283 & 1.738 & $1.3\times10^{-5}$ & 24\\
+Power-law exponent $\alpha$ & VISp & 1.954 & 2.114 & 0.089 & 24\\
+Power-law exponent $\alpha$ & CA1 & 0.738 & 0.738 & 0.12 & 24\\
+Count correlation, within VISp & -- & 0.054 & 0.048 & -- & 24\\
+Count correlation, within CA1 & -- & 0.027 & 0.029 & -- & 24\\
+Count correlation, VISp--CA1 & -- & 0.0015 & 0.0056 & $1.2\times10^{-6}$ & 24\\
+Coherence 6--10\,Hz & -- & 0.0006 & 0.0006 & -- & 24\\
+\midrule
+ & & Split-half & Movie & & \\
+KL (bits/s) & VISp & 5.54 & 13.38 & 0.011 & 21 (16 higher)\\
+KL (bits/s) & CA1 & 15.35 & 4.62 & 0.002 & 24 (5 higher)\\
+\bottomrule
+\end{tabular}
+\caption{Medians over mice. A dash means the value was not tabulated.}
+\end{table}
+
+%-------------------------------------------------------------
+\section{Original summary figures}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig00a_spectra_original.png}
+\caption{Spike spectra, spontaneous vs movie, as first reported for Part 7.9.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig00b_coupling_original.png}
+\caption{VISp--CA1 coupling as first reported.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig00c_kl_original.png}
+\caption{Berkes KL as first reported (log axis).}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig00d_running_original.png}
+\caption{Running vs still as first reported.}\end{figure}
+
+%-------------------------------------------------------------
+\section{Spectra: three axis scales, alone and superimposed}
+The same four median spectra appear on linear, semi-log and log--log axes (Fig.~\ref{fig:scales}). The linear axis hides the low-frequency differences; the log frequency axis shows the \visp\ movie effect below 5\,Hz and the \cao\ theta peak near 7\,Hz; the log--log axis shows that \visp's excess falls roughly as a straight line from 1 to 8\,Hz, while \cao's is nearly flat until theta.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig01_spectra_scales.png}
+\caption{Median spectra (power/rate) on linear, log-frequency and log--log axes. Rows: \visp\ alone, \cao\ alone, all four superimposed. Dashed = spontaneous, solid = movie. $n = 24$ mice.}\label{fig:scales}\end{figure}
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig02_spectra_per_mouse.png}
+\caption{Every mouse. (a--d) Each mouse's spectrum (thin) and the median (black), log--log. (e--h) Heatmaps of $\log_2(S/r)$, mice sorted by spontaneous 1--4\,Hz power. (i, k) Per-mouse $\log_2$ movie/spontaneous; (j, l) its median and interquartile range. The \visp\ increase is confined to $<5$\,Hz and present in most mice; \cao\ shows no consistent change.}\end{figure}
+
+%-------------------------------------------------------------
+\section{Power law on log--log axes}
+On log--log axes the \visp\ excess is close to a power law from 1 to about 5\,Hz, then drops to zero by 6--7\,Hz, so a single power law does not describe the whole band. The movie raises the amplitude $A$ and steepens the slope $\beta$; the exponent $\alpha$ changes less ($p = 0.089$). \cao's slow excess is shallow ($\alpha \approx 0.74$) and interrupted by theta. The log--log slope separates the two regions completely (Fig.~\ref{fig:pl}f).
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig03_power_law.png}
+\caption{(a--c) Excess power over Poisson, $S/r-1$, on log--log axes with power-law fits to the median spectra (dotted). (d, e) Per-mouse log--log slope, spontaneous vs movie. (f) Slopes of every mouse, both regions. (g, h) Amplitude and exponent in \visp. (i) Exponent against amplitude, every mouse and condition.}\label{fig:pl}\end{figure}
+
+\begin{figure}[H]\centering\includegraphics[width=0.95\textwidth]{fig04_spectral_metrics_views.png}
+\caption{Each spectral summary three ways: paired lines (median ticks, Wilcoxon $p$), movie against spontaneous with the identity line, and the histogram of differences (black = median). Rows: \visp\ 1--4\,Hz power, \visp\ theta index, \cao\ theta index, \cao\ 1--4\,Hz power.}\end{figure}
+
+%-------------------------------------------------------------
+\section{VISp--CA1 coupling}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig05_coupling_views.png}
+\caption{(a) All three correlation types superimposed (open = spontaneous, filled = movie). (b) Movie against spontaneous, all three. (c) Cumulative differences. (d--f) VISp--CA1 correlation as paired lines, scatter and differences. (g, h) Coherence of summed spike trains on log-frequency and log--log axes. (i) Slow (1--4\,Hz) coherence, $p = 0.14$. The movie raises between-region correlation in most mice; coherence stays below 0.012 at every frequency.}\end{figure}
+
+%-------------------------------------------------------------
+\section{Berkes KL}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig06_kl_views.png}
+\caption{(a, b) Split-half vs movie KL per mouse (log axis). (c) Both regions superimposed; dotted = equal. (d) $\log_2$(movie/split-half). (e) Cumulative distributions, dashed = split-half. (f) Ratio against the number of units in the recording. In \visp\ the movie distribution differs from spontaneous more than two halves of spontaneous do; in \cao\ it differs less, because the \cao\ split-half baseline is itself large. Panel f shows that region and number of recorded units are confounded.}\end{figure}
+
+%-------------------------------------------------------------
+\section{Running vs still}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig07_running_views.png}
+\caption{Spontaneous windows split into still (mean $|v| < 2$\,cm/s) and running ($>5$\,cm/s), 21 mice with at least 60 windows in each. (a) \cao\ theta index rises in 21/21 mice ($1.0525 \to 1.2481$, $p = 9.5\times10^{-7}$). (b) VISp--CA1 correlation falls ($0.0035 \to 0.0008$, $p = 0.009$). (c) Theta coherence, $p = 0.089$. (d) Theta scatter. (e) Five metrics as scaled changes, superimposed. (f) Mice with a larger theta increase lose less coupling (Spearman $\rho = 0.52$, $p = 0.015$).}\end{figure}
+
+%-------------------------------------------------------------
+\section{Data vs self-consistent model}
+\textbf{Model.} Self-consistent scheme of Pena et al.\ (2018), building on Dummer et al.\ (2014): one LIF neuron stands for a homogeneous E/I network ($C_E = 1000$, $C_I = 250$, $J = 0.1$\,mV, relative inhibition $g$, delta synapses, refractory period 2\,ms). Its input spectrum is updated from its own output for 12 generations. An optional slow input is an Ornstein--Uhlenbeck process,
+\begin{equation}
+S_\text{ext}(f) = \frac{2\sigma^2\tau_s}{1+(2\pi f \tau_s)^2},
+\end{equation}
+added to the recurrent input spectrum.
+
+\textbf{Three variants.} (1) No slow input, $g=7$, drive set to match the rate (20\,mV \visp, 22\,mV \cao): 2.71\,Hz and 4.27\,Hz, but slow power below Poisson (0.78 and 0.69). (2) $\sigma = 5$\,mV, $\tau_s = 0.5$\,s, $g = 7$: matches mean 1--4\,Hz power (1.57 and 1.50 vs data 1.49 and 1.47) but overshoots at 1\,Hz and dips well below Poisson at 5--10\,Hz. (3) A grid over $g \in \{7,10,15\}$, $\tau_s \in \{0.1,0.2,0.5\}$\,s, $\sigma \in \{2,\dots,5\}$\,mV and drive 16--24\,mV, minimising squared log error to the 1--40\,Hz spectrum plus rate error: best \visp\ $g = 10$, $\tau_s = 0.1$\,s, $\sigma = 4$\,mV, 24\,mV (3.58\,Hz); best \cao\ $g = 7$, $\tau_s = 0.1$\,s, $\sigma = 2$\,mV, 22\,mV (4.64\,Hz).
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrr}
+\toprule
+Log--log slope $\beta$, 1--8\,Hz & VISp & CA1\\
+\midrule
+Data, median spectrum & $-0.342$ & $-0.051$\\
+Model, no slow input & $+0.119$ & $+0.160$\\
+Model, 5\,mV, 0.5\,s slow input & $-1.023$ & $-1.025$\\
+Model, shape fit (0.1\,s) & $-0.558$ & $-0.364$\\
+\bottomrule
+\end{tabular}
+\caption{Slopes of data and model spectra.}\end{table}
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig08_data_vs_model.png}
+\caption{(a, b) Data and the three model variants on log--log axes; (d, e) the same on a log-frequency axis. (c) Both regions with their shape-fit models superimposed. (f) Per-mouse slopes (dots) against model slopes (bars).}\end{figure}
+
+\textbf{Reading.} A single Ornstein--Uhlenbeck input gives a Lorentzian, which is steeper than the data on log--log axes and leaves a dip below Poisson near 8\,Hz. The data's shallower, near power-law excess suggests slow input spread over many timescales (a sum of Lorentzians, or $1/f^\gamma$ input). No variant produces \cao\ theta, which needs a theta-band input or a resonant neuron. \visp\ in the shape fit also fires faster than the data (3.58 vs about 2.75\,Hz).
+
+%-------------------------------------------------------------
+\section{Limits}
+\begin{itemize}
+\item Adult mice only; no developmental comparison is possible with these sessions.
+\item The movie is a single 30\,s clip repeated; spontaneous and movie blocks differ in time within the session.
+\item KL uses 8 units; region and number of recorded units are confounded.
+\item Running changes CA1 theta and coupling strongly; still-only checks were run for 1--4\,Hz power only.
+\item The model is homogeneous (one population, delta synapses) and fitted to medians, not to each mouse.
+\end{itemize}
+
+\section{References}
+\begin{itemize}\small
+\item Berkes P, Orbán G, Lengyel M, Fiser J (2011). Spontaneous cortical activity reveals hallmarks of an optimal internal model of the environment. \emph{Science} 331:83--87. \href{https://doi.org/10.1126/science.1195870}{doi:10.1126/science.1195870}
+\item Dummer B, Wieland S, Lindner B (2014). Self-consistent determination of the spike-train power spectrum in a neural network with sparse connectivity. \emph{Front Comput Neurosci} 8:104. \href{https://doi.org/10.3389/fncom.2014.00104}{doi:10.3389/fncom.2014.00104}
+\item Pena RFO, Vellmer S, Bernardi D, Roque AC, Lindner B (2018). Self-consistent scheme for spike-train power spectra in heterogeneous sparse networks. \emph{Front Comput Neurosci} 12:9. \href{https://doi.org/10.3389/fncom.2018.00009}{doi:10.3389/fncom.2018.00009}
+\item Siegle JH et al.\ (2021). Survey of spiking in the mouse visual system reveals functional hierarchy. \emph{Nature} 592:86--92. \href{https://doi.org/10.1038/s41586-020-03171-x}{doi:10.1038/s41586-020-03171-x}
+\end{itemize}
+\end{document}
