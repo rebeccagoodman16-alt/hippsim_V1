@@ -12,7 +12,7 @@
   const header = document.querySelector('body > header');
   header.innerHTML = `
     <div class="hs-row1">
-      <a class="brand" href="index.html" data-tip="hippsim home">hippsim</a>
+      <a class="brand" href="index.html#home" data-tip="hippsim home">hippsim</a>
       <nav class="hs-crumb" aria-label="Location">
         <a class="hs-up" href="simulator.html" data-tip="All workspaces">← Simulate</a>
         <b class="hs-wsname">${esc(P.title)}</b>

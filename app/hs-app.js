@@ -43,7 +43,7 @@
   if (header && header.querySelector('.hs-gnav')) header.querySelector('.hs-gnav').innerHTML = navHTML();
   else if (header && !header.querySelector('.hs-tabs')) {   // tool pages keep their own header (← Simulate, workspace, numbered tools)                                                                                       // every other page
     const onHub = here === 'simulator.html';
-    header.innerHTML = `<div class="hs-row1"><a class="brand" href="index.html">hippsim</a><nav class="hs-gnav" aria-label="Sections">${navHTML()}</nav>
+    header.innerHTML = `<div class="hs-row1"><a class="brand" href="index.html#home">hippsim</a><nav class="hs-gnav" aria-label="Sections">${navHTML()}</nav>
       </div>`;
     header.classList.add('hs-gheader');
     const find = () => { const q = document.getElementById('hs-hq'); if (onHub && q) { q.scrollIntoView({block: 'center'}); q.focus(); } else location.href = 'simulator.html#find'; };
