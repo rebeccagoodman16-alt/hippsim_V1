@@ -299,7 +299,9 @@ def models_html() -> str:
     reg = json.loads((ROOT / "models/registry.json").read_text())
     refs = json.loads(subprocess.run(["node", "-e", "global.window={};" + (SITE / "hs-cards.js").read_text() + ";process.stdout.write(JSON.stringify(window.HS_CARDS.refs))"],
                                      capture_output=True, text=True, check=True).stdout)
-    base = _main_of(registry_html()).replace('<a class="hs-btn sm" href="models/', '<a class="hs-btn sm" href="models/')
+    base = _main_of(registry_html())
+    base = re.sub(r'<p class="hs-sub">Each tool opens at the baseline in its([\s\S]*?)</p>', lambda m: '<details class="hs-fold"><summary>About baselines and saved runs</summary><p>Each tool opens at the baseline in its' + m.group(1) + '</p></details>', base, count=1)
+    base = base.replace('<a class="hs-btn sm" href="models/', '<a class="hs-btn sm" href="models/')
     val = _main_of(validation_html()).replace('<nav class="hs-jumps" aria-label="On this page">', '<nav class="hs-jumps" aria-label="On this tab">')
     val = re.sub(r'<section id="cite">.*?</section>', "", val, flags=re.S)
     n_lab = sum(t["origin"] == "lab/rebecca" for t in reg["tools"].values())
@@ -346,8 +348,11 @@ cell.clamp(t, I)                           # NEURON time domain</pre>
 </head><body class="hs-hubpage">
 <header></header>
 <main class="hs-log-wrap"><h1>Models</h1>
-<p class="hs-sub">What each tool runs, what it starts from, how it was checked and how to cite it. {len(reg["tools"])} tools · {sum(t["n_perturbations"] for t in reg["tools"].values())} perturbations · {len(refs)} references.</p>
-<p class="hs-sub" style="margin-top:-6px">The neuron models in the Neurons → Simulate panel: <a href="docs.html#models">Docs → Models</a> · how checks are done: <a href="docs.html#validation">Docs → Validation</a> · new here: <a href="welcome.html">How hippsim works</a> · <a href="compartments.html">1, 2 or thousands of compartments? (Golomb, Lowet, Ceballos vs reconstructions)</a> · <a href="evoked-spontaneous.html">Spontaneous vs evoked activity (Berkes 2011): stimuli, binary words, m-test</a></p>
+<p class="hs-sub">{len(reg["tools"])} tools · {sum(t["n_perturbations"] for t in reg["tools"].values())} perturbations · {len(refs)} references</p>
+<details class="hs-fold"><summary>About this page</summary><p>What each tool runs, what it starts from, how it was checked and how to cite it.</p><ul>
+<li>The neuron models behind Neurons → Simulate: <a href="docs.html#models">Docs → Models</a></li><li>How checks are done: <a href="docs.html#validation">Docs → Validation</a></li>
+<li>New here: <a href="welcome.html">How hippsim works</a></li><li><a href="compartments.html">1, 2 or thousands of compartments?</a></li>
+<li><a href="vispsim/index.html">vispsim: spontaneous vs evoked activity (Berkes 2011)</a></li></ul></details>
 <nav class="hs-ptabs" role="tablist" aria-label="Models">{"".join(f'<a href="#{k}" role="tab" data-t="{k}">{n}</a>' for k, n, _ in tabs)}</nav>
 {"".join(f'<section class="hs-ptab" id="{k}" role="tabpanel" aria-label="{n}">{body}</section>' for k, n, body in tabs)}
 </main>

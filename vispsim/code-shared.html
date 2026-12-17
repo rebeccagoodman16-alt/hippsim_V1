@@ -1,0 +1,130 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Shared module for all spike-train figures</title><style>:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#5a606b,#9aa1ad);--line:light-dark(#d9dce2,#2a2f38);--panel:light-dark(#f6f7f9,#171b22);--a:light-dark(#c8336e,#f07aa6)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,serif}.wrap{max-width:980px;margin:0 auto;padding:22px max(3vw,16px) 50px}
+h1{font-size:26px;margin:4px 0 8px;line-height:1.2}h2{font-size:19px;margin:22px 0 6px}.pn{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--a);font-weight:700}
+p,li{max-width:80ch}a{color:var(--a)}dl{display:grid;grid-template-columns:9em 1fr;gap:4px 14px;font-size:15px}dt{color:var(--mute)}dd{margin:0}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;tab-size:4}
+.kw{color:light-dark(#9b1f5c,#f07aa6)}.cm{color:light-dark(#5a7a3a,#9ccc7a)}.st{color:light-dark(#1f4f8f,#8fb8ef)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.btns a,.btns button{font:inherit;font-size:14px;border:1px solid var(--a);border-radius:4px;padding:5px 12px;color:var(--a);background:transparent;text-decoration:none;cursor:pointer}
+details summary{cursor:pointer;color:var(--a);font-weight:600;margin:16px 0 6px}</style></head><body><div class="wrap"><div class="pn">Code · shared</div><h1>Shared module for all spike-train figures</h1>
+<dl><dt>Data</dt><dd>Allen Brain Observatory, Visual Coding – Neuropixels (Allen Institute MindScope Program; Siegle et al. 2021, <i>Nature</i> 592:86–92, <a href="https://doi.org/10.1038/s41586-020-03171-x" target="_blank" rel="noopener">doi:10.1038/s41586-020-03171-x</a>); L2/3 VISp units extracted into the two <code>allen_V1_L23_spikes_*.h5</code> files. Definitions: Pena et al. 2018, <i>Front Comput Neurosci</i> 12:9, <a href="https://doi.org/10.3389/fncom.2018.00009" target="_blank" rel="noopener">doi:10.3389/fncom.2018.00009</a>.</dd><dt>What it does</dt><dd>Window selection per condition, multitaper spectrum (Poisson-normalized or in 1/s), autocorrelation, band power.</dd><dt>Run</dt><dd>Put <code>spike_spectra.py</code>, the script and the two <code>.h5</code> files in one folder; <code>python your_script.py</code>. Needs numpy, scipy, pandas, h5py, matplotlib.</dd></dl><div class="runbox" style="border-left:4px solid #1F3F8F;background:rgba(31,63,143,.06);border-radius:0 6px 6px 0;padding:10px 14px;margin:12px 0;font-size:14px"><b>To run this yourself.</b> Packages: <code>numpy</code>, <code>scipy</code>, <code>pandas</code>, <code>h5py</code>, <code>matplotlib</code> (plus <code>requests</code> to fetch data). Data: the two <code>allen_V1_L23_spikes_*.h5</code> files are not stored here; build them from the public Allen dataset with the Colab notebook <code>spike_spectra_colab.ipynb</code> (sent in the chat), which streams the L2/3 V1 spike times from Amazon S3 and writes <code>spike_spectra.py</code> for you. Copy each script below into the same folder.</div><h2>spike_spectra.py</h2><div class="btns"><button type="button" data-copy="c2">Copy</button></div><pre id="c2"><span class="st">&quot;&quot;&quot;
+Shared functions for the spike-train spectra figures (Figs. 1-7).
+
+Inputs (from the Allen Visual Coding Neuropixels sessions, L2/3 V1 units):
+    allen_V1_L23_spikes_brain_observatory_23sessions.h5
+    allen_V1_L23_spikes_functional_connectivity_19sessions.h5
+
+Each file: one group per session -&gt;
+    attrs        session_type, age_in_days, genotype, n_V1, n_L23
+    units/       id, ndepth, firing_rate, ...
+    spike_times/ &lt;unit_id&gt; -&gt; spike times (s)
+    epochs/      &lt;stimulus&gt;/start_time, stop_time
+    running_speed/data, timestamps
+&quot;&quot;&quot;</span>
+<span class="kw">import</span> h5py
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> scipy.signal.windows <span class="kw">import</span> dpss
+
+FILES = [<span class="st">&quot;allen_V1_L23_spikes_brain_observatory_23sessions.h5&quot;</span>,
+         <span class="st">&quot;allen_V1_L23_spikes_functional_connectivity_19sessions.h5&quot;</span>]
+
+<span class="cm"># colors used in every figure</span>
+PAL = {<span class="st">&quot;Spontaneous&quot;</span>: <span class="st">&quot;#1F3F8F&quot;</span>, <span class="st">&quot;Natural movie 3&quot;</span>: <span class="st">&quot;#D63C8A&quot;</span>,
+       <span class="st">&quot;Natural movie 1&quot;</span>: <span class="st">&quot;#9E2A6B&quot;</span>, <span class="st">&quot;Natural movie&quot;</span>: <span class="st">&quot;#D63C8A&quot;</span>,
+       <span class="st">&quot;Drifting gratings&quot;</span>: <span class="st">&quot;#3C82CF&quot;</span>}
+LS = {<span class="st">&quot;Spontaneous&quot;</span>: <span class="st">&quot;-&quot;</span>, <span class="st">&quot;Natural movie 3&quot;</span>: <span class="st">&quot;-&quot;</span>, <span class="st">&quot;Natural movie 1&quot;</span>: <span class="st">&quot;--&quot;</span>,
+      <span class="st">&quot;Natural movie&quot;</span>: <span class="st">&quot;--&quot;</span>, <span class="st">&quot;Drifting gratings&quot;</span>: <span class="st">&quot;:&quot;</span>}
+
+MOVIES = [<span class="st">&quot;natural_movie_one&quot;</span>, <span class="st">&quot;natural_movie_three&quot;</span>, <span class="st">&quot;natural_movie_one_more_repeats&quot;</span>]
+GRATINGS = [<span class="st">&quot;drifting_gratings&quot;</span>, <span class="st">&quot;drifting_gratings_75_repeats&quot;</span>]
+
+
+<span class="kw">def</span> merge_segments(start, stop, gap=0.1):
+    <span class="st">&quot;&quot;&quot;Merge back-to-back presentations (movie frames, grating trials) into segments.&quot;&quot;&quot;</span>
+    order = np.argsort(start)
+    start, stop = start[order], stop[order]
+    segs, (a, b) = [], (start[0], stop[0])
+    <span class="kw">for</span> s, e <span class="kw">in</span> zip(start[1:], stop[1:]):
+        <span class="kw">if</span> s - b &lt; gap:
+            b = max(b, e)
+        <span class="kw">else</span>:
+            segs.append((a, b))
+            a, b = s, e
+    segs.append((a, b))
+    <span class="kw">return</span> segs
+
+
+<span class="kw">def</span> condition_windows(epochs, win, split_movies=<span class="kw">False</span>):
+    <span class="st">&quot;&quot;&quot;Non-overlapping window starts (s) inside each condition.
+    Spontaneous: gray-screen blocks &gt;= 30 s. Movies: merged frames.
+    Gratings: one window set per 2 s trial.&quot;&quot;&quot;</span>
+    <span class="kw">def</span> starts(segs):
+        <span class="kw">return</span> [t <span class="kw">for</span> a, b <span class="kw">in</span> segs <span class="kw">for</span> t <span class="kw">in</span> np.arange(a, b - win + 1e-9, win)]
+    out = {}
+    <span class="kw">if</span> <span class="st">&quot;spontaneous&quot;</span> <span class="kw">in</span> epochs:
+        e = epochs[<span class="st">&quot;spontaneous&quot;</span>]
+        out[<span class="st">&quot;Spontaneous&quot;</span>] = starts([(a, b) <span class="kw">for</span> a, b <span class="kw">in</span> zip(e[<span class="st">&quot;start_time&quot;</span>][:], e[<span class="st">&quot;stop_time&quot;</span>][:]) <span class="kw">if</span> b - a &gt;= 30])
+    <span class="kw">for</span> n <span class="kw">in</span> MOVIES:
+        <span class="kw">if</span> n <span class="kw">in</span> epochs:
+            name = {<span class="st">&quot;natural_movie_three&quot;</span>: <span class="st">&quot;Natural movie 3&quot;</span>}.get(n, <span class="st">&quot;Natural movie 1&quot;</span>) <span class="kw">if</span> split_movies <span class="kw">else</span> <span class="st">&quot;Natural movie&quot;</span>
+            e = epochs[n]
+            out.setdefault(name, []).extend(starts(merge_segments(e[<span class="st">&quot;start_time&quot;</span>][:], e[<span class="st">&quot;stop_time&quot;</span>][:])))
+    <span class="kw">for</span> n <span class="kw">in</span> GRATINGS:
+        <span class="kw">if</span> n <span class="kw">in</span> epochs:
+            e = epochs[n]
+            out[<span class="st">&quot;Drifting gratings&quot;</span>] = starts(list(zip(e[<span class="st">&quot;start_time&quot;</span>][:], e[<span class="st">&quot;stop_time&quot;</span>][:])))
+    <span class="kw">return</span> {k: v <span class="kw">for</span> k, v <span class="kw">in</span> out.items() <span class="kw">if</span> len(v)}
+
+
+<span class="kw">class</span> Spectra:
+    <span class="st">&quot;&quot;&quot;Multitaper spike-train spectrum for one bin width and window length.&quot;&quot;&quot;</span>
+
+    <span class="kw">def</span> __init__(self, dt=0.002, win=2.0, nw=2, k=3):
+        self.dt, self.win = dt, win
+        self.nb = int(round(win / dt))
+        self.tapers = dpss(self.nb, nw, k)          <span class="cm"># unit-norm DPSS tapers, shape (k, nb)</span>
+        self.k = k
+        self.freqs = np.fft.rfftfreq(self.nb, dt)
+
+    <span class="kw">def</span> counts(self, t, t0):
+        idx = ((t[(t &gt;= t0) &amp; (t &lt; t0 + self.win)] - t0) / self.dt).astype(int)
+        <span class="kw">return</span> np.bincount(idx, minlength=self.nb)[:self.nb].astype(float)
+
+    <span class="kw">def</span> psd(self, t, starts, unit=<span class="st">&quot;poisson&quot;</span>):
+        <span class="st">&quot;&quot;&quot;unit=&#x27;poisson&#x27;: divided by mean count per bin, so a Poisson train = 1.
+        unit=&#x27;hz&#x27;: (spikes/s)^2/Hz = 1/s, saturating at the firing rate (Pena 2018, Eq. 5).&quot;&quot;&quot;</span>
+        P, m = np.zeros(len(self.freqs)), 0.0
+        <span class="kw">for</span> t0 <span class="kw">in</span> starts:
+            n = self.counts(t, t0)
+            m += n.mean()
+            P += (np.abs(np.fft.rfft(self.tapers * (n - n.mean()), axis=1)) ** 2).mean(0)
+        P /= len(starts)
+        m /= len(starts)
+        rate = m / self.dt
+        <span class="kw">if</span> unit == <span class="st">&quot;poisson&quot;</span>:
+            <span class="kw">return</span> (P / m <span class="kw">if</span> m &gt; 0 <span class="kw">else</span> np.full_like(P, np.nan)), rate
+        <span class="kw">return</span> P / self.dt, rate
+
+    <span class="kw">def</span> acf(self, t, starts, max_lag=1.0):
+        <span class="st">&quot;&quot;&quot;Unbiased autocorrelation of the mean-subtracted rate, (spikes/s)^2, from the zero-padded FFT.&quot;&quot;&quot;</span>
+        L = int(max_lag / self.dt)
+        overlap = self.nb - np.abs(np.arange(-L, L + 1))
+        A = np.zeros(2 * L + 1)
+        <span class="kw">for</span> t0 <span class="kw">in</span> starts:
+            r = self.counts(t, t0) / self.dt
+            r -= r.mean()
+            c = np.fft.irfft(np.abs(np.fft.rfft(r, 2 * self.nb)) ** 2, 2 * self.nb)
+            A += np.concatenate([c[-L:], c[:L + 1]])
+        <span class="kw">return</span> np.arange(-L, L + 1) * self.dt, A / len(starts) / overlap
+
+
+<span class="kw">def</span> band(freqs, S, lo, hi):
+    m = (freqs &gt;= lo) &amp; (freqs &lt; hi)
+    <span class="kw">return</span> np.nanmean(S[..., m], axis=-1)
+
+
+<span class="kw">def</span> sessions(path):
+    <span class="st">&quot;&quot;&quot;Yield (session_key, group) for every session in one file.&quot;&quot;&quot;</span>
+    <span class="kw">with</span> h5py.File(path, <span class="st">&quot;r&quot;</span>) <span class="kw">as</span> f:
+        <span class="kw">for</span> key <span class="kw">in</span> f:
+            <span class="kw">yield</span> key, f[key]
+</pre><p style="margin-top:24px"><a href="part-6.html#sp-methods">← Back to the figures</a></p></div><script>document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{try{navigator.clipboard.writeText(document.getElementById(b.dataset.copy).innerText);b.textContent='Copied'}catch(e){}}));</script><script src="trail.js" defer></script><script src="book.js"></script></body></html>

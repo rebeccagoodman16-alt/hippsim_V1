@@ -352,7 +352,7 @@ cell.clamp(t, I)                           # NEURON time domain</pre>
 <details class="hs-fold"><summary>About this page</summary><p>What each tool runs, what it starts from, how it was checked and how to cite it.</p><ul>
 <li>The neuron models behind Neurons → Simulate: <a href="docs.html#models">Docs → Models</a></li><li>How checks are done: <a href="docs.html#validation">Docs → Validation</a></li>
 <li>New here: <a href="welcome.html">How hippsim works</a></li><li><a href="compartments.html">1, 2 or thousands of compartments?</a></li>
-<li><a href="evoked-spontaneous.html">Spontaneous vs evoked activity (Berkes 2011)</a></li></ul></details>
+<li><a href="vispsim/index.html">vispsim: spontaneous vs evoked activity (Berkes 2011)</a></li></ul></details>
 <nav class="hs-ptabs" role="tablist" aria-label="Models">{"".join(f'<a href="#{k}" role="tab" data-t="{k}">{n}</a>' for k, n, _ in tabs)}</nav>
 {"".join(f'<section class="hs-ptab" id="{k}" role="tabpanel" aria-label="{n}">{body}</section>' for k, n, body in tabs)}
 </main>

@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results and how they held up — Spontaneous vs evoked explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#5a606b,#9aa1ad);--line:light-dark(#d9dce2,#2a2f38);--panel:light-dark(#f4f5f7,#171b22);--a:light-dark(#c8336e,#f07aa6);--b:light-dark(#D63C8A,#f5a45a);--n:light-dark(#3a3f48,#c9ced6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:600;margin:0 0 10px}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;font-weight:600;margin:0 0 8px}
+p{max-width:70ch;margin:0 0 12px}
+.note{color:var(--mute);font-size:14px}
+svg text{font:13px Literata,Georgia,serif;fill:var(--ink)}
+html{scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+.expgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:clamp(18px,3vw,36px);margin-top:14px}
+.expgrid figure{margin:0}
+.expgrid svg:not(mjx-container svg){width:100%;height:auto;display:block}
+.expgrid figcaption{font-size:15px;margin-top:8px}
+.expgrid figcaption b{display:block;font-size:17px;margin-bottom:2px}
+.exp-s text{font:13px Georgia,"Times New Roman",serif;fill:currentColor}
+.exp-s .sm{font-size:11.5px}
+.exp-s .mu{fill:var(--mute)}
+
+
+.stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.screen{background:#1b1d21;border-radius:10px;padding:clamp(10px,1.6vw,18px);box-shadow:0 10px 0 -4px light-dark(#d4d7dd,#000)}
+canvas{display:block;width:100%;height:auto}
+#scr{aspect-ratio:130/100;background:#000;border-radius:3px;image-rendering:auto}
+.cap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#b8bcc4;font-size:13px;margin-top:8px}
+.conds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.conds button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer;text-align:left}
+.conds button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 12px;font-size:15px}
+dt{color:var(--mute)}dd{margin:0}
+.tl{display:flex;gap:3px;margin:8px 0 2px}
+.tl span{flex:1;height:26px;border-radius:2px;font-size:12px;display:grid;place-items:center;color:#fff;overflow:hidden}
+
+
+.rec{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.rec{grid-template-columns:minmax(0,1fr)}}
+#ras{aspect-ratio:3/1.35;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.word{font:600 clamp(18px,2.4vw,26px)/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;overflow-wrap:anywhere;margin:4px 0 2px}
+.word i{font-style:normal;color:var(--b)}
+.big{font-size:clamp(28px,3.4vw,40px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-top:14px}
+.figs div{font-size:14px;color:var(--mute)}
+
+
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:16px 0}
+.flow div{border-top:3px solid var(--ink);padding-top:10px}
+.flow b{display:block;font-size:17px;margin-bottom:4px}
+.flow p{font-size:15px;margin:0}
+.ages{display:grid;grid-template-columns:7em repeat(4,minmax(0,1fr));gap:4px 8px;font-size:14px;align-items:center;margin-top:8px}
+.ages .h{color:var(--mute)}
+.ages i{display:block;height:16px;border-radius:2px}
+.ages span{display:flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
+.find{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:20px}
+.find>div{font-size:15px}
+.find .big{color:var(--b)}
+
+
+.toy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,40px);margin:26px 0 10px;padding-top:18px;border-top:2px solid var(--ink)}
+@media(max-width:820px){.toy{grid-template-columns:minmax(0,1fr)}}
+.toy h3{font-size:20px;margin:0 0 6px}
+.ctl2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin:10px 0}
+.ctl2 input{grid-column:1/-1;width:100%;height:28px;accent-color:var(--a)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--b)}
+.wl{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:6px;flex-wrap:wrap;gap:6px}
+.wl i{display:inline-block;width:12px;height:10px;margin:0 4px 0 8px}
+.ka{background:var(--a)}.ks{background:var(--b)}
+.wr{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:8px;align-items:center;font-size:13px;margin:2px 0}
+.wr code{font:13px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
+.wr span{display:block;height:6px;border-radius:2px;margin:1px 0}
+
+.figs .big{font-size:clamp(28px,3.4vw,40px);color:var(--ink)}
+.est{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.est .btn{min-height:44px;font:inherit;font-size:15px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+
+.top{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.tabs button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+#fit{width:100%;height:340px;display:block}
+.side{background:var(--panel);border-radius:8px;padding:18px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin-bottom:12px}
+.ctl label{font-size:15px}.ctl output{font-variant-numeric:tabular-nums;font-size:15px}
+.ctl input{grid-column:1/-1;width:100%;accent-color:var(--a);height:28px}
+select{font:inherit;font-size:16px;min-height:44px;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 8px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.res{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.bar{display:grid;grid-template-columns:2.6em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.bar i{display:block;height:14px;border-radius:2px;background:var(--n)}
+.bar span{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(28px,3.4vw,40px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:10px}
+.figs div{font-size:14px;color:var(--mute)}
+
+
+.lit{list-style:none;margin:18px 0 0;padding:0;border-left:2px solid var(--line)}
+.lit li{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:12px;padding:10px 0 10px 14px;position:relative}
+.lit li::before{content:"";position:absolute;left:-6px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--n)}
+.lit .yr{font-weight:600;font-variant-numeric:tabular-nums;padding-top:2px}
+.lit .tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:3px;background:var(--panel);border:1px solid var(--line)}
+.lit .v-supports::before{background:var(--a)}.lit .v-supports .tag{border-color:var(--a);color:var(--a)}
+.lit .v-challenges::before{background:var(--b)}.lit .v-challenges .tag{border-color:var(--b);color:var(--b)}
+.lit .prep{color:var(--mute);font-size:14px}
+.lit p{margin:4px 0 0;font-size:15px}
+.lit a{color:inherit}
+.lit .nr{color:var(--mute);font-size:13px}
+.take{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:22px 0 12px}
+.take div{border-top:3px solid var(--ink);padding-top:8px;font-size:15px}
+.take b{display:block;font-size:17px;margin-bottom:4px}
+
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin:16px 0}.plan div{border-top:3px solid var(--ink);padding-top:8px;font-size:15px}.plan b{display:block;font-size:17px;margin-bottom:4px}.plan code{font-size:14px}
+
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(18px,3vw,40px)}
+.two svg:not(mjx-container svg){width:100%;height:240px;display:block}
+.eq{font-size:15px;color:var(--mute);margin-top:6px}
+
+.refs{padding-left:1.4em;font-size:15px;max-width:90ch}.refs li{margin:6px 0}.refs a{color:var(--a)}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1340px;margin:0 auto;padding:0 max(3vw,16px)}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
+.side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;padding:18px 0 30px;font-size:15px}
+@media(max-width:1000px){.sidenav{position:sticky;top:0;z-index:5;max-height:none;margin:0 calc(-1*max(3vw,16px));padding:8px max(3vw,16px);display:flex;gap:6px;overflow-x:auto;white-space:nowrap;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}.sidenav .part{display:none}.sidenav a{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:0;font-size:14px}}
+.sidenav .part{font-size:13px;color:var(--mute);margin:16px 0 4px}
+.sidenav a{display:block;color:inherit;text-decoration:none;padding:3px 8px;border-radius:5px;line-height:1.35}
+.sidenav a:hover,.sidenav a.on{background:var(--panel);color:var(--a)}
+.hero{padding:clamp(28px,4vw,56px) 0 10px}
+.hero h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:600;margin:0 0 12px}
+.lead{font-size:17px;max-width:70ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0 4px}
+.facts div{border-top:3px solid var(--a);padding-top:6px;font-size:14px;color:var(--mute)}
+.facts b{display:block;font-size:24px;color:var(--ink)}
+.part-h{font-size:14px;color:var(--mute);margin:36px 0 0;padding-top:12px;border-top:2px solid var(--ink)}
+section.s{padding:10px 0 18px;border-bottom:1px solid var(--line)}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:52px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"";flex:none;width:11px;height:11px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.sec[open]>summary::before{transform:rotate(45deg)}
+details.sec>summary h2{margin:0;font-size:clamp(20px,2.3vw,26px)}
+details.sec>summary:hover h2{color:var(--a)}
+.figlink{display:inline-flex;align-items:center;text-decoration:none;color:var(--a)!important;border-color:var(--a)!important}
+.secbtn{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;cursor:pointer;margin:14px 8px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start;margin:10px 0 18px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+svg.vz{width:100%;height:300px;display:block;color:var(--ink)}
+svg.vz text{font:13px Georgia,"Times New Roman",serif;fill:currentColor}svg.vz .sm{font-size:12px}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px 24px;margin:12px 0 18px;font-size:15px}
+.defs div{display:grid;grid-template-columns:5.2em 1fr;gap:8px;align-items:baseline}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}
+.tick{padding-left:1.2em}.tick li{margin:4px 0}
+h3{font-size:18px;margin:18px 0 6px}
+.flowline{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;counter-reset:f}
+.flowline li{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px;background:var(--panel)}
+.flowline b{display:block;color:var(--a)}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.lmrow{margin:16px 0 4px}
+html{scroll-behavior:auto!important}
+details.sec>.secbody,details.sec>.closedot{transition:opacity .16s ease}
+details.sec.closing>.secbody,details.sec.closing>.closedot{opacity:0}
+details.sec[open]>.secbody{animation:secin .18s ease}
+@keyframes secin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){details.sec[open]>.secbody{animation:none}}
+#lmov{position:fixed;inset:0;z-index:100}
+#lmov .lmback{position:absolute;inset:0;background:rgba(10,12,16,.38)}
+#lmov .lmpanel{position:absolute;background:var(--paper,light-dark(#fff,#15171c));display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+#lmov.panel .lmpanel{top:0;right:0;bottom:0;width:min(720px,56vw)}
+#lmov.popup .lmpanel{left:50%;top:50%;transform:translate(-50%,-50%);width:min(960px,94vw);height:min(88vh,1000px);border-radius:12px;overflow:hidden}
+@media(max-width:760px){#lmov.panel .lmpanel,#lmov.popup .lmpanel{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;height:92vh;border-radius:14px 14px 0 0}}
+.lmbar{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line)}
+.lmbar b{flex:1;font-size:16px;line-height:1.25}
+.lmbar a{font-size:14px;color:var(--a);white-space:nowrap}
+.lmbar button{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:transparent;color:inherit;font-size:18px;cursor:pointer}
+#lmframe{flex:1;width:100%;border:0;background:var(--paper,light-dark(#fff,#15171c))}
+html.lm-open{overflow:hidden}
+.lmset{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:14px 0 0}
+.lmset select{font:inherit;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink)}
+.spd{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-left:10px}
+.spd input{width:130px;accent-color:var(--a)}
+.spd output{min-width:3.2em;color:var(--ink);font-variant-numeric:tabular-nums}
+.learnmore{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1.5px solid var(--a);border-radius:4px;color:var(--a);text-decoration:none;font-size:15px;font-weight:600}
+.learnmore::after{content:"→"}
+.learnmore:hover{background:var(--a);color:#fff}
+.deep{max-width:1100px;margin:0 auto;padding:24px max(3vw,16px) 60px}
+.deep h1{font-size:clamp(28px,3.6vw,42px);line-height:1.1;margin:8px 0 18px}
+.deep .crumb a{color:var(--a)}
+mjx-container[display="true"]{margin:12px 0!important;padding:2px 0}
+.closedot{display:block;margin:14px auto 6px;width:44px;height:44px;border:0;background:transparent;cursor:pointer;position:relative;padding:0}
+.closedot::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--a);transition:transform .15s}
+.closedot:hover::after,.closedot:focus-visible::after{transform:scale(1.35)}
+.closedot:focus-visible{outline:2px solid var(--a);outline-offset:-8px;border-radius:50%}
+.secbody>:first-child{margin-top:4px}
+.secbody p,.secbody li{max-width:72ch}
+.secbody .two p,.secbody .two li{max-width:none}
+section.s{scroll-margin-top:12px}
+@media(max-width:1000px){section.s{scroll-margin-top:60px}}
+
+.rcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.rc{border:1px solid var(--line);border-radius:10px;padding:14px 16px 10px;background:var(--panel);display:flex;flex-direction:column}
+.rch{display:flex;justify-content:space-between;align-items:center}
+.rcfig{font-size:13px;color:var(--mute);letter-spacing:.02em}
+.rci{width:40px;height:24px;color:var(--b)}
+.rcbig{font-size:30px;font-weight:700;color:var(--b);line-height:1.1;margin:6px 0 4px}
+.rctake{font-size:15.5px;line-height:1.45;margin:0 0 8px;flex:1}
+.rcmore>summary{cursor:pointer;font-size:14px;color:var(--a);min-height:32px;display:flex;align-items:center}
+.rcmore p{font-size:14px;color:var(--mute);margin:4px 0 6px}
+.spfig{margin:22px 0 28px;padding-top:12px;border-top:1px solid var(--line);scroll-margin-top:16px}
+.spfig .fh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.spfig .fn{font-size:13px;font-weight:600;color:#fff;background:var(--a);border-radius:3px;padding:2px 8px;letter-spacing:.02em}
+.spfig .ft{font-size:18px;font-weight:600}
+.spfig img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;background:#fff}
+.spfig .fc{font-size:14px;color:var(--mute);margin:8px 0 4px;max-width:none}
+.spfig ul{margin:4px 0 0;padding-left:1.2em;font-size:15px}.spfig li{margin:2px 0}
+.figidx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin:10px 0 4px;padding:0;list-style:none}
+.figidx a{display:flex;gap:8px;align-items:baseline;padding:8px 10px;border:1px solid var(--line);border-radius:6px;text-decoration:none;color:inherit;font-size:14px;background:var(--panel)}
+.figidx a b{color:var(--a);white-space:nowrap}
+
+
+.home{max-width:1180px;margin:0 auto;padding:0 max(3vw,16px) 60px}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px;margin:26px 0}
+.pcard{display:grid;grid-template-columns:1fr;gap:12px;border:1px solid var(--line);border-radius:6px;padding:16px;background:var(--bg)}
+.pcard:hover{border-color:var(--a)}
+.pcard img{width:100%;height:170px;object-fit:contain;border-radius:4px;border:1px solid var(--line);background:#fff}
+.pn{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--a);font-weight:700}
+.pcard h2{font-size:21px;margin:2px 0 6px;line-height:1.2}.pcard h2 a{color:inherit;text-decoration:none}
+.pcard p{margin:0 0 8px;font-size:15px;color:var(--mute)}
+.pcard ul{margin:0;padding-left:18px;font-size:14px}.pcard li{margin:2px 0}
+.pcard li a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}.pcard li a:hover{color:var(--a)}
+.pcard .go{display:inline-block;margin-top:8px;font-weight:600;color:var(--a);text-decoration:none}
+.also{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 22px}
+.also a{border:1px solid var(--line);border-radius:4px;padding:10px 14px;text-decoration:none;color:inherit;font-weight:600}.also a:hover{border-color:var(--a);color:var(--a)}
+.phead{padding:22px 0 6px}.phead h1{font-size:clamp(28px,3.6vw,40px);margin:4px 0 6px;line-height:1.1}.phead p{color:var(--mute);margin:0 0 12px;max-width:760px}
+.crumb a{color:var(--a)}
+.pnav{display:flex;justify-content:space-between;gap:12px;margin:34px 0 10px;flex-wrap:wrap}
+.pnav a{flex:1 1 260px;border:1px solid var(--line);border-radius:6px;padding:12px 16px;text-decoration:none;color:inherit}.pnav a:hover{border-color:var(--a)}
+.pnav small{display:block;color:var(--mute)}.pnav b{color:var(--a)}.pnav .nx{text-align:right}
+.prov{border-left:4px solid var(--a);background:var(--panel);border-radius:0 6px 6px 0;padding:10px 14px;margin:10px 0 14px;font-size:14.5px}
+.prov dl{margin:0}.prov dt{color:var(--mute)}.prov a{color:var(--a)}
+.sidenav .grp{font-size:12px;color:var(--mute);margin:10px 0 2px 8px;text-transform:uppercase;letter-spacing:.06em}
+a.codelink{margin-left:auto;font-size:13px;font-weight:600;color:var(--a);text-decoration:none;border:1px solid var(--a);border-radius:4px;padding:3px 10px;white-space:nowrap}
+a.codelink::before{content:"</> ";font-family:ui-monospace,Menlo,monospace}
+a.codelink:hover{background:var(--a);color:#fff}
+.spfig .src{font-size:13.5px;color:var(--mute);margin:4px 0 0}.spfig .src a{color:var(--a)}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+<style id="navtoggle-css">
+#navtoggle{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:30;width:20px;height:64px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-left:0;border-radius:0 8px 8px 0;background:var(--bg);color:var(--mute);font:16px/1 system-ui,sans-serif;cursor:pointer;opacity:.75}
+#navtoggle:hover,#navtoggle:focus-visible{opacity:1;color:var(--ink);width:24px}
+#navtoggle:focus-visible{outline:2px solid #3C82CF;outline-offset:2px}
+@media(min-width:1001px){html.nav-off .layout{grid-template-columns:minmax(0,1fr);max-width:1600px;padding-left:max(3vw,36px)}
+html.nav-off .sidenav{display:none}}
+@media(max-width:1000px){#navtoggle{display:none}}
+</style><style id="academic-css">
+.content table:not(.bk){border-collapse:collapse;border-top:1.6px solid var(--ink);border-bottom:1.6px solid var(--ink);font-variant-numeric:tabular-nums}
+.content table:not(.bk) thead th,.content table:not(.bk) tr:first-child th{border-bottom:.8px solid var(--ink)}
+.content table:not(.bk) tbody tr:last-child td{border-bottom:0}
+.content figcaption b:first-child{font-variant:small-caps;letter-spacing:.02em}
+.content figure{margin-left:0;margin-right:0}
+.content sup a{text-decoration:none}
+</style><style id="restyle-css">
+.phead h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;font-weight:600}
+.phead>p.lede{font-size:17px;color:var(--ink);max-width:68ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0 8px}
+.facts div{border-top:3px solid var(--a);padding-top:6px;font-size:13.5px;color:var(--mute)}.facts b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.inpart{margin:22px 0 8px}.inpart>h3{font-size:14px;color:var(--mute);font-weight:600;margin:0 0 10px}
+.scards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.scard{display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line);border-radius:6px;overflow:hidden;color:inherit;text-decoration:none;background:var(--bg)}
+.scard:hover{border-color:var(--a)}.scard:hover b{color:var(--a)}
+.scard img{width:100%;height:110px;object-fit:contain;background:#fff;border-bottom:1px solid var(--line)}
+.scard .t{padding:10px 12px 12px}.scard .k{font-size:12.5px;color:var(--a);font-weight:700;font-variant-numeric:tabular-nums}
+.scard b{display:block;font-size:15.5px;line-height:1.25;margin:2px 0 4px}.scard span{font-size:13.5px;color:var(--mute);line-height:1.4}
+details.provd{margin:14px 0 6px;border-left:4px solid var(--a);background:var(--panel);border-radius:0 6px 6px 0}
+details.provd>summary{cursor:pointer;padding:9px 14px;font-size:14px;font-weight:600;list-style:none}details.provd>summary::-webkit-details-marker{display:none}
+details.provd>summary::after{content:" ▾";color:var(--mute)}details.provd[open]>summary::after{content:" ▴"}
+details.provd>.prov{margin:0;border:0;background:none;padding:0 14px 12px}
+.phead .row{justify-content:flex-end;font-size:13.5px;margin-top:10px}.phead .row .secbtn{min-height:36px;font-size:13.5px}
+section.s{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+details.sec>summary h2 .no,.sidenav a .no{color:var(--mute);font-weight:400;margin-right:8px;font-variant-numeric:tabular-nums}
+details.sec>summary h2 .no{font-size:.8em}
+</style><style id="cardph-css">.scard .ph{height:110px;display:flex;align-items:flex-end;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,rgba(31,63,143,.10),rgba(214,60,138,.10))}
+.scard:nth-child(even) .ph{background:linear-gradient(135deg,rgba(214,60,138,.10),rgba(60,130,207,.12))}
+.scard .ph i{font-size:44px;line-height:1;font-weight:600;font-style:normal;color:#1F3F8F;opacity:.85;font-variant-numeric:tabular-nums}
+.scard .ph svg{width:46px;height:46px;opacity:.8}</style></head>
+<body>
+<div class="layout"><nav class="sidenav" aria-label="Sections"><div class="part">This part</div><a href="#results"><span class="no">3.1</span>Results figure by figure</a><a href="#debate"><span class="no">3.2</span>How the result has held up</a><a href="#refs"><span class="no">3.3</span>Sources</a><div class="part">Other parts</div><a href="part-1.html">1. The idea and the experiment</a><a href="part-2.html">2. Analysis: comparing the distributions</a><a href="part-3.html">3. Results and how they held up</a><a href="part-4.html">4. Neuropixels</a><a href="part-5.html">5. Data access</a><a href="part-6.html">6. My research: spike-train statistics and models</a><a href="part-7.html">7. Next direction: V1 and hippocampus</a><a href="notebook.html">Live notebook</a><a href="sources.html">Sources log</a><a href="index.html">Overview</a></nav><div class="content"><div class="phead"><p class="crumb"><a href="index.html">← Berkes et al. 2011: overview</a></p><div class="pn">Part 3 of 7</div><h1>Results and how they held up</h1><p class="lede">Each figure's finding, the later papers for and against, and the sources.</p><div class="facts"><div><b>ρ = −0.70</b>KL vs age</div><div><b>ρ = 0.73</b>correlations vs age</div><div><b>ρ = −0.72</b>transitions vs age</div><div><b>ρ = −0.79</b>sparseness vs age</div><div><b>m = 943</b>movie vs gratings</div></div><details class="provd"><summary>Source, organism and code</summary><div class="prov"><b>Source.</b> Berkes P, Orbán G, Lengyel M, Fiser J (2011) Spontaneous cortical activity reveals hallmarks of an optimal internal model of the environment. <i>Science</i> 331:83–87. <a href="https://doi.org/10.1126/science.1195870" target="_blank" rel="noopener">doi:10.1126/science.1195870</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3065813/" target="_blank" rel="noopener">free full text (PMC3065813)</a>. Organism: ferret (<i>Mustela putorius furo</i>), awake, V1 layer 2/3, 16-channel linear array, 16 animals at four ages. Recordings: not public. Analysis code by the first author: <a href="https://github.com/pberkes/neuro-kl" target="_blank" rel="noopener">github.com/pberkes/neuro-kl</a> (KL estimator) and <a href="https://github.com/pberkes/mtest" target="_blank" rel="noopener">github.com/pberkes/mtest</a> (m-test). Simulated values on these pages are labeled as such.</div></details><div class="inpart"><h3>In this part</h3><div class="scards"><a class="scard" href="#results"><div class="ph"><i>3.1</i><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M4 34 C12 10,18 10,23 26 S34 40,42 12" fill="none" stroke="#D63C8A" stroke-width="2.5"/><path d="M4 40h38" stroke="#1F3F8F" stroke-width="2"/></svg></div><div class="t"><div class="k">3.1</div><b>Results figure by figure</b><span>Each figure&#x27;s finding with its statistic, from the KL decline to the movie-specific match in adults.</span></div></a><a class="scard" href="#debate"><div class="ph"><i>3.2</i><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M4 34 C12 10,18 10,23 26 S34 40,42 12" fill="none" stroke="#D63C8A" stroke-width="2.5"/><path d="M4 40h38" stroke="#1F3F8F" stroke-width="2"/></svg></div><div class="t"><div class="k">3.2</div><b>How the result has held up</b><span>Later work for and against: a learned internal model, or developing population-rate dynamics?</span></div></a><a class="scard" href="#refs"><div class="ph"><i>3.3</i><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M4 34 C12 10,18 10,23 26 S34 40,42 12" fill="none" stroke="#D63C8A" stroke-width="2.5"/><path d="M4 40h38" stroke="#1F3F8F" stroke-width="2"/></svg></div><div class="t"><div class="k">3.3</div><b>Sources</b><span>The paper, its Supporting Online Material and every study discussed, with DOIs.</span></div></a></div></div><div class="row"><button class="secbtn" id="openall" type="button">Expand all</button><button class="secbtn" id="closeall" type="button">Collapse all</button><label class="lmset" for="lmmode">"Learn more" and "View code" open as <select id="lmmode"><option value="panel">a side panel</option><option value="popup">a pop-up</option><option value="page">a full page</option></select></label></div></div>
+<section class="s" id="results"><details class="sec"><summary><h2><span class="no">3.1</span>Results figure by figure</h2></summary><figure id="glance" style="margin:6px 0 22px"><svg id="rhofig" role="img" aria-label="Correlation with age for each main result of Berkes et al. 2011" style="width:100%;display:block"></svg>
+<figcaption><b>Figure 1.</b> Each main result as a Spearman correlation with age across the 16 ferrets (values from Berkes et al. 2011, main text and SOM). Pink = falls with age, navy = rises with age. Dashed: the factorized surrogate, which removes between-channel correlations, did not converge (ρ = 0.34, P = 0.22).</figcaption></figure>
+<script>{const D=[["KL[aEA ‖ SA], movie (Fig. 2)",-0.70,"P < 0.004"],["Between-channel correlations (Fig. 3A–B)",0.73,"P < 0.002"],["Transition-probability divergence (Fig. 3C–D)",-0.72,"P < 0.003"],["Activity sparseness, movie (Eq. S37)",-0.79,"P = 0.0004"],["Factorized-surrogate KL (Fig. 3, control)",0.34,"P = 0.22",1]];
+const svg=document.getElementById('rhofig'),NS='http://www.w3.org/2000/svg';const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e};
+function draw(){const W=svg.clientWidth||760,nar=W<620,L=nar?0:300,top=nar?18:26,rh=nar?44:30,H=top+D.length*rh+26;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.replaceChildren();
+const x0=nar?8:L,x1=W-70,X=v=>x0+(v+1)/2*(x1-x0);
+[-1,-0.5,0,0.5,1].forEach(v=>{el('line',{x1:X(v),x2:X(v),y1:top-6,y2:top+D.length*rh,stroke:'currentColor','stroke-opacity':v?0.12:0.45});const t=el('text',{x:X(v),y:H-6,'text-anchor':'middle','font-size':11,fill:'currentColor','fill-opacity':.6});t.textContent=String(v).replace('-','−')});
+D.forEach(([n,r,p,ctl],i)=>{const y=top+i*rh+(nar?24:rh/2);const c=r<0?'#D63C8A':'#1F3F8F';
+const lt=el('text',{x:nar?8:0,y:nar?y-14:y+4,'font-size':nar?12:13,fill:'currentColor'});lt.textContent=n;
+el('line',{x1:X(0),x2:X(r),y1:y,y2:y,stroke:c,'stroke-width':2,'stroke-dasharray':ctl?'4 3':''});el('circle',{cx:X(r),cy:y,r:5.5,fill:ctl?'none':c,stroke:c,'stroke-width':1.5});
+const vt=el('text',{x:x1+8,y:y+4,'font-size':12,fill:'currentColor'});vt.textContent='ρ = '+r.toFixed(2).replace('-','−')});
+const at=el('text',{x:(x0+x1)/2,y:12,'text-anchor':'middle','font-size':11,fill:'currentColor','fill-opacity':.6});at.textContent='Spearman ρ with age';}
+const ro=new ResizeObserver(draw);ro.observe(svg);draw();}</script>
+<div class="secbody"><div class="rcs"><article class="rc"><div class="rch"><span class="rcfig">Fig. 2</span><svg class="rci" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 5 L37 19" stroke="currentColor" stroke-width="2.5" fill="none" marker-end="url(#rcar)"/></svg></div><div class="rcbig">ρ = −0.70</div><p class="rctake">Spontaneous activity looks more like movie-evoked activity as the animal grows up.</p><details class="rcmore"><summary>Details</summary><p>KL[aEA ‖ SA] fell with age (P &lt; 0.004). In the two oldest groups it was not different from the movie-vs-itself baseline (P83–90: m = 5.74, P = 0.11; P129–151: m = 2.03, P = 0.25); in young animals SA differed from every aEA.</p></details></article><article class="rc"><div class="rch"><span class="rcfig">Fig. 3A–B</span><svg class="rci" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 19 L37 5" stroke="currentColor" stroke-width="2.5" fill="none"/></svg></div><div class="rcbig">ρ = 0.73</div><p class="rctake">Neurons fire together more with age, and the match needs that.</p><details class="rcmore"><summary>Details</summary><p>Correlations between channels grew with age in evoked and spontaneous activity (P &lt; 0.002). With them removed (each channel's rate alone, Eq. S2), surrogate SA did not converge to aEA (ρ = 0.34, P = 0.22).</p></details></article><article class="rc"><div class="rch"><span class="rcfig">Fig. 3C–D</span><svg class="rci" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 5 L37 19" stroke="currentColor" stroke-width="2.5" fill="none" marker-end="url(#rcar)"/></svg></div><div class="rcbig">ρ = −0.72</div><p class="rctake">How activity unfolds over time matches better with age too.</p><details class="rcmore"><summary>Details</summary><p>The match of word-to-word transitions improved with age (P &lt; 0.003); in adults temporal correlations were strong up to about 20 ms. Computed on every second channel (8 of 16) so that pairs of words have 2¹⁶ bins; the surrogate replaces the joint distribution with the product of the two word distributions (Eq. S3).</p></details></article><article class="rc"><div class="rch"><span class="rcfig">Fig. 4</span><svg class="rci" viewBox="0 0 40 24" aria-hidden="true"><rect x="3" y="15" width="9" height="7" fill="currentColor"/><rect x="15" y="9" width="9" height="13" fill="currentColor" opacity=".6"/><rect x="27" y="2" width="9" height="20" fill="currentColor" opacity=".35"/></svg></div><div class="rcbig">movie best</div><p class="rctake">In adults, spontaneous activity matches natural movies better than noise or gratings.</p><details class="rcmore"><summary>Details</summary><p>Movie vs noise: m = 16.47, P &lt; 0.05; movie vs gratings: m = 943.07, P &lt; 0.002. Divergences between the evoked conditions did not fall with age (ρ = 0.19, 0.5, 0.67; P = 0.49, 0.21, 0.07). Fig. 4B places every animal's distributions by multidimensional scaling, movie-aEA at the origin: SA moves toward all of them with age.</p></details></article><article class="rc"><div class="rch"><span class="rcfig">Sparseness</span><svg class="rci" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 5 L37 19" stroke="currentColor" stroke-width="2.5" fill="none" marker-end="url(#rcar)"/></svg></div><div class="rcbig">less sparse</div><p class="rctake">Activity became less sparse with age, against sparse-coding predictions.</p><details class="rcmore"><summary>Details</summary><p>Lifetime, population and activity sparseness all fell with age in movie-evoked and spontaneous activity (movie, activity sparseness: ρ = −0.79, P = 0.0004). Rates in 10 ms bins; formulas in Eqs. S34–S37 (see Sparseness above).</p></details></article></div><p class="note">Every figure of the paper with its statistics and links to the originals: <a href="figures.html">Figures from the literature</a>.</p></div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
+<section class="s" id="debate"><details class="sec"><summary><h2><span class="no">3.2</span>How the result has held up</h2></summary>
+<div class="secbody"><p>The match itself is well established; what it means is not. A learned internal model predicts it, but so does a network whose population-rate dynamics change with development, with no learning at all. Any replication therefore needs a population-rate surrogate, not only the factorized one of Fig. 3.</p><p class="lmrow"><a class="learnmore" data-learn="debate" href="learn-debate.html">Learn more</a></p></div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
+<section class="s" id="refs"><details class="sec"><summary><h2><span class="no">3.3</span>Sources</h2></summary>
+<div class="secbody">
+<ol class="refs">
+<li>Berkes P, Orbán G, Lengyel M, Fiser J (2011) Spontaneous cortical activity reveals hallmarks of an optimal internal model of the environment. Science 331:83–87. <a href="https://doi.org/10.1126/science.1195870" target="_blank" rel="noopener">doi:10.1126/science.1195870</a></li>
+<li>Fiser J, Chiu C, Weliky M (2004) Small modulation of ongoing cortical dynamics by sensory input during natural vision. Nature 431:573–578. <a href="https://doi.org/10.1038/nature02907" target="_blank" rel="noopener">doi:10.1038/nature02907</a></li>
+<li>Okun M, Yger P, Marguet SL, et al. (2012) Population rate dynamics and multineuron firing patterns in sensory cortex. J Neurosci 32:17108–17119. <a href="https://doi.org/10.1523/JNEUROSCI.1831-12.2012" target="_blank" rel="noopener">doi:10.1523/JNEUROSCI.1831-12.2012</a></li>
+<li>Orbán G, Berkes P, Fiser J, Lengyel M (2016) Neural variability and sampling-based probabilistic representations in the visual cortex. Neuron 92:530–543. <a href="https://doi.org/10.1016/j.neuron.2016.09.038" target="_blank" rel="noopener">doi:10.1016/j.neuron.2016.09.038</a></li>
+<li>Smith GB, Hein B, Whitney DE, Fitzpatrick D, Kaschube M (2018) Distributed network interactions and their emergence in developing neocortex. Nat Neurosci 21:1600–1608. <a href="https://doi.org/10.1038/s41593-018-0247-5" target="_blank" rel="noopener">doi:10.1038/s41593-018-0247-5</a></li>
+<li>Echeveste R, Aitchison L, Hennequin G, Lengyel M (2020) Cortical-like dynamics in recurrent circuits optimized for sampling-based probabilistic inference. Nat Neurosci 23:1138–1149. <a href="https://doi.org/10.1038/s41593-020-0671-1" target="_blank" rel="noopener">doi:10.1038/s41593-020-0671-1</a></li>
+<li>Avitan L, Pujic Z, Mölter J, et al. (2021) Spontaneous and evoked activity patterns diverge over development. eLife 10:e61942. <a href="https://doi.org/10.7554/eLife.61942" target="_blank" rel="noopener">doi:10.7554/eLife.61942</a></li>
+<li>Trägenap S, Whitney DE, Fitzpatrick D, Kaschube M (2025) The developmental emergence of reliable cortical representations. Nat Neurosci 28:394–405. <a href="https://doi.org/10.1038/s41593-024-01857-3" target="_blank" rel="noopener">doi:10.1038/s41593-024-01857-3</a></li>
+<li>Pena RFO, Vellmer S, Bernardi D, Roque AC, Lindner B (2018) Self-consistent scheme for spike-train power spectra in heterogeneous sparse networks. Front Comput Neurosci 12:9. <a href="https://doi.org/10.3389/fncom.2018.00009" target="_blank" rel="noopener">doi:10.3389/fncom.2018.00009</a></li>
+<li><a href="https://doi.org/10.3389/fncom.2014.00104" target="_blank" rel="noopener">Dummer B, Wieland S, Lindner B (2014)</a> Self-consistent determination of the spike-train power spectrum in a neural network with sparse connectivity. Front Comput Neurosci 8:104. <a href="https://doi.org/10.3389/fncom.2014.00104" target="_blank" rel="noopener">doi:10.3389/fncom.2014.00104</a></li>
+<li>Siegle JH, Jia X, Durand S, Gale S, Bennett C, Graddis N, Heller G, Ramirez TK, et al. (2021) Survey of spiking in the mouse visual system reveals functional hierarchy. Nature 592:86–92. <a href="https://doi.org/10.1038/s41586-020-03171-x" target="_blank" rel="noopener">doi:10.1038/s41586-020-03171-x</a> (<a href="https://allensdk.readthedocs.io/en/latest/visual_coding_neuropixels.html" target="_blank" rel="noopener">Allen Visual Coding – Neuropixels</a> data).</li>
+<li>Park J, Papoutsi A, Ash RT, Marin MA, Poirazi P, Smirnakis SM (2019) Contribution of apical and basal dendrites to orientation encoding in mouse V1 L2/3 pyramidal neurons. Nat Commun 10:5372. <a href="https://doi.org/10.1038/s41467-019-13029-0" target="_blank" rel="noopener">doi:10.1038/s41467-019-13029-0</a></li>
+</ol>
+<p class="note">Methods values on this page come from the paper's Supporting Online Material (Eqs. S1–S37, Table S1, Figs. S1–S4).</p>
+</div>
+<button class="closedot" type="button" aria-label="Close this section"></button></details></section>
+<nav class="pnav"><a href="part-2.html"><small>← Previous</small><b>Analysis: comparing the distributions</b></a><a class="nx" href="part-4.html"><small>Next →</small><b>Neuropixels</b></a></nav></div></div>
+<div id="lmov" hidden><div class="lmback" data-close></div><div class="lmpanel" role="dialog" aria-modal="true" aria-labeledby="lmtitle">
+<div class="lmbar"><b id="lmtitle"></b><a id="lmopen" href="#">Open as a page</a><button id="lmx" type="button" aria-label="Close" data-close>✕</button></div>
+<iframe id="lmframe" title="Learn more"></iframe></div></div>
+<script>
+try{
+const ov=document.getElementById('lmov'),fr=document.getElementById('lmframe'),ttl=document.getElementById('lmtitle'),op=document.getElementById('lmopen'),sel=document.getElementById('lmmode');
+const get=()=>{try{const v=localStorage.getItem('ev-learn');if(v)return v;const d=JSON.parse(localStorage.getItem('hs-display')||'{}');return d.learn||'panel'}catch(e){return 'panel'}};
+const put=v=>{try{localStorage.setItem('ev-learn',v);const k='hs-display',d=JSON.parse(localStorage.getItem(k)||'null');if(d){d.learn=v;localStorage.setItem(k,JSON.stringify(d))}}catch(e){}};
+if(sel){sel.value=get();sel.addEventListener('change',()=>put(sel.value))}
+let lastBtn=null;
+function close(){ov.hidden=true;document.documentElement.classList.remove('lm-open');fr.src='about:blank';if(lastBtn)lastBtn.focus()}
+document.addEventListener('click',e=>{const a=e.target.closest('a.learnmore');if(!a)return;const m=get();if(m==='page')return;e.preventDefault();lastBtn=a;
+ const u=a.getAttribute('href');fr.src=u+(u.includes('?')?'&':'?')+'embed=1';op.href=u;ttl.textContent=(a.closest('section.s')?.querySelector('h2')?.textContent||a.closest('figure,article,section')?.querySelector('h2,h3,figcaption b')?.textContent||a.textContent||'').trim();
+ ov.className=m==='popup'?'popup':'panel';ov.hidden=false;document.documentElement.classList.add('lm-open');document.getElementById('lmx').focus()});
+ov.addEventListener('click',e=>{if(e.target.closest('[data-close]'))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
+}catch(e){}
+</script>
+<script>
+try{
+const $=id=>document.getElementById(id), EPS=1e-3, K=4000, NNULL=400, L2P=0.5*Math.log(2*Math.PI);
+const P={adult:[3,5,1.8,1.6],same:[5,5,0,1],var:[4,6,0,3],big:[6,6,3,1]};
+let seed=11, show=1, data=null, nullCache={};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length, sdp=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length)};
+function norm(a,b){const y=a.concat(b),m=mean(y),s=sdp(y)||1;return[a.map(v=>(v-m)/s),b.map(v=>(v-m)/s)]}
+function ll(y,mu,sd){let s=0;for(const v of y){const z=(v-mu)/sd;s+=-0.5*z*z}return s-y.length*(Math.log(sd)+L2P)}
+function lse(a){const m=Math.max(...a);let s=0;for(const v of a)s+=Math.exp(v-m);return m+Math.log(s)}
+function logML(y1,y2,r){
+ const y=y1.concat(y2),N=y.length,m1=mean(y1),m2=mean(y2),m0=mean(y);
+ const a0=[],a1=[],a2=[];
+ for(let k=0;k<K;k++){
+  const mu0=m0+gauss(r)/Math.sqrt(N), s0=EPS+r()*(3-EPS);
+  a0.push(ll(y,mu0,s0));
+  const u1=m1+gauss(r)/Math.sqrt(y1.length), u2=m2+gauss(r)/Math.sqrt(y2.length);
+  const s12=EPS+r()*(1-EPS); a1.push(ll(y1,u1,s12)+ll(y2,u2,s12));
+  const s1=EPS+r()*(1-EPS), s2=EPS+r()*(1-EPS); a2.push(ll(y1,u1,s1)+ll(y2,u2,s2));
+ }
+ return[a0,a1,a2].map(a=>lse(a)-Math.log(K));
+}
+function getNull(n1,n2){
+ const key=n1+'_'+n2; if(nullCache[key])return nullCache[key];
+ const r=rng(1000+n1*10+n2), out=[];
+ for(let i=0;i<NNULL;i++){
+  const [a,b]=norm(Array.from({length:n1},()=>gauss(r)),Array.from({length:n2},()=>gauss(r)));
+  const [l0,l1,l2]=logML(a,b,r); out.push(Math.max(l1-l0,l2-l0));
+ }
+ return nullCache[key]=out;
+}
+function sample(){
+ const n1=+$('n1').value,n2=+$('n2').value,dm=+$('dm').value,sr=+$('sr').value,r=rng(seed);
+ const [y1,y2]=norm(Array.from({length:n1},()=>gauss(r)),Array.from({length:n2},()=>dm+sr*gauss(r)));
+ const l=logML(y1,y2,rng(seed+7)), lm=Math.max(l[1]-l[0],l[2]-l[0]);
+ const nul=getNull(n1,n2), p=nul.filter(v=>v>=lm).length/nul.length;
+ data={y1,y2,n1,n2,l,lm,p,nul};
+}
+function svgSize(el){return[el.clientWidth||600,el.clientHeight||300]}
+const pdf=(x,m,s)=>Math.exp(-0.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));
+function axisX(W,H,pad,x0,x1,ticks,label){
+ const X=v=>pad.l+(v-x0)/(x1-x0)*(W-pad.l-pad.r);
+ let s=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${H-pad.b}" y2="${H-pad.b}" stroke="var(--ink)"/>`;
+ for(const t of ticks)s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${H-pad.b}" y2="${H-pad.b+5}" stroke="var(--ink)"/><text x="${X(t)}" y="${H-pad.b+19}" text-anchor="middle">${t}</text>`;
+ return [X,s+`<text x="${(pad.l+W-pad.r)/2}" y="${H-4}" text-anchor="middle">${label}</text>`];
+}
+function path(xs,f,X,Y){return xs.map((x,i)=>(i?'L':'M')+X(x).toFixed(1)+','+Y(f(x)).toFixed(1)).join('')}
+function drawFit(){
+ const el=$('fit'),[W,H]=svgSize(el),pad={l:16,r:16,t:16,b:44},{y1,y2}=data;
+ const m1=mean(y1),m2=mean(y2),sw=Math.sqrt((y1.reduce((s,v)=>s+(v-m1)**2,0)+y2.reduce((s,v)=>s+(v-m2)**2,0))/(y1.length+y2.length));
+ const cur=[[[0,1,'var(--n)','']],[[m1,sw,'var(--a)',''],[m2,sw,'var(--b)','6 4']],[[m1,sdp(y1)||.05,'var(--a)',''],[m2,sdp(y2)||.05,'var(--b)','6 4']]][show];
+ const xs=Array.from({length:240},(_,i)=>-3.5+7*i/239);
+ const ymax=Math.max(...cur.map(c=>pdf(c[0],c[0],c[1])))*1.12;
+ const [X,ax]=axisX(W,H,pad,-3.5,3.5,[-3,-2,-1,0,1,2,3],'KL divergence (normalized: mean 0, SD 1)');
+ const base=H-pad.b-46, Y=v=>base-v/ymax*(base-pad.t);
+ let s=ax+`<line x1="${pad.l}" x2="${W-pad.r}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
+ for(const [m,sd,c,d] of cur)s+=`<path d="${path(xs,x=>pdf(x,m,sd),X,Y)}" fill="none" stroke="${c}" stroke-width="2.4" stroke-dasharray="${d}"/>`;
+ for(const v of y1)s+=`<circle cx="${X(v)}" cy="${base+15}" r="5.5" fill="var(--bg)" stroke="var(--a)" stroke-width="2"/>`;
+ for(const v of y2)s+=`<rect x="${X(v)-5}" y="${base+28}" width="10" height="10" fill="var(--b)"/>`;
+ s+=`<text x="${W-pad.r}" y="${base+20}" text-anchor="end" fill="var(--a)" style="fill:var(--a)">group 1 (n = ${y1.length})</text><text x="${W-pad.r}" y="${base+38}" text-anchor="end" style="fill:var(--b)">group 2 (n = ${y2.length})</text>`;
+ el.innerHTML=s;
+ $('fitnote').textContent=['M0 treats all animals as one population: one Gaussian, N(0, 1) after normalizing.','M1: each group has its own mean, both share one SD (pooled within-group SD = '+sw.toFixed(2)+').','M2: each group has its own mean and its own SD ('+sdp(y1).toFixed(2)+' and '+sdp(y2).toFixed(2)+').'][show]+' Curves are maximum-likelihood fits for display; the test averages over the priors below.';
+}
+function drawBars(){
+ const {l,lm,p}=data, lo=Math.min(...l)-2, hi=Math.max(...l);
+ const names=['M0','M1','M2'], cols=['var(--n)','var(--a)','var(--b)'];
+ $('bars').innerHTML=l.map((v,i)=>`<div class="bar"><b>${names[i]}</b><i style="width:${(8+92*(v-lo)/(hi-lo||1)).toFixed(1)}%;background:${cols[i]}"></i><span>${v.toFixed(2)}</span></div>`).join('');
+ $('logm').textContent=lm.toFixed(2); $('pval').textContent=p<0.0025?'< 0.003':p.toFixed(3);
+ const best=l[1]>=l[2]?'M1':'M2';
+ $('verdict').textContent=(p<0.05?'Reject M0 at P < 0.05. ':'Cannot reject M0 at P < 0.05. ')+'m = exp('+lm.toFixed(2)+') = '+Math.exp(lm).toFixed(2)+', set by '+best+' vs M0.';
+}
+function drawPriors(){
+ const {y1,y2}=data,N1=y1.length,N2=y2.length,m1=mean(y1),m2=mean(y2);
+ let el=$('pm'),[W,H]=svgSize(el),pad={l:16,r:16,t:16,b:44};
+ let [X,ax]=axisX(W,H,pad,-3,3,[-3,-2,-1,0,1,2,3],'mean parameter µ');
+ const cs=[[0,1/Math.sqrt(N1+N2),'var(--n)','','M0'],[m1,1/Math.sqrt(N1),'var(--a)','','µ₁'],[m2,1/Math.sqrt(N2),'var(--b)','6 4','µ₂']];
+ const ym=pdf(0,0,cs[0][1])*1.15,Y=v=>H-pad.b-v/ym*(H-pad.b-pad.t),xs=Array.from({length:240},(_,i)=>-3+6*i/239);
+ let s=ax; for(const [m,sd,c,d,lab] of cs){s+=`<path d="${path(xs,x=>pdf(x,m,sd),X,Y)}" fill="none" stroke="${c}" stroke-width="2.2" stroke-dasharray="${d}"/>`}
+ s+=`<text x="${X(0)+8}" y="${Y(pdf(0,0,cs[0][1]))+4}" style="fill:var(--n)">M0: SD 1/√${N1+N2}</text>`;
+ s+=`<text x="${pad.l+4}" y="${pad.t+14}" style="fill:var(--a)">M1, M2 µ₁: SD 1/√${N1}</text><text x="${pad.l+4}" y="${pad.t+32}" style="fill:var(--b)">M1, M2 µ₂: SD 1/√${N2}</text>`;
+ el.innerHTML=s;
+ el=$('ps');[W,H]=svgSize(el);[X,ax]=axisX(W,H,pad,0,3.4,[0,1,2,3],'SD parameter σ');
+ const Y2=v=>H-pad.b-v/1.25*(H-pad.b-pad.t);
+ s=ax+`<rect x="${X(EPS)}" y="${Y2(1/3)}" width="${X(3)-X(EPS)}" height="${Y2(0)-Y2(1/3)}" fill="var(--n)" opacity=".2"/><path d="M${X(EPS)},${Y2(0)}V${Y2(1/3)}H${X(3)}V${Y2(0)}" fill="none" stroke="var(--n)" stroke-width="2"/>`;
+ s+=`<path d="M${X(EPS)},${Y2(0)}V${Y2(1)}H${X(1)}V${Y2(0)}" fill="none" stroke="var(--a)" stroke-width="2.2"/>`;
+ s+=`<text x="${X(2)}" y="${Y2(1/3)-8}" text-anchor="middle" style="fill:var(--n)">M0: σ₀ ~ U(ε, 3)</text><text x="${X(1)+8}" y="${Y2(1)+14}" style="fill:var(--a)">M1, M2: σ ~ U(ε, 1)</text>`;
+ el.innerHTML=s;
+}
+function drawNull(){
+ const el=$('nh'),[W,H]=svgSize(el),pad={l:48,r:16,t:20,b:44},{nul,lm,p}=data;
+ const lo=Math.min(...nul,lm)-0.2,hi=Math.max(Math.min(Math.max(...nul),lo+12),lm)+0.4,nb=40,bw=(hi-lo)/nb,h=new Array(nb).fill(0);
+ for(const v of nul){const i=Math.min(nb-1,Math.max(0,Math.floor((v-lo)/bw)));h[i]++}
+ const tk=[];for(let t=Math.ceil(lo);t<=hi;t+=hi-lo>8?2:1)tk.push(t);
+ const [X,ax]=axisX(W,H,pad,lo,hi,tk,'log m under M0 (N₁ = '+data.n1+', N₂ = '+data.n2+')'),hm=Math.max(...h)*1.1,Y=v=>H-pad.b-v/hm*(H-pad.b-pad.t);
+ let s=ax;h.forEach((c,i)=>{const x0=lo+i*bw;s+=`<rect x="${X(x0)+.5}" y="${Y(c)}" width="${Math.max(0,X(x0+bw)-X(x0)-1)}" height="${Y(0)-Y(c)}" fill="${x0+bw/2>=lm?'var(--b)':'var(--line)'}"/>`});
+ const q=[...nul].sort((a,b)=>a-b)[Math.floor(0.95*nul.length)];
+ s+=`<line x1="${X(q)}" x2="${X(q)}" y1="${pad.t}" y2="${H-pad.b}" stroke="var(--mute)" stroke-dasharray="4 3"/><text x="${X(q)+5}" y="${pad.t+40}" style="fill:var(--mute)">5% cut-off</text>`;
+ s+=`<line x1="${X(lm)}" x2="${X(lm)}" y1="${pad.t}" y2="${H-pad.b}" stroke="var(--ink)" stroke-width="2"/><text x="${X(lm)+5}" y="${pad.t+12}">observed, P = ${p<0.0025?'< 0.003':p.toFixed(3)}</text>`;
+ s+=`<text x="${pad.l-8}" y="${pad.t+6}" text-anchor="end">${Math.round(hm)}</text><text x="${pad.l-8}" y="${H-pad.b}" text-anchor="end">0</text><text transform="translate(14 ${(pad.t+H-pad.b)/2}) rotate(-90)" text-anchor="middle">datasets</text>`;
+ el.innerHTML=s;
+}
+function draw(){drawFit();drawBars();if($('pm'))drawPriors();if($('nh'))drawNull()}
+function labels(){$('o1').textContent=$('n1').value;$('o2').textContent=$('n2').value;$('o3').textContent=(+$('dm').value).toFixed(1);$('o4').textContent=(+$('sr').value).toFixed(2)}
+function update(){labels();sample();draw()}
+function preset(k){const v=P[k];$('n1').value=v[0];$('n2').value=v[1];$('dm').value=v[2];$('sr').value=v[3];seed=11;update()}
+['n1','n2','dm','sr'].forEach(id=>$(id).addEventListener('input',update));
+$('preset').addEventListener('change',e=>preset(e.target.value));
+$('redraw').addEventListener('click',()=>{seed=(seed*7919+13)%100003;update()});
+[0,1,2].forEach(i=>$('t'+i).addEventListener('click',()=>{show=i;[0,1,2].forEach(j=>$('t'+j).setAttribute('aria-pressed',j===i));drawFit()}));
+const ro=new ResizeObserver(()=>{if(data)draw()});ro.observe($('fit'));if($('nh'))ro.observe($('nh'));
+preset('adult');
+}catch(e){}
+</script>
+<script>
+try{
+const $=id=>document.getElementById(id);
+const C={
+ dark:{cap:'Complete darkness',rate:.018,col:'#3a3f48',spec:[['Condition','Spontaneous activity (SA)'],['Screen','Off, room fully dark'],['Control','No difference from a black-padded closed box']]},
+ movie:{cap:'Generated stand-in film, 24 frames/s with scene cuts; the paper showed The Matrix trailer (link at right)',rate:.035,col:'#c8336e',spec:[['Content','Trailer of the film The Matrix'],['Format','720 × 480 px, 24 frames/s'],['Purpose','Natural-scene statistics at the level of V1'],['Preview','A generated film with the same kinds of structure: scene cuts, camera motion, objects, edges and a falling power spectrum; not the trailer'],['Watch','<a href="https://m.imdb.com/title/tt0133093/videogallery" target="_blank" rel="noopener" style="color:var(--a)">Original theatrical trailer (IMDb, opens outside)</a>']]},
+ noise:{cap:'New pattern every 75 Hz refresh',rate:.045,col:'#7b4fa0',spec:[['Elements','Black and white squares, 5° × 5°'],['Update','New random pattern each refresh (75 Hz)'],['White','Each square independently, p = 1/4']]},
+ grat:{cap:'',rate:.04,col:'#D63C8A',spec:[['Type','Full-field drifting sinusoidal gratings'],['Duration','2 s each, random order'],['Spatial','5 periods, 0.5–8 deg/cycle'],['Orientation','9, at 20° steps'],['Not reported','Contrast, speed, drift direction']]}
+};
+let cond='dark',playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scr=$('scr'),g=scr.getContext('2d'),W=scr.width,H=scr.height,img=g.createImageData(W,H);
+// 1/f texture stand-in for natural movie
+const T=256,tex=new Float32Array(T*T);
+{const comps=[];let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=0;i<70;i++){const f=1+r()*24,a=r()*Math.PI*2;comps.push([Math.cos(a)*f,Math.sin(a)*f,r()*6.28,1/f])}
+ let mn=1e9,mx=-1e9;
+ for(let y=0;y<T;y++)for(let x=0;x<T;x++){let v=0;for(const[c,d,p,a]of comps)v+=a*Math.sin(2*Math.PI*(c*x+d*y)/T+p);tex[y*T+x]=v;if(v<mn)mn=v;if(v>mx)mx=v}
+ for(let i=0;i<tex.length;i++)tex[i]=(tex[i]-mn)/(mx-mn)*255}
+// generated natural-scene film for the movie preview: three shots with cuts, camera motion, 24 frames/s
+const SC=(()=>{let s=97;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ const far=Array.from({length:18},(_,i)=>({x:i*48+r()*20,w:36+r()*30,h:60+r()*90})),near=Array.from({length:12},(_,i)=>({x:i*80+r()*20,w:56+r()*30,h:120+r()*140,win:Array.from({length:30},()=>r()<0.35)}));
+ const trees=Array.from({length:40},(_,i)=>({x:r()*1400,d:r(),h:180+r()*200,c:r()}));
+ const hills=[0,1,2].map(k=>Array.from({length:30},(_,i)=>[i*40,60+k*40+r()*50]));
+ const birds=Array.from({length:6},()=>({x:r()*520,y:40+r()*80,p:r()*6}));
+ return {far,near,trees,hills,birds}})();
+function film(t){
+ const tq=Math.floor(t/(1000/24))*(1000/24),shot=Math.floor(tq/3200)%3,u=(tq%3200)/1000;
+ if(shot===0){ // city at dusk, slow pan right
+  let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2a2c48');gr.addColorStop(.55,'#E58BB8');gr.addColorStop(1,'#f0c08a');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.fillStyle='#ffe0a8';g.beginPath();g.arc(380,250,34,0,7);g.fill();
+  const p1=u*14,p2=u*40;g.fillStyle='#6a4f63';SC.far.forEach(b=>g.fillRect(((b.x-p1)%880+880)%880-80,300-b.h,b.w,b.h+20));
+  SC.near.forEach(b=>{const x=((b.x-p2)%960+960)%960-120;g.fillStyle='#231d2a';g.fillRect(x,330-b.h,b.w,b.h+10);g.fillStyle='#f5c86b';
+   for(let k=0;k<b.win.length;k++)if(b.win[k]){const cx=x+6+(k%3)*16,cy=340-b.h+12+Math.floor(k/3)*20;if(cy<320)g.fillRect(cx,cy,7,9)}});
+  g.fillStyle='#17141c';g.fillRect(0,330,W,70);g.fillStyle='#3d3540';g.fillRect(0,352,W,4);
+  const cx=-80+u*200;g.fillStyle='#8a2e3a';g.fillRect(cx,336,70,18);g.fillRect(cx+12,326,40,12);g.fillStyle='#0c0b0f';g.beginPath();g.arc(cx+14,356,7,0,7);g.arc(cx+56,356,7,0,7);g.fill();
+  g.fillStyle='rgba(255,230,160,.85)';g.fillRect(cx+68,340,6,5);
+ } else if(shot===1){ // forest, push in
+  const z=1+u*0.08;g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-W/2,-H/2);
+  let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#cfe3d8');gr.addColorStop(1,'#7f9a6a');g.fillStyle=gr;g.fillRect(-40,-40,W+80,H+80);
+  g.fillStyle='rgba(255,250,220,.25)';g.beginPath();g.moveTo(300,-40);g.lineTo(360,-40);g.lineTo(220,H+40);g.lineTo(150,H+40);g.fill();
+  [...SC.trees].sort((a,b)=>a.d-b.d).forEach(tr=>{const k=0.4+tr.d*0.9,x=((tr.x-u*30*k)%700+700)%700-90,shade=Math.round(40+(1-tr.d)*120);
+   g.fillStyle=`rgb(${shade*0.8|0},${shade*0.65|0},${shade*0.5|0})`;g.fillRect(x,H-tr.h*k,10*k,tr.h*k);
+   g.fillStyle=`rgb(${(shade*0.5+tr.c*30)|0},${(shade*0.9+30)|0},${(shade*0.45)|0})`;g.beginPath();g.ellipse(x+5*k,H-tr.h*k,40*k,55*k,0,0,7);g.fill()});
+  g.fillStyle='#4b5a33';g.fillRect(-40,H-28,W+80,68);g.restore();
+ } else { // hills and water, tilt with birds
+  let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#9ec3dc');gr.addColorStop(.6,'#e8eef0');gr.addColorStop(.61,'#5f7f95');gr.addColorStop(1,'#2e4658');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  const cols=['#a9b7c4','#7b8f9e','#4f6575'];SC.hills.forEach((h,k)=>{g.fillStyle=cols[k];g.beginPath();g.moveTo(0,244);h.forEach(([x,y])=>g.lineTo(x-u*(6+k*10),244-y+k*20));g.lineTo(W,244);g.fill()});
+  g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;for(let i=0;i<14;i++){const y=256+i*10,o=(u*40+i*23)%80;g.beginPath();for(let x=-80+o;x<W;x+=80){g.moveTo(x,y);g.lineTo(x+30,y)}g.stroke()}
+  g.fillStyle='#1c252d';const bx=420-u*40;g.beginPath();g.moveTo(bx,300);g.lineTo(bx+60,300);g.lineTo(bx+50,312);g.lineTo(bx+8,312);g.fill();g.fillRect(bx+28,262,3,38);
+  g.strokeStyle='#1c252d';g.lineWidth=2;SC.birds.forEach(b=>{const x=(b.x+u*50)%W,y=b.y+Math.sin(u*3+b.p)*6,f=Math.sin(u*12+b.p)*5;g.beginPath();g.moveTo(x-8,y-f);g.lineTo(x,y);g.lineTo(x+8,y-f);g.stroke()});
+ }
+}
+// spatial power spectrum of the current frame (64 × 64, Hann window), radially averaged
+const sc=document.createElement('canvas');sc.width=sc.height=64;const sg=sc.getContext('2d',{willReadFrequently:true});
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+ for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const ur=re[i+k],ui=im[i+k],vr=re[i+k+len/2]*cr-im[i+k+len/2]*ci,vi=re[i+k+len/2]*ci+im[i+k+len/2]*cr;re[i+k]=ur+vr;im[i+k]=ui+vi;re[i+k+len/2]=ur-vr;im[i+k+len/2]=ui-vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+function spectrum(){
+ sg.drawImage(scr,0,0,64,64);const d=sg.getImageData(0,0,64,64).data,N=64,re=new Float64Array(N*N),im=new Float64Array(N*N);let m=0;
+ for(let i=0;i<N*N;i++){re[i]=(d[4*i]+d[4*i+1]+d[4*i+2])/3;m+=re[i]}m/=N*N;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const w=(0.5-0.5*Math.cos(2*Math.PI*x/(N-1)))*(0.5-0.5*Math.cos(2*Math.PI*y/(N-1)));re[y*N+x]=(re[y*N+x]-m)*w}
+ const rr=new Float64Array(N),ii=new Float64Array(N);
+ for(let y=0;y<N;y++){for(let x=0;x<N;x++){rr[x]=re[y*N+x];ii[x]=im[y*N+x]}fft(rr,ii);for(let x=0;x<N;x++){re[y*N+x]=rr[x];im[y*N+x]=ii[x]}}
+ for(let x=0;x<N;x++){for(let y=0;y<N;y++){rr[y]=re[y*N+x];ii[y]=im[y*N+x]}fft(rr,ii);for(let y=0;y<N;y++){re[y*N+x]=rr[y];im[y*N+x]=ii[y]}}
+ const P=new Float64Array(32),C=new Float64Array(32);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const fx=x<N/2?x:x-N,fy=y<N/2?y:y-N,k=Math.round(Math.hypot(fx,fy));if(k>=1&&k<32){P[k]+=re[y*N+x]**2+im[y*N+x]**2;C[k]++}}
+ const pts=[];for(let k=1;k<32;k++)if(C[k]&&P[k]>0)pts.push([Math.log10(k/130),Math.log10(P[k]/C[k])]);return pts}
+function drawSpec(){
+ const svg=document.getElementById('spec2');if(!svg)return;const Wd=svg.clientWidth||300,Hd=svg.clientHeight||200,pad={l:44,r:10,t:12,b:36};
+ if(cond==='dark'){svg.innerHTML=`<text x="${Wd/2}" y="${Hd/2}" text-anchor="middle" style="fill:var(--mute)">black screen: no image to analyse</text>`;document.getElementById('slope').textContent='In darkness there is no stimulus, but the cortex keeps firing: that ongoing activity is the spontaneous activity (SA) the paper measures. See the raster under Binary words.';return}
+ const pts=spectrum(),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const X=v=>pad.l+(v-x0)/(x1-x0)*(Wd-pad.l-pad.r),Y=v=>Hd-pad.b-(v-y0)/((y1-y0)||1)*(Hd-pad.t-pad.b);
+ const n=xs.length,mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2}const sl=sxy/sxx;
+ let h=`<line x1="${pad.l}" x2="${Wd-pad.r}" y1="${Hd-pad.b}" y2="${Hd-pad.b}" stroke="currentColor"/><line x1="${pad.l}" x2="${pad.l}" y1="${pad.t}" y2="${Hd-pad.b}" stroke="currentColor"/>`;
+ h+=`<text x="${(pad.l+Wd-pad.r)/2}" y="${Hd-6}" text-anchor="middle" style="font-size:12px">spatial frequency (c/deg, log)</text><text transform="translate(12 ${(pad.t+Hd-pad.b)/2}) rotate(-90)" text-anchor="middle" style="font-size:12px">power (log)</text>`;
+ h+=`<line x1="${X(x0)}" y1="${Y(my+(-2)*(x0-mx))}" x2="${X(x1)}" y2="${Y(my+(-2)*(x1-mx))}" stroke="var(--mute)" stroke-dasharray="4 3"/>`;
+ h+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${C[cond].col}" stroke-width="2.2"/>`;
+ svg.innerHTML=h;document.getElementById('slope').textContent=cond==='grat'?'One sharp peak at the grating\'s spatial frequency, nothing else (dashed: slope −2, typical of natural scenes).':cond==='noise'?'Fitted slope '+sl.toFixed(2)+': flatter than natural scenes; power falls off past the 5° squares (dashed: −2).':'Fitted slope '+sl.toFixed(2)+'; natural scenes fall close to −2 (dashed): much more power at coarse than at fine scales.';
+}
+const PER=[0.5,1,2,4,8],ORI=[0,20,40,60,80,100,120,140,160];
+let gr={p:2,o:40,t0:0},nz=null,nzT=-1;
+function put(f){const d=img.data;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=f(x,y),i=(y*W+x)*4;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}g.putImageData(img,0,0)}
+function frame(t){
+ if(cond==='dark'){g.fillStyle='#000';g.fillRect(0,0,W,H);g.fillStyle='#2a2d33';g.font='16px Literata,Georgia,serif';g.textAlign='center';g.fillText('no light',W/2,H/2);return}
+ if(cond==='movie'){film(t);return}
+ if(cond==='noise'){const k=Math.floor(t/(1000/75));if(k!==nzT){nzT=k;nz=Array.from({length:26*20},()=>Math.random()<.25)}
+  const cw=W/26,ch=H/20;g.fillStyle='#000';g.fillRect(0,0,W,H);g.fillStyle='#fff';nz.forEach((w,i)=>{if(w)g.fillRect((i%26)*cw,Math.floor(i/26)*ch,cw+.5,ch+.5)});return}
+ if(t-gr.t0>2000||!gr.t0){gr={p:PER[Math.random()*5|0],o:ORI[Math.random()*9|0],t0:t};$('scrcap').textContent=`${gr.o}°, ${gr.p} deg/cycle (fine periods alias in this preview)`}
+ const ph=(t-gr.t0)/1000,a=(gr.o+90)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),k=130/W/gr.p;
+ put((x,y)=>127.5+127.5*Math.sin(2*Math.PI*((x-W/2)*ca+(H/2-y)*sa)*k-2*Math.PI*ph));
+}
+// raster
+const ras=$('ras'),rg=ras.getContext('2d'),RW=ras.width,RH=ras.height,NB=150,bins=[];let drive=0,word='';
+function step(){drive=0.92*drive+0.08*(Math.random()*2-1)*3;const r=C[cond].rate*Math.max(0.2,1+drive*(cond==='dark'?1.6:1.1));
+ const b=Array.from({length:16},(_,i)=>Math.random()<r*(0.7+0.6*((i*37)%10)/10)?1:0);bins.push(b);if(bins.length>NB)bins.shift()}
+for(let i=0;i<NB;i++)step();
+function drawRas(){
+ const ink=getComputedStyle(document.body).color,mute=getComputedStyle($('word').parentElement.querySelector('.note')||document.body).color;
+ rg.clearRect(0,0,RW,RH);const L=60,R=10,Tp=10,B=34,cw=(RW-L-R)/NB,rh=(RH-Tp-B)/16;
+ rg.font='20px Literata,Georgia,serif';rg.fillStyle=ink;rg.textAlign='right';
+ for(let c=0;c<16;c++){if(c%3===0||c===15)rg.fillText('ch '+(c+1),L-8,Tp+rh*(c+.75))}
+ const hx=L+(NB-1)*cw;rg.fillStyle='rgba(217,112,26,.2)';rg.fillRect(hx-1,Tp,cw+2,RH-Tp-B);
+ rg.fillStyle=C[cond].col==='#3a3f48'?ink:C[cond].col;
+ bins.forEach((b,j)=>b.forEach((v,c)=>{if(v)rg.fillRect(L+j*cw,Tp+c*rh+2,Math.max(2,cw*.8),rh-4)}));
+ rg.fillStyle=ink;rg.textAlign='center';rg.fillText('last 300 ms (150 bins of 2 ms)',(L+RW-R)/2,RH-8);
+ const w=bins[bins.length-1];$('word').innerHTML=w.map(v=>v?'<i>1</i>':'0').join('');
+}
+let last=0,acc=0,vt=0;const SPD=()=>{const e=document.getElementById('spd');return e?+e.value:1};if(document.getElementById('spd'))document.getElementById('spd').addEventListener('input',e=>{document.getElementById('spdo').textContent=(+e.target.value).toFixed(2).replace(/0$/,'')+'×'});
+let specT=0;
+function loop(t){if(playing){const d=(t-(last||t))*SPD();vt+=d;frame(vt);acc+=d;if(acc>60){step();drawRas();acc=0}if(t-specT>300){specT=t;drawSpec()}}last=t;requestAnimationFrame(loop)}
+function setCond(k){cond=k;gr.t0=0;['dark','movie','noise','grat'].forEach(c=>$('c-'+c).setAttribute('aria-pressed',c===k));
+ $('spec').innerHTML=C[k].spec.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');if(k!=='grat')$('scrcap').textContent=C[k].cap;frame(vt);drawRas();drawSpec()}
+['dark','movie','noise','grat'].forEach(c=>$('c-'+c).addEventListener('click',()=>setCond(c)));
+$('play').addEventListener('click',()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play'});
+$('play').textContent=playing?'Pause':'Play';
+// trial timeline
+const tc={Dark:'#22252b',Movie:'#c8336e',Noise:'#7b4fa0',Grating:'#D63C8A'};
+$('tl').innerHTML=['Grating','Movie','Dark','Noise','Movie','Dark','Grating','Noise','Dark','Movie'].map(n=>`<span style="background:${tc[n]}">${n}</span>`).join('');
+// Table S1
+const S1=[['P29–30',3,3,2,3],['P44–45',3,3,2,3],['P83–92',3,4,1,4],['P129–151',3,5,4,6]],hd=['Movie','Noise','Grating','Dark'],cl=['#c8336e','#7b4fa0','#D63C8A','#22252b'];
+$('ages').innerHTML='<span class="h">Age</span>'+hd.map(h=>`<span class="h">${h}</span>`).join('')+S1.map(r=>`<span>${r[0]}</span>`+r.slice(1).map((v,i)=>`<span><i style="width:${v*14}px;background:${cl[i]}"></i>${v}</span>`).join('')).join('');
+setCond('dark');requestAnimationFrame(loop);
+}catch(e){}
+</script>
+<script>
+try{
+const N=8,W=1<<N,$=id=>document.getElementById(id);
+let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+const mk=(k)=>Array.from({length:k},(_,j)=>Array.from({length:N},()=>j===0?0.03:(r()<0.4?0.32:0.04)));
+const pA=mk(4),pY=mk(4),wA=[0.55,0.15,0.15,0.15],wY=[0.85,0.1,0.05,0];
+const AGES=[['P29–30',0.1],['P44–45',0.45],['P83–90',0.85],['P129–151',0.97]];
+function dist(w,p){const P=new Float64Array(W);for(let x=0;x<W;x++){let t=0;for(let k=0;k<w.length;k++){let q=w[k];for(let i=0;i<N;i++){const b=(x>>i)&1;q*=b?p[k][i]:1-p[k][i]}t+=q}P[x]=t}return P}
+function marg(P){const m=new Array(N).fill(0);for(let x=0;x<W;x++)for(let i=0;i<N;i++)if((x>>i)&1)m[i]+=P[x];return m}
+function fact(P){return dist([1],[marg(P)])}
+// keeps the distribution of the number of active channels and weights words of each size by the channels' odds (approximately each channel's rate)
+function poprate(P){const m=marg(P),o=m.map(v=>v/(1-v)),pk=new Float64Array(N+1),wk=new Float64Array(N+1),q=new Float64Array(W),pc=x=>{let c=0;for(let i=0;i<N;i++)c+=(x>>i)&1;return c};
+ for(let x=0;x<W;x++){const k=pc(x);pk[k]+=P[x];let v=1;for(let i=0;i<N;i++)if((x>>i)&1)v*=o[i];q[x]=v;wk[k]+=v}
+ return q.map((v,x)=>pk[pc(x)]*v/wk[pc(x)])}
+function corr(P){const m=marg(P);let c=0,n=0;for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){let pij=0;for(let x=0;x<W;x++)if(((x>>i)&1)&&((x>>j)&1))pij+=P[x];c+=(pij-m[i]*m[j])/Math.sqrt(m[i]*(1-m[i])*m[j]*(1-m[j]));n++}return c/n}
+let curPS=null;
+const NS=[2000,20000,100000,300000,750000];
+function dg(x){let r=0;while(x<6){r-=1/x;x+=1}const f=1/(x*x);return r+Math.log(x)-0.5/x-f*(1/12-f*(1/120-f*(1/252-f*(1/240-f/132))))}
+function mH(a){let a0=0,s=0;for(const v of a)a0+=v;for(const v of a)s+=v*dg(v+1);return (s/a0-dg(a0+1))/Math.LN2}
+function mKL(a,b){let a0=0,b0=0;for(const v of a)a0+=v;for(const v of b)b0+=v;const g=dg(b0);let s=0;for(let i=0;i<a.length;i++)s+=a[i]/a0*(dg(b[i])-g);return mH(a)-s/Math.LN2}
+function sampler(P){const c=new Float64Array(W);let t=0;for(let i=0;i<W;i++){t+=P[i];c[i]=t}return u=>{u*=t;let lo=0,hi=W-1;while(lo<hi){const m=(lo+hi)>>1;if(c[m]<u)lo=m+1;else hi=m}return lo}}
+function counts(arr,a,b){const h=new Float64Array(W);for(let i=a;i<b;i++)h[arr[i]]++;return h}
+function estimate(){
+ const n=NS[+$('estn').value];$('estno').textContent=n.toLocaleString('en-US');
+ let kl=0;for(let x=0;x<W;x++)if(PA[x]>0)kl+=PA[x]*Math.log2(PA[x]/curPS[x]);$('e0').textContent=(kl*500).toFixed(1);
+ const sa=sampler(PA),ss=sampler(curPS),A=new Uint16Array(n),S=new Uint16Array(n);
+ for(let i=0;i<n;i++){A[i]=sa(Math.random());S[i]=ss(Math.random())}
+ const ca=counts(A,0,n),cs=counts(S,0,n);let pl=0;for(let x=0;x<W;x++)if(ca[x]&&cs[x])pl+=ca[x]/n*Math.log2((ca[x]/n)/(cs[x]/n));
+ $('e1').textContent=(pl*500).toFixed(1);
+ const est=[4,2,1].map(d=>{const L=Math.floor(n/d);let m=0;for(let i=0;i<d;i++){const a=counts(A,i*L,(i+1)*L).map(v=>v+1),b=counts(S,i*L,(i+1)*L).map(v=>v+1);m+=mKL(a,b)}return [1/L,m/d]});
+ // est(N) = b0 + b1/N + b2/N^2 through the three points; b0 is the value at 1/N = 0
+ let b0=0;for(let i=0;i<3;i++){let l=1;for(let j=0;j<3;j++)if(j!==i)l*=(0-est[j][0])/(est[i][0]-est[j][0]);b0+=l*est[i][1]}
+ $('e2').textContent=(b0*500).toFixed(1);
+}
+const PA=dist(wA,pA),top=[...PA.keys()].sort((a,b)=>PA[b]-PA[a]).slice(0,16);
+function draw(){
+ const [lab,m]=AGES[+$('age').value];$('ageo').textContent=lab;
+ const w=wA.map((v,k)=>(1-m)*wY[k]+m*v),p=pA.map((row,k)=>row.map((v,i)=>(1-m)*pY[k][i]+m*v));
+ let PS=dist(w,p);const mode=document.querySelector('input[name=sur]:checked').value;if(mode==='fact')PS=fact(PS);else if(mode==='pop')PS=poprate(PS);curPS=PS;
+ let kl=0;for(let x=0;x<W;x++)if(PA[x]>0)kl+=PA[x]*Math.log2(PA[x]/PS[x]);
+ $('klv').textContent=(kl*500).toFixed(1);{const c=corr(PS);$("rho").textContent=(Math.abs(c)<5e-4?0:c).toFixed(3)}
+ const mx=Math.max(...top.map(x=>Math.max(PA[x],PS[x])));
+ $('words').innerHTML=top.map(x=>`<div class="wr"><code>${x.toString(2).padStart(N,'0')}</code><div><span style="width:${(PA[x]/mx*100).toFixed(1)}%;background:var(--a)"></span><span style="width:${(PS[x]/mx*100).toFixed(1)}%;background:var(--b)"></span></div></div>`).join('');
+}
+$('age').addEventListener('input',()=>{draw();estimate()});document.querySelectorAll('input[name=sur]').forEach(r=>r.addEventListener('change',()=>{draw();estimate()}));$('estn').addEventListener('input',estimate);$('estgo').addEventListener('click',estimate);draw();estimate();
+}catch(e){}
+</script>
+<script>
+try{
+const N=4,W=16,$=id=>document.getElementById(id);
+let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+const em=k=>Array.from({length:k},(_,j)=>Array.from({length:N},()=>j===0?0.04:(r()<0.5?0.35:0.05)));
+const eA=em(3),eY=em(3),piA=[0.6,0.2,0.2],piY=[0.8,0.15,0.05],tauA=10,tauY=60;
+const AG=[['P29–30',0.1],['P44–45',0.45],['P83–90',0.85],['P129–151',0.97]];
+const E=e=>e.map(p=>Array.from({length:W},(_,w)=>p.reduce((q,v,i)=>q*(((w>>i)&1)?v:1-v),1)));
+function joint(pi,e,tau,lagMs){const n=lagMs/2,a=Math.exp(-2*n/tau),ew=E(e),J=new Float64Array(W*W),K=pi.length;
+ for(let k=0;k<K;k++)for(let k2=0;k2<K;k2++){const t=pi[k]*((k===k2?a:0)+(1-a)*pi[k2]);if(!t)continue;
+  for(let w=0;w<W;w++){const x=t*ew[k][w];for(let v=0;v<W;v++)J[w*W+v]+=x*ew[k2][v]}}return J}
+function marg(J){const m=new Float64Array(W);for(let w=0;w<W;w++)for(let v=0;v<W;v++)m[w]+=J[w*W+v];return m}
+function mi(J){const m=marg(J);let x=0;for(let w=0;w<W;w++)for(let v=0;v<W;v++){const p=J[w*W+v];if(p>0)x+=p*Math.log2(p/(m[w]*m[v]))}return x}
+function sa(m){return [piA.map((v,k)=>(1-m)*piY[k]+m*v),eA.map((row,k)=>row.map((v,i)=>(1-m)*eY[k][i]+m*v)),(1-m)*tauY+m*tauA]}
+function draw(){
+ const [lab,m]=AG[+$('tage').value],lag=+$('tlag').value,shuf=$('tshuf').checked;$('tageo').textContent=lab;$('tlago').textContent=lag+' ms';
+ const [pS,eS,tS]=sa(m),tSe=shuf?1e-9:tS;
+ const JA=joint(piA,eA,tauA,2),JS=joint(pS,eS,tSe,2),mA=marg(JA),mS=marg(JS);
+ let kl=0;for(let w=0;w<W;w++)for(let v=0;v<W;v++){const p=JA[w*W+v];if(p>0)kl+=p*Math.log2((p/mA[w])/(JS[w*W+v]/mS[w]))}
+ $('tkl').textContent=(kl*500).toFixed(1);$('ttau').textContent=(shuf?'0':tS.toFixed(0))+' vs '+tauA;
+ const svg=$('tmi'),Wd=svg.clientWidth||500,H=svg.clientHeight||300,pad={l:52,r:16,t:16,b:44},lags=[];for(let l=2;l<=60;l+=2)lags.push(l);
+ const ya=lags.map(l=>mi(joint(piA,eA,tauA,l))),ys=lags.map(l=>mi(joint(pS,eS,tSe,l))),ym=Math.max(...ya,...ys)*1.1||1;
+ const X=l=>pad.l+(l-2)/58*(Wd-pad.l-pad.r),Y=v=>H-pad.b-v/ym*(H-pad.b-pad.t);
+ const path=v=>lags.map((l,i)=>(i?'L':'M')+X(l).toFixed(1)+','+Y(v[i]).toFixed(1)).join('');
+ let g=`<line x1="${pad.l}" x2="${Wd-pad.r}" y1="${H-pad.b}" y2="${H-pad.b}" stroke="currentColor"/><line x1="${pad.l}" x2="${pad.l}" y1="${pad.t}" y2="${H-pad.b}" stroke="currentColor"/>`;
+ for(const t of [2,20,40,60])g+=`<text x="${X(t)}" y="${H-pad.b+18}" text-anchor="middle">${t}</text>`;
+ g+=`<text x="${(pad.l+Wd-pad.r)/2}" y="${H-6}" text-anchor="middle">lag (ms)</text><text x="${pad.l-8}" y="${pad.t+10}" text-anchor="end">${ym.toFixed(3)}</text><text x="${pad.l-8}" y="${H-pad.b}" text-anchor="end">0</text><text transform="translate(14 ${(pad.t+H-pad.b)/2}) rotate(-90)" text-anchor="middle">bits</text>`;
+ g+=`<line x1="${X(lag)}" x2="${X(lag)}" y1="${pad.t}" y2="${H-pad.b}" stroke="var(--mute)" stroke-dasharray="4 3"/>`;
+ g+=`<path d="${path(ya)}" fill="none" stroke="var(--a)" stroke-width="2.4"/><path d="${path(ys)}" fill="none" stroke="var(--b)" stroke-width="2.4" stroke-dasharray="6 4"/>`;
+ const i=lags.indexOf(lag);g+=`<circle cx="${X(lag)}" cy="${Y(ya[i])}" r="4" fill="var(--a)"/><circle cx="${X(lag)}" cy="${Y(ys[i])}" r="4" fill="var(--b)"/>`;
+ g+=`<text x="${Wd-pad.r}" y="${pad.t+12}" text-anchor="end" style="fill:var(--a)">aEA (solid)</text><text x="${Wd-pad.r}" y="${pad.t+30}" text-anchor="end" style="fill:var(--b)">SA (dashed)</text>`;
+ svg.innerHTML=g;
+}
+['tage','tlag'].forEach(id=>$(id).addEventListener('input',draw));$('tshuf').addEventListener('change',draw);
+const tro=new ResizeObserver(draw);tro.observe($('tmi'));draw();
+}catch(e){}
+</script>
+<script>
+try{
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+let s=21;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+// electrodes
+let g='';for(let i=0;i<16;i++){const x=42+i*22.4;g+=`<line x1="${x}" y1="40" x2="${x}" y2="110" stroke="var(--a)" stroke-width="2"/><circle cx="${x}" cy="112" r="2.6" fill="var(--a)"/>`}
+$('ex-el').innerHTML=g;
+// signal chain
+{const W=420,rows=[['raw voltage',30],['600–6,000 Hz, 10 kHz',95],['threshold → spikes',160]];let h='';
+ const n=200,raw=[],flt=[];let lf=0;const sp=[];for(let i=0;i<n;i++){lf=0.97*lf+0.03*(r()*2-1)*6;const spike=(r()<0.035)?1:0;if(spike)sp.push(i);raw.push(lf+(r()-.5)*0.5-(spike?2.6:0));flt.push((r()-.5)*0.5-(spike?2.6:0))}
+ const X=i=>20+i*(W-40)/n,pth=(a,y0,k)=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+(y0-v*k).toFixed(1)).join('');
+ h+=`<text x="20" y="18" class="sm mu">${rows[0][0]}</text><path d="${pth(raw,48,6)}" fill="none" stroke="currentColor" stroke-width="1"/>`;
+ h+=`<text x="20" y="84" class="sm mu">${rows[1][0]}</text><path d="${pth(flt,108,8)}" fill="none" stroke="currentColor" stroke-width="1"/>`;
+ h+=`<line x1="20" x2="${W-20}" y1="${108+1.6*8}" y2="${108+1.6*8}" stroke="var(--b)" stroke-dasharray="4 3"/><text x="${W-20}" y="${108+1.6*8+14}" text-anchor="end" class="sm" style="fill:var(--b)">threshold</text>`;
+ h+=`<text x="20" y="150" class="sm mu">${rows[2][0]}</text>`;sp.forEach(i=>h+=`<line x1="${X(i)}" x2="${X(i)}" y1="156" y2="172" stroke="var(--a)" stroke-width="2"/>`);
+ // 2 ms bins for 16 channels (small raster) + word
+ h+=`<text x="20" y="196" class="sm mu">16 channels in 2 ms bins</text>`;const cols=24,cw=(W-40)/cols,rh=4.2,bits=[];
+ for(let c=0;c<16;c++)for(let j=0;j<cols;j++){const on=r()<0.07;if(j===cols-1)bits[c]=on?1:0;h+=`<rect x="${20+j*cw+0.5}" y="${202+c*rh}" width="${cw-1}" height="${rh-0.6}" fill="${on?'var(--a)':'var(--line)'}" opacity="${on?1:.45}"/>`}
+ h+=`<rect x="${20+(cols-1)*cw-1}" y="200" width="${cw+1}" height="${16*rh+3}" fill="none" stroke="var(--b)" stroke-width="2"/>`;
+ h+=`<text x="${W-20}" y="290" text-anchor="end" style="font-family:ui-monospace,Menlo,monospace;font-size:13px">word ${bits.join('')}</text>`;
+ $('ex-chain').innerHTML=h}
+// ages
+{const L=30,R=400,X=d=>L+d/160*(R-L);let h=`<line x1="${L}" x2="${R}" y1="230" y2="230" stroke="currentColor"/>`;
+ for(const t of [0,40,80,120,160])h+=`<line x1="${X(t)}" x2="${X(t)}" y1="230" y2="236" stroke="currentColor"/><text x="${X(t)}" y="252" text-anchor="middle" class="sm">P${t}</text>`;
+ h+=`<text x="${(L+R)/2}" y="276" text-anchor="middle" class="sm mu">postnatal day</text>`;
+ h+=`<line x1="${X(30)}" x2="${X(30)}" y1="40" y2="230" stroke="var(--b)" stroke-dasharray="4 3"/><text x="${X(30)+4}" y="36" class="sm" style="fill:var(--b)">eyes open ≈ P30</text>`;
+ const G=[['P29–30',29,30,3],['P44–45',44,45,3],['P83–90',83,90,4],['P129–151',129,151,6]];
+ G.forEach(([lab,a,b,n],i)=>{const x0=X(a)-3,x1=X(b)+3,y=200-i*36;h+=`<rect x="${x0}" y="${y-14}" width="${x1-x0}" height="14" rx="3" fill="var(--a)"/>`;
+  const cx0=x1+10+n*11>R?x0-10-(n-1)*11:x1+10;for(let k=0;k<n;k++)h+=`<circle cx="${cx0+k*11}" cy="${y-7}" r="4" fill="none" stroke="var(--a)" stroke-width="1.6"/>`;
+  h+=`<text x="${i===3?x1:x0}" y="${y-19}" class="sm" text-anchor="${i===3?'end':'start'}">${lab} · ${n} animals</text>`});
+ if($('ex-ages'))$('ex-ages').innerHTML=h}
+}catch(e){}
+</script>
+<script>
+try{
+// explanatory figures, drawn at each SVG's width; all synthetic or schematic as their captions say
+const $=id=>document.getElementById(id);
+const mk=s=>{let x=s;return()=>(x=(x*16807)%2147483647)/2147483647};
+const gn=r=>{let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())};
+const pdf=(x,m,s)=>Math.exp(-0.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));
+const P=(xs,f,X,Y)=>xs.map((x,i)=>(i?'L':'M')+X(x).toFixed(1)+','+Y(f(x)).toFixed(1)).join('');
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`;
+const axes=(W,H,p)=>`<line x1="${p.l}" x2="${W-p.r}" y1="${H-p.b}" y2="${H-p.b}" stroke="currentColor"/><line x1="${p.l}" x2="${p.l}" y1="${p.t}" y2="${H-p.b}" stroke="currentColor"/>`;
+const D={
+ 'vz-bayes'(W,H){const p={l:20,r:16,t:58,b:40},xs=[...Array(240)].map((_,i)=>-4+8*i/239),C=[-2.2,-1,0.1,1.2,2.4],w=[.15,.25,.25,.2,.15],s=.55;
+  const prior=x=>C.reduce((a,c,k)=>a+w[k]*pdf(x,c,s),0),ym=pdf(0,0,s)*1.05,X=x=>p.l+(x+4)/8*(W-p.l-p.r),Y=v=>H-p.b-v/ym*(H-p.b-p.t);
+  let g=axes(W,H,p);C.forEach((c,k)=>g+=`<path d="${P(xs,x=>pdf(x,c,s),X,Y)}" fill="none" stroke="var(--a)" stroke-width="1.4" opacity=".75"/>`);
+  g+=`<path d="${P(xs,x=>prior(x)*2.6,X,Y)}" fill="none" stroke="var(--b)" stroke-width="2.6" stroke-dasharray="7 4"/>`;
+  g+=T(W-p.r,16,'thin: P(z | s) for five inputs',`text-anchor="end" class="sm" style="fill:var(--a)"`)+T(W-p.r,34,'dashed: their average = P(z)',`text-anchor="end" class="sm" style="fill:var(--b)"`)+T((p.l+W-p.r)/2,H-10,'latent variable z',`text-anchor="middle"`);
+  g+=T(p.l+4,16,'evoked activity ~ posterior',`class="sm" style="fill:var(--a)"`)+T(p.l+4,34,'spontaneous activity ~ prior',`class="sm" style="fill:var(--b)"`);return g},
+ 'vz-ages'(W,H){const L=40,R=W-20,X=d=>L+d/160*(R-L);let g=`<line x1="${L}" x2="${R}" y1="${H-50}" y2="${H-50}" stroke="currentColor"/>`;
+  for(const t of [0,40,80,120,160])g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${H-50}" y2="${H-44}" stroke="currentColor"/>`+T(X(t),H-28,'P'+t,`text-anchor="middle" class="sm"`);
+  g+=`<line x1="${X(30)}" x2="${X(30)}" y1="20" y2="${H-50}" stroke="var(--b)" stroke-dasharray="4 3"/>`+T(X(30)+5,24,'eyes open ≈ P30',`class="sm" style="fill:var(--b)"`);
+  [['P29–30',29,30,3],['P44–45',44,45,3],['P83–90',83,90,4],['P129–151',129,151,6]].forEach(([l,a,b,n],i)=>{const y=H-70-i*38,x0=X(a)-3,x1=X(b)+3;
+   g+=`<rect x="${x0}" y="${y-13}" width="${x1-x0}" height="13" rx="3" fill="var(--a)"/>`;for(let k=0;k<n;k++)g+=`<circle cx="${(i===3?x0-10-(n-1)*11:x1+10)+k*11}" cy="${y-6.5}" r="4" fill="none" stroke="var(--a)" stroke-width="1.6"/>`;
+   g+=T(i===3?x1:(i===0?x0+12:x0),y-18,`${l} · ${n} animals`,`class="sm" text-anchor="${i===3?'end':'start'}"`)});return g},
+ 'vz-time'(W,H){const r=mk(5),L=16,R=W-16;let g='';const n=120,X=i=>L+i*(R-L)/n;
+  g+=T(L,18,'voltage, a sample every 0.1 ms',`class="sm" style="fill:var(--mute)"`);let v=[];for(let i=0;i<n;i++)v.push((r()-.5)*0.6-((i%37===9||i%53===30)?2.4:0));
+  g+=`<path d="${v.map((y,i)=>(i?'L':'M')+X(i).toFixed(1)+','+(48+y*9).toFixed(1)).join('')}" fill="none" stroke="currentColor"/>`;for(let i=0;i<n;i+=3)g+=`<circle cx="${X(i)}" cy="${48+v[i]*9}" r="1.2" fill="currentColor"/>`;
+  g+=T(L,96,'2 ms bins (20 samples each)',`class="sm" style="fill:var(--mute)"`);for(let b=0;b<6;b++){const x0=X(b*20),x1=X(b*20+20),on=v.slice(b*20,b*20+20).some(y=>y<-1.5);g+=`<rect x="${x0+1}" y="104" width="${x1-x0-2}" height="22" rx="2" fill="${on?'var(--a)':'none'}" stroke="var(--line)"/>`+T((x0+x1)/2,120,on?'1':'0',`text-anchor="middle" class="sm" style="fill:${on?'#fff':'currentColor'}"`)}
+  g+=T(L,152,'word stream, 500 per second (Nyquist 250 Hz)',`class="sm" style="fill:var(--mute)"`);for(let b=0;b<24;b++){const x=L+b*(R-L)/24;g+=`<rect x="${x+1}" y="160" width="${(R-L)/24-2}" height="34" rx="2" fill="var(--panel)" stroke="var(--line)"/>`;for(let k=0;k<6;k++)if(r()<.18)g+=`<rect x="${x+3}" y="${163+k*5}" width="${(R-L)/24-6}" height="3" fill="var(--a)"/>`}
+  return g},
+ 'vz-word'(W,H){const r=mk(9),L=40,R=W-10,cols=8,cw=(R-L)/cols,rh=(H-60)/16;let g='';const bits=[...Array(cols)].map(()=>[...Array(16)].map(()=>r()<.15?1:0));
+  for(let c=0;c<16;c++)if(c%3===0||c===15)g+=T(L-6,18+c*rh+rh*.75,'ch '+(c+1),`text-anchor="end" class="sm"`);
+  bits.forEach((col,j)=>col.forEach((b,c)=>g+=`<rect x="${L+j*cw+2}" y="${18+c*rh+1}" width="${cw-4}" height="${rh-2}" fill="${b?'var(--a)':'var(--panel)'}" stroke="var(--line)" stroke-width=".5"/>`));
+  bits.forEach((col,j)=>g+=T(L+j*cw+cw/2,H-24,parseInt(col.join(''),2),`text-anchor="middle" class="sm"`));g+=T((L+R)/2,H-6,'word number (of 65,536)',`text-anchor="middle" class="sm" style="fill:var(--mute)"`);return g},
+ 'vz-kl'(W,H){const r=mk(3),n=12,pa=[],ps=[];for(let i=0;i<n;i++){pa.push(Math.exp(-i/3)*(0.6+r()*0.8));ps.push(Math.exp(-i/4)*(0.6+r()*0.8))}
+  const sa=pa.reduce((a,b)=>a+b),ss=ps.reduce((a,b)=>a+b);for(let i=0;i<n;i++){pa[i]/=sa;ps[i]/=ss}
+  const t=pa.map((p,i)=>p*Math.log2(p/ps[i])),L=30,R=W-10,bw=(R-L)/n,top=H*0.52,mx=Math.max(...pa,...ps),tm=Math.max(...t.map(Math.abs));let g='';
+  for(let i=0;i<n;i++){const x=L+i*bw;g+=`<rect x="${x+2}" y="${top-pa[i]/mx*(top-26)}" width="${bw/2-3}" height="${pa[i]/mx*(top-26)}" fill="var(--a)"/><rect x="${x+bw/2}" y="${top-ps[i]/mx*(top-26)}" width="${bw/2-3}" height="${ps[i]/mx*(top-26)}" fill="var(--b)"/>`;
+   const mid=H-60,hh=t[i]/tm*44;g+=`<rect x="${x+bw*.2}" y="${hh>0?mid-hh:mid}" width="${bw*.6}" height="${Math.abs(hh)}" fill="${hh>0?'var(--a)':'var(--n)'}" opacity=".8"/>`}
+  g+=`<line x1="${L}" x2="${R}" y1="${top}" y2="${top}" stroke="currentColor"/><line x1="${L}" x2="${R}" y1="${H-60}" y2="${H-60}" stroke="currentColor"/>`;
+  g+=T(L,16,'P_aEA and P_SA for 12 words',`class="sm"`)+T(L,top+22,'each word\'s term P log₂(P/Q)',`class="sm"`)+T(R,H-8,'sum = KL = '+t.reduce((a,b)=>a+b).toFixed(2)+' bits per word',`text-anchor="end" class="sm" style="fill:var(--a)"`);return g},
+ 'vz-dir'(W,H){const r=mk(13),gam=a=>{let s=0;for(let k=0;k<a;k++)s-=Math.log(r()||1e-9);return s},dir=a=>{const v=a.map(gam),s=v[0]+v[1]+v[2];return v.map(x=>x/s)};
+  const panel=(cx,a,lab)=>{const sz=Math.min(W/2-30,H-70),A=[cx,40],B=[cx-sz/2,40+sz*.87],C=[cx+sz/2,40+sz*.87];let g=`<path d="M${A}L${B}L${C}Z" fill="var(--panel)" stroke="currentColor"/>`;
+   for(let i=0;i<260;i++){const p=dir(a),x=p[0]*A[0]+p[1]*B[0]+p[2]*C[0],y=p[0]*A[1]+p[1]*B[1]+p[2]*C[1];g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="var(--a)" opacity=".7"/>`}
+   return g+T(cx,24,lab,`text-anchor="middle" class="sm"`)+T(A[0],A[1]-4,'π₁',`text-anchor="middle" class="sm"`)+T(B[0]-4,B[1]+14,'π₂',`text-anchor="middle" class="sm"`)+T(C[0]+4,C[1]+14,'π₃',`text-anchor="middle" class="sm"`)};
+  return panel(W*0.25,[1,1,1],'prior Dirichlet(1, 1, 1)')+panel(W*0.75,[13,6,4],'posterior after counts (12, 5, 3)')},
+ 'vz-ext'(W,H){const p={l:50,r:16,t:16,b:44},b=[2.1,-.9e5*0,0],pts=[[4/750000,2.1+ 0.9*4/0.75+0.5*(4/0.75)**2*0.01],[2/750000,0],[1/750000,0]];
+  const f=x=>2.0+4.2e5*x+3.1e10*x*x,xs=[0,1/750000,2/750000,4/750000],X=x=>p.l+x/(4.6/750000)*(W-p.l-p.r),ym=f(4.6/750000)*1.05,Y=v=>H-p.b-v/ym*(H-p.b-p.t);
+  let g=axes(W,H,p)+`<path d="${P([...Array(60)].map((_,i)=>i/59*4.6/750000),f,X,Y)}" fill="none" stroke="var(--b)" stroke-width="2" stroke-dasharray="6 4"/>`;
+  [[1,'N'],[2,'N/2'],[4,'N/4']].forEach(([k,l])=>{const x=k/750000;g+=`<circle cx="${X(x)}" cy="${Y(f(x))}" r="5" fill="var(--a)"/>`+T(X(x),Y(f(x))-10,l,`text-anchor="middle" class="sm"`)});
+  g+=`<circle cx="${X(0)}" cy="${Y(f(0))}" r="6" fill="none" stroke="var(--b)" stroke-width="2.5"/>`+T(X(0)+10,Y(f(0))+4,'β₀: estimate at infinite data',`class="sm" style="fill:var(--b)"`);
+  g+=T((p.l+W-p.r)/2,H-8,'1 / number of words',`text-anchor="middle" class="sm"`)+`<text transform="translate(14 ${(p.t+H-p.b)/2}) rotate(-90)" text-anchor="middle" class="sm">KL estimate</text>`;return g},
+ 'vz-chain'(W,H){const L=8,R=W-8,w=R-L,y=14,s=w*0.42;let g=`<rect x="${L}" y="${y}" width="${w}" height="44" rx="6" fill="var(--panel)" stroke="currentColor"/>`+T(L+w/2,y+20,'joint divergence',`text-anchor="middle"`)+T(L+w/2,y+37,'word pairs (x_t, x_t+τ)',`text-anchor="middle" class="sm" style="fill:var(--mute)"`);
+  g+=T(L+w/2,y+72,'=',`text-anchor="middle" style="font-size:18px"`);
+  g+=`<rect x="${L}" y="${y+82}" width="${s-14}" height="52" rx="6" fill="var(--b)"/><rect x="${L+s+14}" y="${y+82}" width="${w-s-14}" height="52" rx="6" fill="var(--a)"/>`;
+  g+=T(L+(s-14)/2,y+104,'static',`text-anchor="middle" style="fill:#fff;font-weight:600"`)+T(L+(s-14)/2,y+122,'single words',`text-anchor="middle" class="sm" style="fill:#fff"`);
+  g+=T(L+s+14+(w-s-14)/2,y+104,'transitions',`text-anchor="middle" style="fill:#fff;font-weight:600"`)+T(L+s+14+(w-s-14)/2,y+122,'x_t+τ given x_t',`text-anchor="middle" class="sm" style="fill:#fff"`);
+  g+=T(L+s,y+114,'+',`text-anchor="middle" style="font-size:18px"`); return g},
+ 'vz-mds'(W,H){const pan=(cx,lab,sa)=>{const s=Math.min(W/2-24,H-50)/2,O=[cx,H/2+10];let g=`<circle cx="${O[0]}" cy="${O[1]}" r="${s}" fill="none" stroke="var(--line)"/>`;
+   const pts=[['movie-aEA',0,0,'var(--a)'],['noise-aEA',0.62,-0.35,'#7b4fa0'],['grating-aEA',0.55,0.5,'var(--b)'],['SA',sa[0],sa[1],'currentColor']];
+   pts.forEach(([l,x,y,c])=>{const px=O[0]+x*s*0.8,py=O[1]+y*s*0.8,lf=l==='SA'||x>0.3;g+=`<circle cx="${px}" cy="${py}" r="7" fill="${c}"/>`+T(lf?px-10:px+10,py+4,l,`class="sm" text-anchor="${lf?'end':'start'}"`)});
+   return g+T(cx,22,lab,`text-anchor="middle" class="sm"`)};
+  return pan(W*0.24,'young (P29–30)',[-0.8,-0.55])+pan(W*0.72,'adult (P129–151)',[-0.22,0.2])},
+ 'vz-sparse'(W,H){const pats=[['spread evenly',[...Array(16)].map((_,i)=>4+((i*7)%5))],['concentrated',[...Array(16)].map((_,i)=>[2,9,14].includes(i)?14-(i%3):0.3)]];
+  const tr=r=>{const n=r.length,m=r.reduce((a,b)=>a+b)/n,m2=r.reduce((a,b)=>a+b*b,0)/n;return (1-m*m/m2)/(1-1/n)};let g='';
+  pats.forEach(([l,r],k)=>{const y0=30+k*(H-30)/2,h=(H-30)/2-40,L=16,R=W-16,bw=(R-L)/16,mx=15;
+   r.forEach((v,i)=>g+=`<rect x="${L+i*bw+2}" y="${y0+h-v/mx*h}" width="${bw-4}" height="${v/mx*h}" fill="${k?'var(--b)':'var(--a)'}"/>`);
+   g+=`<line x1="${L}" x2="${R}" y1="${y0+h}" y2="${y0+h}" stroke="currentColor"/>`+T(L,y0-6,`${l}: TR = ${tr(r).toFixed(2)}`,`class="sm"`)});return g},
+ 'vz-models'(W,H){const xs=[...Array(200)].map((_,i)=>-3.5+7*i/199),pw=W/3,sets=[[[0,1]],[[-0.9,0.7],[0.9,0.7]],[[-0.9,0.45],[0.9,1.0]]],lab=['M0','M1','M2'];let g='';
+  sets.forEach((s,k)=>{const L=k*pw+8,R=(k+1)*pw-8,X=x=>L+(x+3.5)/7*(R-L),ym=0.95,Y=v=>H-30-v/ym*(H-60);
+   s.forEach(([m,sd],j)=>g+=`<path d="${P(xs,x=>pdf(x,m,sd),X,Y)}" fill="none" stroke="${j?'var(--b)':'var(--a)'}" stroke-width="2" ${j?'stroke-dasharray="6 4"':''}/>`);
+   g+=`<line x1="${L}" x2="${R}" y1="${H-30}" y2="${H-30}" stroke="currentColor"/>`+T((L+R)/2,H-10,lab[k],`text-anchor="middle" class="sm"`)});return g},
+ 'vz-noise'(W,H){const r=mk(21),n=512,dt=0.5e-3,tc=0.01,a=Math.exp(-dt/tc),w=[],c=[];let z=0;for(let i=0;i<n;i++){w.push(gn(r));z=a*z+Math.sqrt(1-a*a)*gn(r);c.push(z)}
+  const L=16,R=W-16,h=(H-40)/4;let g='';[[w,'white noise','var(--n)'],[c,'coloured (Ornstein–Uhlenbeck, τc = 10 ms)','var(--a)']].forEach(([v,l,col],k)=>{const y0=22+k*(h+18)+h/2;
+   g+=T(L,y0-h/2-4,l,`class="sm"`)+`<path d="${v.map((y,i)=>(i?'L':'M')+(L+i*(R-L)/n).toFixed(1)+','+(y0-y*h/6).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="1"/>`});
+  const ps=v=>{const m=64,out=[];for(let f=1;f<m;f++){let re=0,im=0;for(let i=0;i<n;i++){re+=v[i]*Math.cos(2*Math.PI*f*i/n);im-=v[i]*Math.sin(2*Math.PI*f*i/n)}out.push([f/(n*dt),(re*re+im*im)/n])}return out};
+  const sw=ps(w),sc=ps(c),y0=H-12,yh=(H-40)/2-20,all=[...sw,...sc].map(p=>Math.log10(p[1])),lo=Math.min(...all),hi=Math.max(...all),X=f=>L+Math.log10(f/sw[0][0])/Math.log10(sw[sw.length-1][0]/sw[0][0])*(R-L),Y=v=>y0-(Math.log10(v)-lo)/(hi-lo)*yh;
+  const sm=s=>s.map((p,i)=>[p[0],s.slice(Math.max(0,i-2),i+3).reduce((a,q)=>a+q[1],0)/Math.min(5,s.length)]);
+  g+=T(L,y0-yh-6,'power spectra (log–log)',`class="sm"`)+[[sm(sw),'var(--n)'],[sm(sc),'var(--a)']].map(([s,col])=>`<path d="${s.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="2"/>`).join('');return g},
+ 'vz-fp'(W,H){const r=mk(31),dt=1e-4,tau=0.02,th=1,re=0,mu=0.8,sig=0.25,bins=new Float64Array(60),lo=-0.5;let v=0;for(let i=0;i<400000;i++){v+=dt/tau*(mu-v)+sig*Math.sqrt(2*dt/tau)*gn(r);if(v>=th)v=re;const b=Math.floor((v-lo)/(th-lo)*60);if(b>=0&&b<60)bins[b]++}
+  const p={l:20,r:20,t:20,b:40},mx=Math.max(...bins),X=b=>p.l+b/60*(W-p.l-p.r),Y=c=>H-p.b-c/mx*(H-p.b-p.t);let g=axes(W,H,p);
+  g+=`<path d="M${X(0)},${Y(0)}${[...bins].map((c,i)=>'L'+X(i+.5).toFixed(1)+','+Y(c).toFixed(1)).join('')}L${X(60)},${Y(0)}Z" fill="var(--a)" opacity=".35" stroke="var(--a)"/>`;
+  const xt=X(60),xr=X((re-lo)/(th-lo)*60);g+=`<line x1="${xt}" x2="${xt}" y1="${p.t}" y2="${H-p.b}" stroke="var(--b)" stroke-width="2"/>`+T(xt-4,p.t+10,'threshold',`text-anchor="end" class="sm" style="fill:var(--b)"`);
+  g+=`<line x1="${xr}" x2="${xr}" y1="${p.t+20}" y2="${H-p.b}" stroke="currentColor" stroke-dasharray="4 3"/>`+T(xr+4,p.t+30,'reset',`class="sm"`);
+  g+=`<path d="M${xt-2},${H-p.b-24} C ${(xt+xr)/2},${H-p.b-80} ${(xt+xr)/2},${H-p.b-80} ${xr+4},${H-p.b-20}" fill="none" stroke="var(--b)" stroke-width="1.6" marker-end="url(#vz-ar)"/>`+T((xt+xr)/2,H-p.b-70,'flux ν re-injected',`text-anchor="middle" class="sm" style="fill:var(--b)"`);
+  g+=`<defs><marker id="vz-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--b)"/></marker></defs>`+T((p.l+W-p.r)/2,H-10,'membrane voltage V (threshold = 1)',`text-anchor="middle" class="sm"`);return g},
+ 'vz-drive'(W,H){const r=mk(41),dt=1e-4,tau=0.02,n=4000,L=16,R=W-16,h=(H-50)/2;let g='';
+  [[1.3,0,'mean-driven: μ above threshold','var(--b)'],[0.8,0.3,'fluctuation-driven: μ below threshold, noise crosses','var(--a)']].forEach(([mu,sig,l,col],k)=>{let v=0;const ys=[];for(let i=0;i<n;i++){v+=dt/tau*(mu-v)+sig*Math.sqrt(2*dt/tau)*gn(r);if(v>=1){ys.push(1.5);v=0}else ys.push(v)}
+   const y0=30+k*(h+20)+h,Y=u=>y0-u/1.6*h;g+=T(L,y0-h-4,l,`class="sm"`)+`<line x1="${L}" x2="${R}" y1="${Y(1)}" y2="${Y(1)}" stroke="var(--mute)" stroke-dasharray="3 3"/>`+`<line x1="${L}" x2="${R}" y1="${Y(mu)}" y2="${Y(mu)}" stroke="${col}" stroke-dasharray="1 4"/>`;
+   g+=`<path d="${ys.map((u,i)=>(i?'L':'M')+(L+i*(R-L)/n).toFixed(1)+','+Y(u).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="1.2"/>`});return g}
+};
+function drawVz(){for(const id in D){const s=$(id);if(!s||!s.clientWidth)continue;s.setAttribute('viewBox',`0 0 ${s.clientWidth} ${s.clientHeight}`);s.innerHTML=D[id](s.clientWidth,s.clientHeight)}}
+const vro=new ResizeObserver(drawVz);for(const id in D){const s=$(id);if(s)vro.observe(s)}drawVz();
+}catch(e){}
+</script>
+<script>
+try{
+const secs=()=>[...document.querySelectorAll('details.sec')];
+document.getElementById('openall').addEventListener('click',()=>secs().forEach(d=>d.open=true));
+document.getElementById('closeall').addEventListener('click',()=>secs().forEach(d=>d.open=false));
+const openTo=id=>{const el=document.getElementById(id);const d=el&&el.querySelector('details.sec');if(d)d.open=true};
+document.querySelectorAll('.sidenav a').forEach(a=>a.addEventListener('click',()=>openTo(a.getAttribute('href').slice(1))));
+if(location.hash)openTo(location.hash.slice(1));
+document.querySelectorAll('.closedot').forEach(b=>b.addEventListener('click',()=>{const d=b.closest('details.sec'),s=d.closest('section.s'),body=d.querySelector('.secbody');
+ const fin=()=>{d.classList.remove('closing');d.open=false;const m=parseFloat(getComputedStyle(s).scrollMarginTop)||0;window.scrollTo({top:s.getBoundingClientRect().top+scrollY-m,behavior:'instant'})};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return fin();d.classList.add('closing');setTimeout(fin,160)}));
+secs().forEach(d=>d.addEventListener('toggle',()=>{if(d.open)window.dispatchEvent(new Event('resize'))}));
+const links=[...document.querySelectorAll('.sidenav a')],io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('section.s').forEach(s=>io.observe(s));
+}catch(e){}
+</script>
+<button type="button" id="navtoggle" aria-controls="sidenav" aria-expanded="true" aria-label="Hide contents" title="Hide contents (\\)">‹</button>
+<script>{const h=document.documentElement,b=document.getElementById('navtoggle'),n=document.querySelector('.sidenav');if(n)n.id='sidenav';
+const set=off=>{h.classList.toggle('nav-off',off);b.setAttribute('aria-expanded',String(!off));b.textContent=off?'›':'‹';b.title=(off?'Show':'Hide')+' contents (\\)';b.setAttribute('aria-label',(off?'Show':'Hide')+' contents');try{localStorage.setItem('navOff',off?'1':'0')}catch(_){}};
+let off=false;try{off=localStorage.getItem('navOff')==='1'}catch(_){}set(off);
+b.addEventListener('click',()=>set(!h.classList.contains('nav-off')));
+addEventListener('keydown',e=>{if(e.key==='\\'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();b.click()}});}</script><script src="trail.js" defer></script><script src="sections.js"></script><script src="book.js"></script></body>
+</html>

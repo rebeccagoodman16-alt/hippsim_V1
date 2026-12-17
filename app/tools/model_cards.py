@@ -203,6 +203,13 @@ for r, u in {"/biology/cell-atlas/": "data", "/biology/whole-brain/": "data", "/
              "/biology/network/": "net", "/biology/real-circuit/": "real", "/biology/giant-fiber/": "gf",
              "/biology/reflex/": "nm", "/biology/action-potential/": "nm", "/biology/mechanisms/": "nm"}.items():
     C[r]["units"] = UNITS[u]
+card("/lab/evoked-spontaneous/", 2, "Does spontaneous activity in visual cortex come to match the average response to natural scenes?",
+     "Berkes et al. (2011) analysis: 16-channel binary words in 2 ms bins, KL divergence with the neuro-kl Bayesian estimator, factorized, population-rate and temporal surrogates, sparseness and the m-test.",
+     "Multi-unit activity from layers 2/3 of ferret V1 in darkness and during natural movies, noise and gratings, across development.",
+     [["Bin", "2", "ms", "binary words"], ["Channels", "16", "", "2^16 words"], ["Dirichlet alpha", "1", "", "neuro-kl estimator"]],
+     ["Switch stimulus and surrogate", "Change age group and sample size", "Run the m-test on simulated groups"],
+     "neuro-kl port checked against the original Python (digamma estimator to 1e-11); pipeline tests on synthetic spike trains; not yet run on recorded data.",
+     [], ["github.com/pberkes/neuro-kl", "hippsim/analysis/berkes_pipeline.py"])
 C["/biology/interleaved-resonance/"]["refs"] += ["richardson2003"]
 C["/biology/interleaved-resonance/"]["manipulate"] += ["Sections on this page: Simulate · Resonance · Reduction (11 → 2 variables) · Reproduction status · Open questions"]
 

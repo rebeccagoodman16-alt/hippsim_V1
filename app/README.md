@@ -19,6 +19,17 @@ provenance. The same models run in Python (NEURON, numpy) for analysis.
 
 Display (top right): text size, colours (incl. high contrast, colour-blind-safe), light or dark, Web or Phone view.
 
+## Segments
+
+hippsim is the umbrella for a few apps that share this repository:
+
+| Segment | Where | What it is |
+|---|---|---|
+| **hippsim** | `app/` (served at the site root) | The original simulator: real reconstructed neurons in 3D, spike propagation, published models, baselines, perturbations and saved runs |
+| **vispsim** | `vispsim/` (served at `vispsim/`) | Spontaneous vs evoked activity in primary visual cortex (VISp): a seven-part explorer of Berkes et al. 2011, the mouse Neuropixels re-analysis, spike-train spectra for the self-consistent model, and the V1–hippocampus developmental direction |
+
+Each segment has its own README. The Python analysis behind vispsim lives in `hippsim/analysis/` (`berkes_pipeline.py`, `berkes_stats.py`, `neuro_kl.py`) and `vispsim/code/`.
+
 ## Repository
 
 | Folder | Contents |
@@ -28,6 +39,7 @@ Display (top right): text size, colours (incl. high contrast, colour-blind-safe)
 | `mechanisms/` | NMODL channels (I_h, Traub Na/K_dr, M-current) |
 | `hippsim/` | Python package: config, engines (NEURON, numpy reference), cells, stimuli, results I/O |
 | `site/` | The web app (`hs-cable.js`: in-browser compartmental engine) (built by `tools/build_simulator.py`, `tools/build_library_page.py`) |
+| `vispsim/` | The vispsim segment: pages, figures (`figs/`), figure scripts (`code/`) and one exported session (`data/`) |
 | `tools/` | Builders, importers, validation and browser tests |
 | `sources/` | Snapshots of the source artifacts and what was extracted from them |
 

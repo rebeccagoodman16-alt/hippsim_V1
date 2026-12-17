@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Group test: the m-test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#5a606b,#9aa1ad);--line:light-dark(#d9dce2,#2a2f38);--panel:light-dark(#f4f5f7,#171b22);--a:light-dark(#c8336e,#f07aa6);--b:light-dark(#d9701a,#f5a45a);--n:light-dark(#3a3f48,#c9ced6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:600;margin:0 0 10px}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;font-weight:600;margin:0 0 8px}
+p{max-width:70ch;margin:0 0 12px}
+.note{color:var(--mute);font-size:14px}
+svg text{font:13px Literata,Georgia,serif;fill:var(--ink)}
+html{scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+.expgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:clamp(18px,3vw,36px);margin-top:14px}
+.expgrid figure{margin:0}
+.expgrid svg:not(mjx-container svg){width:100%;height:auto;display:block}
+.expgrid figcaption{font-size:15px;margin-top:8px}
+.expgrid figcaption b{display:block;font-size:17px;margin-bottom:2px}
+.exp-s text{font:13px Georgia,"Times New Roman",serif;fill:currentColor}
+.exp-s .sm{font-size:11.5px}
+.exp-s .mu{fill:var(--mute)}
+
+
+.stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.screen{background:#1b1d21;border-radius:10px;padding:clamp(10px,1.6vw,18px);box-shadow:0 10px 0 -4px light-dark(#d4d7dd,#000)}
+canvas{display:block;width:100%;height:auto}
+#scr{aspect-ratio:130/100;background:#000;border-radius:3px;image-rendering:auto}
+.cap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#b8bcc4;font-size:13px;margin-top:8px}
+.conds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.conds button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer;text-align:left}
+.conds button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 12px;font-size:15px}
+dt{color:var(--mute)}dd{margin:0}
+.tl{display:flex;gap:3px;margin:8px 0 2px}
+.tl span{flex:1;height:26px;border-radius:2px;font-size:12px;display:grid;place-items:center;color:#fff;overflow:hidden}
+
+
+.rec{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.rec{grid-template-columns:minmax(0,1fr)}}
+#ras{aspect-ratio:3/1.35;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.word{font:600 clamp(18px,2.4vw,26px)/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;overflow-wrap:anywhere;margin:4px 0 2px}
+.word i{font-style:normal;color:var(--b)}
+.big{font-size:clamp(28px,3.4vw,40px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-top:14px}
+.figs div{font-size:14px;color:var(--mute)}
+
+
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:16px 0}
+.flow div{border-top:3px solid var(--ink);padding-top:10px}
+.flow b{display:block;font-size:17px;margin-bottom:4px}
+.flow p{font-size:15px;margin:0}
+.ages{display:grid;grid-template-columns:7em repeat(4,minmax(0,1fr));gap:4px 8px;font-size:14px;align-items:center;margin-top:8px}
+.ages .h{color:var(--mute)}
+.ages i{display:block;height:16px;border-radius:2px}
+.ages span{display:flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
+.find{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:20px}
+.find>div{font-size:15px}
+.find .big{color:var(--b)}
+
+
+.toy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,40px);margin:26px 0 10px;padding-top:18px;border-top:2px solid var(--ink)}
+@media(max-width:820px){.toy{grid-template-columns:minmax(0,1fr)}}
+.toy h3{font-size:20px;margin:0 0 6px}
+.ctl2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin:10px 0}
+.ctl2 input{grid-column:1/-1;width:100%;height:28px;accent-color:var(--a)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--b)}
+.wl{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:6px;flex-wrap:wrap;gap:6px}
+.wl i{display:inline-block;width:12px;height:10px;margin:0 4px 0 8px}
+.ka{background:var(--a)}.ks{background:var(--b)}
+.wr{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:8px;align-items:center;font-size:13px;margin:2px 0}
+.wr code{font:13px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
+.wr span{display:block;height:6px;border-radius:2px;margin:1px 0}
+
+.figs .big{font-size:clamp(28px,3.4vw,40px);color:var(--ink)}
+.est{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.est .btn{min-height:44px;font:inherit;font-size:15px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+
+.top{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.tabs button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+#fit{width:100%;height:340px;display:block}
+.side{background:var(--panel);border-radius:8px;padding:18px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin-bottom:12px}
+.ctl label{font-size:15px}.ctl output{font-variant-numeric:tabular-nums;font-size:15px}
+.ctl input{grid-column:1/-1;width:100%;accent-color:var(--a);height:28px}
+select{font:inherit;font-size:16px;min-height:44px;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 8px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.res{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.bar{display:grid;grid-template-columns:2.6em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.bar i{display:block;height:14px;border-radius:2px;background:var(--n)}
+.bar span{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(28px,3.4vw,40px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:10px}
+.figs div{font-size:14px;color:var(--mute)}
+
+
+.lit{list-style:none;margin:18px 0 0;padding:0;border-left:2px solid var(--line)}
+.lit li{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:12px;padding:10px 0 10px 14px;position:relative}
+.lit li::before{content:"";position:absolute;left:-6px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--n)}
+.lit .yr{font-weight:600;font-variant-numeric:tabular-nums;padding-top:2px}
+.lit .tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:3px;background:var(--panel);border:1px solid var(--line)}
+.lit .v-supports::before{background:var(--a)}.lit .v-supports .tag{border-color:var(--a);color:var(--a)}
+.lit .v-challenges::before{background:var(--b)}.lit .v-challenges .tag{border-color:var(--b);color:var(--b)}
+.lit .prep{color:var(--mute);font-size:14px}
+.lit p{margin:4px 0 0;font-size:15px}
+.lit a{color:inherit}
+.lit .nr{color:var(--mute);font-size:13px}
+.take{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:22px 0 12px}
+.take div{border-top:3px solid var(--ink);padding-top:8px;font-size:15px}
+.take b{display:block;font-size:17px;margin-bottom:4px}
+
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin:16px 0}.plan div{border-top:3px solid var(--ink);padding-top:8px;font-size:15px}.plan b{display:block;font-size:17px;margin-bottom:4px}.plan code{font-size:14px}
+
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(18px,3vw,40px)}
+.two svg:not(mjx-container svg){width:100%;height:240px;display:block}
+.eq{font-size:15px;color:var(--mute);margin-top:6px}
+
+.refs{padding-left:1.4em;font-size:15px;max-width:90ch}.refs li{margin:6px 0}.refs a{color:var(--a)}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1340px;margin:0 auto;padding:0 max(3vw,16px)}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
+.sidenav{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;padding:18px 0 30px;font-size:15px}
+@media(max-width:1000px){.sidenav{position:sticky;top:0;z-index:5;max-height:none;margin:0 calc(-1*max(3vw,16px));padding:8px max(3vw,16px);display:flex;gap:6px;overflow-x:auto;white-space:nowrap;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}.sidenav .part{display:none}.sidenav a{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:0;font-size:14px}}
+.sidenav .part{font-size:13px;color:var(--mute);margin:16px 0 4px}
+.sidenav a{display:block;color:inherit;text-decoration:none;padding:3px 8px;border-radius:5px;line-height:1.35}
+.sidenav a:hover,.sidenav a.on{background:var(--panel);color:var(--a)}
+.hero{padding:clamp(28px,4vw,56px) 0 10px}
+.hero h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:600;margin:0 0 12px}
+.lead{font-size:17px;max-width:70ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0 4px}
+.facts div{border-top:3px solid var(--a);padding-top:6px;font-size:14px;color:var(--mute)}
+.facts b{display:block;font-size:24px;color:var(--ink)}
+.part-h{font-size:14px;color:var(--mute);margin:36px 0 0;padding-top:12px;border-top:2px solid var(--ink)}
+section.s{padding:10px 0 18px;border-bottom:1px solid var(--line)}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:52px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"";flex:none;width:11px;height:11px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.sec[open]>summary::before{transform:rotate(45deg)}
+details.sec>summary h2{margin:0;font-size:clamp(20px,2.3vw,26px)}
+details.sec>summary:hover h2{color:var(--a)}
+.figlink{display:inline-flex;align-items:center;text-decoration:none;color:var(--a)!important;border-color:var(--a)!important}
+.secbtn{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;cursor:pointer;margin:14px 8px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start;margin:10px 0 18px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+svg.vz{width:100%;height:300px;display:block;color:var(--ink)}
+svg.vz text{font:13px Georgia,"Times New Roman",serif;fill:currentColor}svg.vz .sm{font-size:12px}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px 24px;margin:12px 0 18px;font-size:15px}
+.defs div{display:grid;grid-template-columns:5.2em 1fr;gap:8px;align-items:baseline}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}
+.tick{padding-left:1.2em}.tick li{margin:4px 0}
+h3{font-size:18px;margin:18px 0 6px}
+.flowline{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;counter-reset:f}
+.flowline li{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px;background:var(--panel)}
+.flowline b{display:block;color:var(--a)}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.lmrow{margin:16px 0 4px}
+html{scroll-behavior:auto!important}
+details.sec>.secbody,details.sec>.closedot{transition:opacity .16s ease}
+details.sec.closing>.secbody,details.sec.closing>.closedot{opacity:0}
+details.sec[open]>.secbody{animation:secin .18s ease}
+@keyframes secin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){details.sec[open]>.secbody{animation:none}}
+#lmov{position:fixed;inset:0;z-index:100}
+#lmov .lmback{position:absolute;inset:0;background:rgba(10,12,16,.38)}
+#lmov .lmpanel{position:absolute;background:var(--paper,light-dark(#fff,#15171c));display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+#lmov.panel .lmpanel{top:0;right:0;bottom:0;width:min(720px,56vw)}
+#lmov.popup .lmpanel{left:50%;top:50%;transform:translate(-50%,-50%);width:min(960px,94vw);height:min(88vh,1000px);border-radius:12px;overflow:hidden}
+@media(max-width:760px){#lmov.panel .lmpanel,#lmov.popup .lmpanel{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;height:92vh;border-radius:14px 14px 0 0}}
+.lmbar{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line)}
+.lmbar b{flex:1;font-size:16px;line-height:1.25}
+.lmbar a{font-size:14px;color:var(--a);white-space:nowrap}
+.lmbar button{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:transparent;color:inherit;font-size:18px;cursor:pointer}
+#lmframe{flex:1;width:100%;border:0;background:var(--paper,light-dark(#fff,#15171c))}
+html.lm-open{overflow:hidden}
+.lmset{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:14px 0 0}
+.lmset select{font:inherit;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink)}
+.spd{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-left:10px}
+.spd input{width:130px;accent-color:var(--a)}
+.spd output{min-width:3.2em;color:var(--ink);font-variant-numeric:tabular-nums}
+.learnmore{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1.5px solid var(--a);border-radius:4px;color:var(--a);text-decoration:none;font-size:15px;font-weight:600}
+.learnmore::after{content:"→"}
+.learnmore:hover{background:var(--a);color:#fff}
+.deep{max-width:1100px;margin:0 auto;padding:24px max(3vw,16px) 60px}
+.deep h1{font-size:clamp(28px,3.6vw,42px);line-height:1.1;margin:8px 0 18px}
+.deep .crumb a{color:var(--a)}
+mjx-container[display="true"]{margin:12px 0!important;padding:2px 0}
+.closedot{display:block;margin:14px auto 6px;width:44px;height:44px;border:0;background:transparent;cursor:pointer;position:relative;padding:0}
+.closedot::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--a);transition:transform .15s}
+.closedot:hover::after,.closedot:focus-visible::after{transform:scale(1.35)}
+.closedot:focus-visible{outline:2px solid var(--a);outline-offset:-8px;border-radius:50%}
+.secbody>:first-child{margin-top:4px}
+.secbody p,.secbody li{max-width:72ch}
+.secbody .two p,.secbody .two li{max-width:none}
+section.s{scroll-margin-top:12px}
+@media(max-width:1000px){section.s{scroll-margin-top:60px}}
+
+.rcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.rc{border:1px solid var(--line);border-radius:10px;padding:14px 16px 10px;background:var(--panel);display:flex;flex-direction:column}
+.rch{display:flex;justify-content:space-between;align-items:center}
+.rcfig{font-size:13px;color:var(--mute);letter-spacing:.02em}
+.rci{width:40px;height:24px;color:var(--b)}
+.rcbig{font-size:30px;font-weight:700;color:var(--b);line-height:1.1;margin:6px 0 4px}
+.rctake{font-size:15.5px;line-height:1.45;margin:0 0 8px;flex:1}
+.rcmore>summary{cursor:pointer;font-size:14px;color:var(--a);min-height:32px;display:flex;align-items:center}
+.rcmore p{font-size:14px;color:var(--mute);margin:4px 0 6px}
+
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+</head>
+<body>
+<main class="deep"><p class="crumb"><a href="part-2.html#test">← Back to the explorer</a></p><h1>Group test: the m-test</h1>
+<div class="secbody"><div class="two">
+ <div>
+  <p>The question: are two small groups of per-animal KL values from one population? With 2 to 6 animals per group and unequal spreads, a t-test has little power, so the authors built a test from Bayesian model selection. The values are shifted and rescaled to mean 0 and variance 1; the models describe these values, not the 65,536-word distributions.</p>
+  <div class="tbl"><table><thead><tr><th>Model</th><th>Means</th><th>Variances</th></tr></thead><tbody><tr><td>M0 (null)</td><td>shared</td><td>shared</td></tr><tr><td>M1</td><td>separate</td><td>shared</td></tr><tr><td>M2</td><td>separate</td><td>separate</td></tr></tbody></table></div>
+  <p>Each model's evidence integrates over its parameters,</p>
+  \[ P(y\mid M_k)=\int P(y\mid\theta_k,M_k)\,P(\theta_k\mid M_k)\,d\theta_k \]
+  <p>which penalizes needless flexibility (Bayesian Occam's razor), with a strength set by the priors. The statistic is the larger Bayes factor against the null,</p>
+  \[ m=\max\Big\{\frac{P(y\mid M_1)}{P(y\mid M_0)},\ \frac{P(y\mid M_2)}{P(y\mid M_0)}\Big\} \]
+  \[ p=P(m\ge m_{\text{obs}}\mid M_0) \]
+  <p>and its significance comes from a null distribution simulated under M0 for each pair of group sizes: Bayesian evidence, frequentist calibration. The p-value is not the probability that M0 is true. Type I error: rejecting a true M0; Type II: missing a real difference; power = 1 − Type II rate.</p>
+ </div>
+ <figure><svg id="vz-models" class="vz" role="img" aria-label="Three models as Gaussian pairs"></svg><figcaption>M0 one Gaussian; M1 two means, one width; M2 two means, two widths.</figcaption></figure>
+</div><h3>Try it</h3><p>The preset uses Table S1's adult group sizes with simulated values; move the sliders and the fits, marginal likelihoods, statistic and P-value update. In the paper, movie vs noise gave m = 16.47 (log m = 2.80, P &lt; 0.05) and movie vs gratings m = 943.07 (log m = 6.85, P &lt; 0.002).</p>
+<div class="top">
+ <div>
+  <div class="tabs" role="group" aria-label="Hypothesis shown">
+   <button id="t0" aria-pressed="false">M0: one population</button>
+   <button id="t1" aria-pressed="true">M1: different means</button>
+   <button id="t2" aria-pressed="false">M2: different means and SDs</button>
+  </div>
+  <svg id="fit" role="img" aria-label="Data and fitted curves for the selected hypothesis"></svg>
+  <p class="note" id="fitnote"></p>
+ </div>
+ <div class="side">
+  <label for="preset" class="note">Start from</label>
+  <select id="preset">
+   <option value="adult">Adult movie-aEA vs noise-aEA (n = 3, 5)</option>
+   <option value="same">No real difference (n = 5, 5)</option>
+   <option value="var">Same mean, very different spread (n = 4, 6)</option>
+   <option value="big">Large difference (n = 6, 6)</option>
+  </select>
+  <div class="ctl"><label for="n1">Group 1 animals, N₁</label><output id="o1"></output><input id="n1" type="range" min="2" max="6" step="1"></div>
+  <div class="ctl"><label for="n2">Group 2 animals, N₂</label><output id="o2"></output><input id="n2" type="range" min="2" max="6" step="1"></div>
+  <div class="ctl"><label for="dm">True mean difference (in group-1 SDs)</label><output id="o3"></output><input id="dm" type="range" min="0" max="4" step="0.1"></div>
+  <div class="ctl"><label for="sr">True SD ratio, group 2 / group 1</label><output id="o4"></output><input id="sr" type="range" min="0.25" max="4" step="0.05"></div>
+  <div class="row"><button class="btn" id="redraw">New sample</button></div>
+  <div class="res">
+   <div class="note">log marginal likelihood, log P(y | M)</div>
+   <div id="bars"></div>
+   <div class="figs">
+    <div>log m<div class="big" id="logm"></div></div>
+    <div>P (vs M0)<div class="big" id="pval"></div></div>
+   </div>
+   <p class="note" id="verdict" style="margin-top:8px"></p>
+  </div>
+ </div>
+</div>
+<p class="note">Validation in the paper (Fig. S4, 50,000 runs): at a fixed 5% Type I error, the m-test missed up to 25% fewer real differences than a t-test, and at most 1% more when the two variances were equal. Values are simulated, not the paper's data. Monte Carlo: 4,000 prior draws per model; 400 null datasets per pair of group sizes.</p>
+<h3>Priors</h3>
+<p>Each mean's prior is centered on its sample mean with variance 1/N (SD = s.e.m. = 1/√N). M0 pools both groups, so its prior is the narrowest. SD priors are flat; the bound drops from 3 to 1 for single groups, which cannot spread more than the pooled, unit-SD data.</p>
+<div class="two">
+ <div><svg id="pm" role="img" aria-label="Priors over the means"></svg><div class="eq">µ₀ ~ N(ȳ, 1/N); µ₁ ~ N(ȳ⁽¹⁾, 1/N₁); µ₂ ~ N(ȳ⁽²⁾, 1/N₂) &nbsp;(Eqs. S25, S27–S31; second argument is a variance)</div></div>
+ <div><svg id="ps" role="img" aria-label="Priors over the standard deviations"></svg><div class="eq">σ₀ ~ U(ε, 3); σ₁₂, σ₁, σ₂ ~ U(ε, 1); ε = 10⁻³ &nbsp;(Eqs. S26, S29, S32–S33)</div></div>
+</div>
+<h3>Null distribution</h3>
+<p>m is the larger Bayes factor, M1:M0 or M2:M0 (Eq. S21). Simulating datasets from M0 with the same group sizes gives its null distribution; P is the share at or above the observed value (Eq. S22).</p>
+<svg id="nh" role="img" aria-label="Histogram of log m under the null with the observed value" style="width:100%;height:260px;display:block"></svg>
+<p class="note">Source: Berkes, Orbán, Lengyel &amp; Fiser (2011) Science 331:83, Supporting Online Material, Eqs. S16–S33. Data shifted and rescaled to mean 0, variance 1 before testing.</p>
+</div>
+<p class="crumb"><a href="part-2.html#test">← Back to the explorer</a></p></main>
+<script>
+try{
+
+{
+const $=id=>document.getElementById(id), EPS=1e-3, K=4000, NNULL=400, L2P=0.5*Math.log(2*Math.PI);
+const P={adult:[3,5,1.8,1.6],same:[5,5,0,1],var:[4,6,0,3],big:[6,6,3,1]};
+let seed=11, show=1, data=null, nullCache={};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length, sdp=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length)};
+function norm(a,b){const y=a.concat(b),m=mean(y),s=sdp(y)||1;return[a.map(v=>(v-m)/s),b.map(v=>(v-m)/s)]}
+function ll(y,mu,sd){let s=0;for(const v of y){const z=(v-mu)/sd;s+=-0.5*z*z}return s-y.length*(Math.log(sd)+L2P)}
+function lse(a){const m=Math.max(...a);let s=0;for(const v of a)s+=Math.exp(v-m);return m+Math.log(s)}
+function logML(y1,y2,r){
+ const y=y1.concat(y2),N=y.length,m1=mean(y1),m2=mean(y2),m0=mean(y);
+ const a0=[],a1=[],a2=[];
+ for(let k=0;k<K;k++){
+  const mu0=m0+gauss(r)/Math.sqrt(N), s0=EPS+r()*(3-EPS);
+  a0.push(ll(y,mu0,s0));
+  const u1=m1+gauss(r)/Math.sqrt(y1.length), u2=m2+gauss(r)/Math.sqrt(y2.length);
+  const s12=EPS+r()*(1-EPS); a1.push(ll(y1,u1,s12)+ll(y2,u2,s12));
+  const s1=EPS+r()*(1-EPS), s2=EPS+r()*(1-EPS); a2.push(ll(y1,u1,s1)+ll(y2,u2,s2));
+ }
+ return[a0,a1,a2].map(a=>lse(a)-Math.log(K));
+}
+function getNull(n1,n2){
+ const key=n1+'_'+n2; if(nullCache[key])return nullCache[key];
+ const r=rng(1000+n1*10+n2), out=[];
+ for(let i=0;i<NNULL;i++){
+  const [a,b]=norm(Array.from({length:n1},()=>gauss(r)),Array.from({length:n2},()=>gauss(r)));
+  const [l0,l1,l2]=logML(a,b,r); out.push(Math.max(l1-l0,l2-l0));
+ }
+ return nullCache[key]=out;
+}
+function sample(){
+ const n1=+$('n1').value,n2=+$('n2').value,dm=+$('dm').value,sr=+$('sr').value,r=rng(seed);
+ const [y1,y2]=norm(Array.from({length:n1},()=>gauss(r)),Array.from({length:n2},()=>dm+sr*gauss(r)));
+ const l=logML(y1,y2,rng(seed+7)), lm=Math.max(l[1]-l[0],l[2]-l[0]);
+ const nul=getNull(n1,n2), p=nul.filter(v=>v>=lm).length/nul.length;
+ data={y1,y2,n1,n2,l,lm,p,nul};
+}
+function svgSize(el){return[el.clientWidth||600,el.clientHeight||300]}
+const pdf=(x,m,s)=>Math.exp(-0.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));
+function axisX(W,H,pad,x0,x1,ticks,label){
+ const X=v=>pad.l+(v-x0)/(x1-x0)*(W-pad.l-pad.r);
+ let s=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${H-pad.b}" y2="${H-pad.b}" stroke="var(--ink)"/>`;
+ for(const t of ticks)s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${H-pad.b}" y2="${H-pad.b+5}" stroke="var(--ink)"/><text x="${X(t)}" y="${H-pad.b+19}" text-anchor="middle">${t}</text>`;
+ return [X,s+`<text x="${(pad.l+W-pad.r)/2}" y="${H-4}" text-anchor="middle">${label}</text>`];
+}
+function path(xs,f,X,Y){return xs.map((x,i)=>(i?'L':'M')+X(x).toFixed(1)+','+Y(f(x)).toFixed(1)).join('')}
+function drawFit(){
+ const el=$('fit'),[W,H]=svgSize(el),pad={l:16,r:16,t:16,b:44},{y1,y2}=data;
+ const m1=mean(y1),m2=mean(y2),sw=Math.sqrt((y1.reduce((s,v)=>s+(v-m1)**2,0)+y2.reduce((s,v)=>s+(v-m2)**2,0))/(y1.length+y2.length));
+ const cur=[[[0,1,'var(--n)','']],[[m1,sw,'var(--a)',''],[m2,sw,'var(--b)','6 4']],[[m1,sdp(y1)||.05,'var(--a)',''],[m2,sdp(y2)||.05,'var(--b)','6 4']]][show];
+ const xs=Array.from({length:240},(_,i)=>-3.5+7*i/239);
+ const ymax=Math.max(...cur.map(c=>pdf(c[0],c[0],c[1])))*1.12;
+ const [X,ax]=axisX(W,H,pad,-3.5,3.5,[-3,-2,-1,0,1,2,3],'KL divergence (normalized: mean 0, SD 1)');
+ const base=H-pad.b-46, Y=v=>base-v/ymax*(base-pad.t);
+ let s=ax+`<line x1="${pad.l}" x2="${W-pad.r}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
+ for(const [m,sd,c,d] of cur)s+=`<path d="${path(xs,x=>pdf(x,m,sd),X,Y)}" fill="none" stroke="${c}" stroke-width="2.4" stroke-dasharray="${d}"/>`;
+ for(const v of y1)s+=`<circle cx="${X(v)}" cy="${base+15}" r="5.5" fill="var(--bg)" stroke="var(--a)" stroke-width="2"/>`;
+ for(const v of y2)s+=`<rect x="${X(v)-5}" y="${base+28}" width="10" height="10" fill="var(--b)"/>`;
+ s+=`<text x="${W-pad.r}" y="${base+20}" text-anchor="end" fill="var(--a)" style="fill:var(--a)">group 1 (n = ${y1.length})</text><text x="${W-pad.r}" y="${base+38}" text-anchor="end" style="fill:var(--b)">group 2 (n = ${y2.length})</text>`;
+ el.innerHTML=s;
+ $('fitnote').textContent=['M0 treats all animals as one population: one Gaussian, N(0, 1) after normalizing.','M1: each group has its own mean, both share one SD (pooled within-group SD = '+sw.toFixed(2)+').','M2: each group has its own mean and its own SD ('+sdp(y1).toFixed(2)+' and '+sdp(y2).toFixed(2)+').'][show]+' Curves are maximum-likelihood fits for display; the test averages over the priors below.';
+}
+function drawBars(){
+ const {l,lm,p}=data, lo=Math.min(...l)-2, hi=Math.max(...l);
+ const names=['M0','M1','M2'], cols=['var(--n)','var(--a)','var(--b)'];
+ $('bars').innerHTML=l.map((v,i)=>`<div class="bar"><b>${names[i]}</b><i style="width:${(8+92*(v-lo)/(hi-lo||1)).toFixed(1)}%;background:${cols[i]}"></i><span>${v.toFixed(2)}</span></div>`).join('');
+ $('logm').textContent=lm.toFixed(2); $('pval').textContent=p<0.0025?'< 0.003':p.toFixed(3);
+ const best=l[1]>=l[2]?'M1':'M2';
+ $('verdict').textContent=(p<0.05?'Reject M0 at P < 0.05. ':'Cannot reject M0 at P < 0.05. ')+'m = exp('+lm.toFixed(2)+') = '+Math.exp(lm).toFixed(2)+', set by '+best+' vs M0.';
+}
+function drawPriors(){
+ const {y1,y2}=data,N1=y1.length,N2=y2.length,m1=mean(y1),m2=mean(y2);
+ let el=$('pm'),[W,H]=svgSize(el),pad={l:16,r:16,t:16,b:44};
+ let [X,ax]=axisX(W,H,pad,-3,3,[-3,-2,-1,0,1,2,3],'mean parameter µ');
+ const cs=[[0,1/Math.sqrt(N1+N2),'var(--n)','','M0'],[m1,1/Math.sqrt(N1),'var(--a)','','µ₁'],[m2,1/Math.sqrt(N2),'var(--b)','6 4','µ₂']];
+ const ym=pdf(0,0,cs[0][1])*1.15,Y=v=>H-pad.b-v/ym*(H-pad.b-pad.t),xs=Array.from({length:240},(_,i)=>-3+6*i/239);
+ let s=ax; for(const [m,sd,c,d,lab] of cs){s+=`<path d="${path(xs,x=>pdf(x,m,sd),X,Y)}" fill="none" stroke="${c}" stroke-width="2.2" stroke-dasharray="${d}"/>`}
+ s+=`<text x="${X(0)+8}" y="${Y(pdf(0,0,cs[0][1]))+4}" style="fill:var(--n)">M0: SD 1/√${N1+N2}</text>`;
+ s+=`<text x="${pad.l+4}" y="${pad.t+14}" style="fill:var(--a)">M1, M2 µ₁: SD 1/√${N1}</text><text x="${pad.l+4}" y="${pad.t+32}" style="fill:var(--b)">M1, M2 µ₂: SD 1/√${N2}</text>`;
+ el.innerHTML=s;
+ el=$('ps');[W,H]=svgSize(el);[X,ax]=axisX(W,H,pad,0,3.4,[0,1,2,3],'SD parameter σ');
+ const Y2=v=>H-pad.b-v/1.25*(H-pad.b-pad.t);
+ s=ax+`<rect x="${X(EPS)}" y="${Y2(1/3)}" width="${X(3)-X(EPS)}" height="${Y2(0)-Y2(1/3)}" fill="var(--n)" opacity=".2"/><path d="M${X(EPS)},${Y2(0)}V${Y2(1/3)}H${X(3)}V${Y2(0)}" fill="none" stroke="var(--n)" stroke-width="2"/>`;
+ s+=`<path d="M${X(EPS)},${Y2(0)}V${Y2(1)}H${X(1)}V${Y2(0)}" fill="none" stroke="var(--a)" stroke-width="2.2"/>`;
+ s+=`<text x="${X(2)}" y="${Y2(1/3)-8}" text-anchor="middle" style="fill:var(--n)">M0: σ₀ ~ U(ε, 3)</text><text x="${X(1)+8}" y="${Y2(1)+14}" style="fill:var(--a)">M1, M2: σ ~ U(ε, 1)</text>`;
+ el.innerHTML=s;
+}
+function drawNull(){
+ const el=$('nh'),[W,H]=svgSize(el),pad={l:48,r:16,t:20,b:44},{nul,lm,p}=data;
+ const lo=Math.min(...nul,lm)-0.2,hi=Math.max(Math.min(Math.max(...nul),lo+12),lm)+0.4,nb=40,bw=(hi-lo)/nb,h=new Array(nb).fill(0);
+ for(const v of nul){const i=Math.min(nb-1,Math.max(0,Math.floor((v-lo)/bw)));h[i]++}
+ const tk=[];for(let t=Math.ceil(lo);t<=hi;t+=hi-lo>8?2:1)tk.push(t);
+ const [X,ax]=axisX(W,H,pad,lo,hi,tk,'log m under M0 (N₁ = '+data.n1+', N₂ = '+data.n2+')'),hm=Math.max(...h)*1.1,Y=v=>H-pad.b-v/hm*(H-pad.b-pad.t);
+ let s=ax;h.forEach((c,i)=>{const x0=lo+i*bw;s+=`<rect x="${X(x0)+.5}" y="${Y(c)}" width="${Math.max(0,X(x0+bw)-X(x0)-1)}" height="${Y(0)-Y(c)}" fill="${x0+bw/2>=lm?'var(--b)':'var(--line)'}"/>`});
+ const q=[...nul].sort((a,b)=>a-b)[Math.floor(0.95*nul.length)];
+ s+=`<line x1="${X(q)}" x2="${X(q)}" y1="${pad.t}" y2="${H-pad.b}" stroke="var(--mute)" stroke-dasharray="4 3"/><text x="${X(q)+5}" y="${pad.t+40}" style="fill:var(--mute)">5% cut-off</text>`;
+ s+=`<line x1="${X(lm)}" x2="${X(lm)}" y1="${pad.t}" y2="${H-pad.b}" stroke="var(--ink)" stroke-width="2"/><text x="${X(lm)+5}" y="${pad.t+12}">observed, P = ${p<0.0025?'< 0.003':p.toFixed(3)}</text>`;
+ s+=`<text x="${pad.l-8}" y="${pad.t+6}" text-anchor="end">${Math.round(hm)}</text><text x="${pad.l-8}" y="${H-pad.b}" text-anchor="end">0</text><text transform="translate(14 ${(pad.t+H-pad.b)/2}) rotate(-90)" text-anchor="middle">datasets</text>`;
+ el.innerHTML=s;
+}
+function draw(){drawFit();drawBars();if($('pm'))drawPriors();if($('nh'))drawNull()}
+function labels(){$('o1').textContent=$('n1').value;$('o2').textContent=$('n2').value;$('o3').textContent=(+$('dm').value).toFixed(1);$('o4').textContent=(+$('sr').value).toFixed(2)}
+function update(){labels();sample();draw()}
+function preset(k){const v=P[k];$('n1').value=v[0];$('n2').value=v[1];$('dm').value=v[2];$('sr').value=v[3];seed=11;update()}
+['n1','n2','dm','sr'].forEach(id=>$(id).addEventListener('input',update));
+$('preset').addEventListener('change',e=>preset(e.target.value));
+$('redraw').addEventListener('click',()=>{seed=(seed*7919+13)%100003;update()});
+[0,1,2].forEach(i=>$('t'+i).addEventListener('click',()=>{show=i;[0,1,2].forEach(j=>$('t'+j).setAttribute('aria-pressed',j===i));drawFit()}));
+const ro=new ResizeObserver(()=>{if(data)draw()});ro.observe($('fit'));if($('nh'))ro.observe($('nh'));
+preset('adult');
+}
+
+}catch(e){console.warn(e)}
+</script>
+<script>
+{
+// explanatory figures, drawn at each SVG's width; all synthetic or schematic as their captions say
+const $=id=>document.getElementById(id);
+const mk=s=>{let x=s;return()=>(x=(x*16807)%2147483647)/2147483647};
+const gn=r=>{let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())};
+const pdf=(x,m,s)=>Math.exp(-0.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));
+const P=(xs,f,X,Y)=>xs.map((x,i)=>(i?'L':'M')+X(x).toFixed(1)+','+Y(f(x)).toFixed(1)).join('');
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`;
+const axes=(W,H,p)=>`<line x1="${p.l}" x2="${W-p.r}" y1="${H-p.b}" y2="${H-p.b}" stroke="currentColor"/><line x1="${p.l}" x2="${p.l}" y1="${p.t}" y2="${H-p.b}" stroke="currentColor"/>`;
+const D={
+ 'vz-bayes'(W,H){const p={l:20,r:16,t:58,b:40},xs=[...Array(240)].map((_,i)=>-4+8*i/239),C=[-2.2,-1,0.1,1.2,2.4],w=[.15,.25,.25,.2,.15],s=.55;
+  const prior=x=>C.reduce((a,c,k)=>a+w[k]*pdf(x,c,s),0),ym=pdf(0,0,s)*1.05,X=x=>p.l+(x+4)/8*(W-p.l-p.r),Y=v=>H-p.b-v/ym*(H-p.b-p.t);
+  let g=axes(W,H,p);C.forEach((c,k)=>g+=`<path d="${P(xs,x=>pdf(x,c,s),X,Y)}" fill="none" stroke="var(--a)" stroke-width="1.4" opacity=".75"/>`);
+  g+=`<path d="${P(xs,x=>prior(x)*2.6,X,Y)}" fill="none" stroke="var(--b)" stroke-width="2.6" stroke-dasharray="7 4"/>`;
+  g+=T(W-p.r,16,'thin: P(z | s) for five inputs',`text-anchor="end" class="sm" style="fill:var(--a)"`)+T(W-p.r,34,'dashed: their average = P(z)',`text-anchor="end" class="sm" style="fill:var(--b)"`)+T((p.l+W-p.r)/2,H-10,'latent variable z',`text-anchor="middle"`);
+  g+=T(p.l+4,16,'evoked activity ~ posterior',`class="sm" style="fill:var(--a)"`)+T(p.l+4,34,'spontaneous activity ~ prior',`class="sm" style="fill:var(--b)"`);return g},
+ 'vz-ages'(W,H){const L=40,R=W-20,X=d=>L+d/160*(R-L);let g=`<line x1="${L}" x2="${R}" y1="${H-50}" y2="${H-50}" stroke="currentColor"/>`;
+  for(const t of [0,40,80,120,160])g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${H-50}" y2="${H-44}" stroke="currentColor"/>`+T(X(t),H-28,'P'+t,`text-anchor="middle" class="sm"`);
+  g+=`<line x1="${X(30)}" x2="${X(30)}" y1="20" y2="${H-50}" stroke="var(--b)" stroke-dasharray="4 3"/>`+T(X(30)+5,24,'eyes open ≈ P30',`class="sm" style="fill:var(--b)"`);
+  [['P29–30',29,30,3],['P44–45',44,45,3],['P83–90',83,90,4],['P129–151',129,151,6]].forEach(([l,a,b,n],i)=>{const y=H-70-i*38,x0=X(a)-3,x1=X(b)+3;
+   g+=`<rect x="${x0}" y="${y-13}" width="${x1-x0}" height="13" rx="3" fill="var(--a)"/>`;for(let k=0;k<n;k++)g+=`<circle cx="${(i===3?x0-10-(n-1)*11:x1+10)+k*11}" cy="${y-6.5}" r="4" fill="none" stroke="var(--a)" stroke-width="1.6"/>`;
+   g+=T(i===3?x1:(i===0?x0+12:x0),y-18,`${l} · ${n} animals`,`class="sm" text-anchor="${i===3?'end':'start'}"`)});return g},
+ 'vz-time'(W,H){const r=mk(5),L=16,R=W-16;let g='';const n=120,X=i=>L+i*(R-L)/n;
+  g+=T(L,18,'voltage, a sample every 0.1 ms',`class="sm" style="fill:var(--mute)"`);let v=[];for(let i=0;i<n;i++)v.push((r()-.5)*0.6-((i%37===9||i%53===30)?2.4:0));
+  g+=`<path d="${v.map((y,i)=>(i?'L':'M')+X(i).toFixed(1)+','+(48+y*9).toFixed(1)).join('')}" fill="none" stroke="currentColor"/>`;for(let i=0;i<n;i+=3)g+=`<circle cx="${X(i)}" cy="${48+v[i]*9}" r="1.2" fill="currentColor"/>`;
+  g+=T(L,96,'2 ms bins (20 samples each)',`class="sm" style="fill:var(--mute)"`);for(let b=0;b<6;b++){const x0=X(b*20),x1=X(b*20+20),on=v.slice(b*20,b*20+20).some(y=>y<-1.5);g+=`<rect x="${x0+1}" y="104" width="${x1-x0-2}" height="22" rx="2" fill="${on?'var(--a)':'none'}" stroke="var(--line)"/>`+T((x0+x1)/2,120,on?'1':'0',`text-anchor="middle" class="sm" style="fill:${on?'#fff':'currentColor'}"`)}
+  g+=T(L,152,'word stream, 500 per second (Nyquist 250 Hz)',`class="sm" style="fill:var(--mute)"`);for(let b=0;b<24;b++){const x=L+b*(R-L)/24;g+=`<rect x="${x+1}" y="160" width="${(R-L)/24-2}" height="34" rx="2" fill="var(--panel)" stroke="var(--line)"/>`;for(let k=0;k<6;k++)if(r()<.18)g+=`<rect x="${x+3}" y="${163+k*5}" width="${(R-L)/24-6}" height="3" fill="var(--a)"/>`}
+  return g},
+ 'vz-word'(W,H){const r=mk(9),L=40,R=W-10,cols=8,cw=(R-L)/cols,rh=(H-60)/16;let g='';const bits=[...Array(cols)].map(()=>[...Array(16)].map(()=>r()<.15?1:0));
+  for(let c=0;c<16;c++)if(c%3===0||c===15)g+=T(L-6,18+c*rh+rh*.75,'ch '+(c+1),`text-anchor="end" class="sm"`);
+  bits.forEach((col,j)=>col.forEach((b,c)=>g+=`<rect x="${L+j*cw+2}" y="${18+c*rh+1}" width="${cw-4}" height="${rh-2}" fill="${b?'var(--a)':'var(--panel)'}" stroke="var(--line)" stroke-width=".5"/>`));
+  bits.forEach((col,j)=>g+=T(L+j*cw+cw/2,H-24,parseInt(col.join(''),2),`text-anchor="middle" class="sm"`));g+=T((L+R)/2,H-6,'word number (of 65,536)',`text-anchor="middle" class="sm" style="fill:var(--mute)"`);return g},
+ 'vz-kl'(W,H){const r=mk(3),n=12,pa=[],ps=[];for(let i=0;i<n;i++){pa.push(Math.exp(-i/3)*(0.6+r()*0.8));ps.push(Math.exp(-i/4)*(0.6+r()*0.8))}
+  const sa=pa.reduce((a,b)=>a+b),ss=ps.reduce((a,b)=>a+b);for(let i=0;i<n;i++){pa[i]/=sa;ps[i]/=ss}
+  const t=pa.map((p,i)=>p*Math.log2(p/ps[i])),L=30,R=W-10,bw=(R-L)/n,top=H*0.52,mx=Math.max(...pa,...ps),tm=Math.max(...t.map(Math.abs));let g='';
+  for(let i=0;i<n;i++){const x=L+i*bw;g+=`<rect x="${x+2}" y="${top-pa[i]/mx*(top-26)}" width="${bw/2-3}" height="${pa[i]/mx*(top-26)}" fill="var(--a)"/><rect x="${x+bw/2}" y="${top-ps[i]/mx*(top-26)}" width="${bw/2-3}" height="${ps[i]/mx*(top-26)}" fill="var(--b)"/>`;
+   const mid=H-60,hh=t[i]/tm*44;g+=`<rect x="${x+bw*.2}" y="${hh>0?mid-hh:mid}" width="${bw*.6}" height="${Math.abs(hh)}" fill="${hh>0?'var(--a)':'var(--n)'}" opacity=".8"/>`}
+  g+=`<line x1="${L}" x2="${R}" y1="${top}" y2="${top}" stroke="currentColor"/><line x1="${L}" x2="${R}" y1="${H-60}" y2="${H-60}" stroke="currentColor"/>`;
+  g+=T(L,16,'P_aEA and P_SA for 12 words',`class="sm"`)+T(L,top+22,'each word\'s term P log₂(P/Q)',`class="sm"`)+T(R,H-8,'sum = KL = '+t.reduce((a,b)=>a+b).toFixed(2)+' bits per word',`text-anchor="end" class="sm" style="fill:var(--a)"`);return g},
+ 'vz-dir'(W,H){const r=mk(13),gam=a=>{let s=0;for(let k=0;k<a;k++)s-=Math.log(r()||1e-9);return s},dir=a=>{const v=a.map(gam),s=v[0]+v[1]+v[2];return v.map(x=>x/s)};
+  const panel=(cx,a,lab)=>{const sz=Math.min(W/2-30,H-70),A=[cx,40],B=[cx-sz/2,40+sz*.87],C=[cx+sz/2,40+sz*.87];let g=`<path d="M${A}L${B}L${C}Z" fill="var(--panel)" stroke="currentColor"/>`;
+   for(let i=0;i<260;i++){const p=dir(a),x=p[0]*A[0]+p[1]*B[0]+p[2]*C[0],y=p[0]*A[1]+p[1]*B[1]+p[2]*C[1];g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="var(--a)" opacity=".7"/>`}
+   return g+T(cx,24,lab,`text-anchor="middle" class="sm"`)+T(A[0],A[1]-4,'π₁',`text-anchor="middle" class="sm"`)+T(B[0]-4,B[1]+14,'π₂',`text-anchor="middle" class="sm"`)+T(C[0]+4,C[1]+14,'π₃',`text-anchor="middle" class="sm"`)};
+  return panel(W*0.25,[1,1,1],'prior Dirichlet(1, 1, 1)')+panel(W*0.75,[13,6,4],'posterior after counts (12, 5, 3)')},
+ 'vz-ext'(W,H){const p={l:50,r:16,t:16,b:44},b=[2.1,-.9e5*0,0],pts=[[4/750000,2.1+ 0.9*4/0.75+0.5*(4/0.75)**2*0.01],[2/750000,0],[1/750000,0]];
+  const f=x=>2.0+4.2e5*x+3.1e10*x*x,xs=[0,1/750000,2/750000,4/750000],X=x=>p.l+x/(4.6/750000)*(W-p.l-p.r),ym=f(4.6/750000)*1.05,Y=v=>H-p.b-v/ym*(H-p.b-p.t);
+  let g=axes(W,H,p)+`<path d="${P([...Array(60)].map((_,i)=>i/59*4.6/750000),f,X,Y)}" fill="none" stroke="var(--b)" stroke-width="2" stroke-dasharray="6 4"/>`;
+  [[1,'N'],[2,'N/2'],[4,'N/4']].forEach(([k,l])=>{const x=k/750000;g+=`<circle cx="${X(x)}" cy="${Y(f(x))}" r="5" fill="var(--a)"/>`+T(X(x),Y(f(x))-10,l,`text-anchor="middle" class="sm"`)});
+  g+=`<circle cx="${X(0)}" cy="${Y(f(0))}" r="6" fill="none" stroke="var(--b)" stroke-width="2.5"/>`+T(X(0)+10,Y(f(0))+4,'β₀: estimate at infinite data',`class="sm" style="fill:var(--b)"`);
+  g+=T((p.l+W-p.r)/2,H-8,'1 / number of words',`text-anchor="middle" class="sm"`)+`<text transform="translate(14 ${(p.t+H-p.b)/2}) rotate(-90)" text-anchor="middle" class="sm">KL estimate</text>`;return g},
+ 'vz-chain'(W,H){const L=8,R=W-8,w=R-L,y=14,s=w*0.42;let g=`<rect x="${L}" y="${y}" width="${w}" height="44" rx="6" fill="var(--panel)" stroke="currentColor"/>`+T(L+w/2,y+20,'joint divergence',`text-anchor="middle"`)+T(L+w/2,y+37,'word pairs (x_t, x_t+τ)',`text-anchor="middle" class="sm" style="fill:var(--mute)"`);
+  g+=T(L+w/2,y+72,'=',`text-anchor="middle" style="font-size:18px"`);
+  g+=`<rect x="${L}" y="${y+82}" width="${s-14}" height="52" rx="6" fill="var(--b)"/><rect x="${L+s+14}" y="${y+82}" width="${w-s-14}" height="52" rx="6" fill="var(--a)"/>`;
+  g+=T(L+(s-14)/2,y+104,'static',`text-anchor="middle" style="fill:#fff;font-weight:600"`)+T(L+(s-14)/2,y+122,'single words',`text-anchor="middle" class="sm" style="fill:#fff"`);
+  g+=T(L+s+14+(w-s-14)/2,y+104,'transitions',`text-anchor="middle" style="fill:#fff;font-weight:600"`)+T(L+s+14+(w-s-14)/2,y+122,'x_t+τ given x_t',`text-anchor="middle" class="sm" style="fill:#fff"`);
+  g+=T(L+s,y+114,'+',`text-anchor="middle" style="font-size:18px"`); return g},
+ 'vz-mds'(W,H){const pan=(cx,lab,sa)=>{const s=Math.min(W/2-24,H-50)/2,O=[cx,H/2+10];let g=`<circle cx="${O[0]}" cy="${O[1]}" r="${s}" fill="none" stroke="var(--line)"/>`;
+   const pts=[['movie-aEA',0,0,'var(--a)'],['noise-aEA',0.62,-0.35,'#7b4fa0'],['grating-aEA',0.55,0.5,'var(--b)'],['SA',sa[0],sa[1],'currentColor']];
+   pts.forEach(([l,x,y,c])=>{const px=O[0]+x*s*0.8,py=O[1]+y*s*0.8,lf=l==='SA'||x>0.3;g+=`<circle cx="${px}" cy="${py}" r="7" fill="${c}"/>`+T(lf?px-10:px+10,py+4,l,`class="sm" text-anchor="${lf?'end':'start'}"`)});
+   return g+T(cx,22,lab,`text-anchor="middle" class="sm"`)};
+  return pan(W*0.24,'young (P29–30)',[-0.8,-0.55])+pan(W*0.72,'adult (P129–151)',[-0.22,0.2])},
+ 'vz-sparse'(W,H){const pats=[['spread evenly',[...Array(16)].map((_,i)=>4+((i*7)%5))],['concentrated',[...Array(16)].map((_,i)=>[2,9,14].includes(i)?14-(i%3):0.3)]];
+  const tr=r=>{const n=r.length,m=r.reduce((a,b)=>a+b)/n,m2=r.reduce((a,b)=>a+b*b,0)/n;return (1-m*m/m2)/(1-1/n)};let g='';
+  pats.forEach(([l,r],k)=>{const y0=30+k*(H-30)/2,h=(H-30)/2-40,L=16,R=W-16,bw=(R-L)/16,mx=15;
+   r.forEach((v,i)=>g+=`<rect x="${L+i*bw+2}" y="${y0+h-v/mx*h}" width="${bw-4}" height="${v/mx*h}" fill="${k?'var(--b)':'var(--a)'}"/>`);
+   g+=`<line x1="${L}" x2="${R}" y1="${y0+h}" y2="${y0+h}" stroke="currentColor"/>`+T(L,y0-6,`${l}: TR = ${tr(r).toFixed(2)}`,`class="sm"`)});return g},
+ 'vz-models'(W,H){const xs=[...Array(200)].map((_,i)=>-3.5+7*i/199),pw=W/3,sets=[[[0,1]],[[-0.9,0.7],[0.9,0.7]],[[-0.9,0.45],[0.9,1.0]]],lab=['M0','M1','M2'];let g='';
+  sets.forEach((s,k)=>{const L=k*pw+8,R=(k+1)*pw-8,X=x=>L+(x+3.5)/7*(R-L),ym=0.95,Y=v=>H-30-v/ym*(H-60);
+   s.forEach(([m,sd],j)=>g+=`<path d="${P(xs,x=>pdf(x,m,sd),X,Y)}" fill="none" stroke="${j?'var(--b)':'var(--a)'}" stroke-width="2" ${j?'stroke-dasharray="6 4"':''}/>`);
+   g+=`<line x1="${L}" x2="${R}" y1="${H-30}" y2="${H-30}" stroke="currentColor"/>`+T((L+R)/2,H-10,lab[k],`text-anchor="middle" class="sm"`)});return g},
+ 'vz-noise'(W,H){const r=mk(21),n=512,dt=0.5e-3,tc=0.01,a=Math.exp(-dt/tc),w=[],c=[];let z=0;for(let i=0;i<n;i++){w.push(gn(r));z=a*z+Math.sqrt(1-a*a)*gn(r);c.push(z)}
+  const L=16,R=W-16,h=(H-40)/4;let g='';[[w,'white noise','var(--n)'],[c,'coloured (Ornstein–Uhlenbeck, τc = 10 ms)','var(--a)']].forEach(([v,l,col],k)=>{const y0=22+k*(h+18)+h/2;
+   g+=T(L,y0-h/2-4,l,`class="sm"`)+`<path d="${v.map((y,i)=>(i?'L':'M')+(L+i*(R-L)/n).toFixed(1)+','+(y0-y*h/6).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="1"/>`});
+  const ps=v=>{const m=64,out=[];for(let f=1;f<m;f++){let re=0,im=0;for(let i=0;i<n;i++){re+=v[i]*Math.cos(2*Math.PI*f*i/n);im-=v[i]*Math.sin(2*Math.PI*f*i/n)}out.push([f/(n*dt),(re*re+im*im)/n])}return out};
+  const sw=ps(w),sc=ps(c),y0=H-12,yh=(H-40)/2-20,all=[...sw,...sc].map(p=>Math.log10(p[1])),lo=Math.min(...all),hi=Math.max(...all),X=f=>L+Math.log10(f/sw[0][0])/Math.log10(sw[sw.length-1][0]/sw[0][0])*(R-L),Y=v=>y0-(Math.log10(v)-lo)/(hi-lo)*yh;
+  const sm=s=>s.map((p,i)=>[p[0],s.slice(Math.max(0,i-2),i+3).reduce((a,q)=>a+q[1],0)/Math.min(5,s.length)]);
+  g+=T(L,y0-yh-6,'power spectra (log–log)',`class="sm"`)+[[sm(sw),'var(--n)'],[sm(sc),'var(--a)']].map(([s,col])=>`<path d="${s.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="2"/>`).join('');return g},
+ 'vz-fp'(W,H){const r=mk(31),dt=1e-4,tau=0.02,th=1,re=0,mu=0.8,sig=0.25,bins=new Float64Array(60),lo=-0.5;let v=0;for(let i=0;i<400000;i++){v+=dt/tau*(mu-v)+sig*Math.sqrt(2*dt/tau)*gn(r);if(v>=th)v=re;const b=Math.floor((v-lo)/(th-lo)*60);if(b>=0&&b<60)bins[b]++}
+  const p={l:20,r:20,t:20,b:40},mx=Math.max(...bins),X=b=>p.l+b/60*(W-p.l-p.r),Y=c=>H-p.b-c/mx*(H-p.b-p.t);let g=axes(W,H,p);
+  g+=`<path d="M${X(0)},${Y(0)}${[...bins].map((c,i)=>'L'+X(i+.5).toFixed(1)+','+Y(c).toFixed(1)).join('')}L${X(60)},${Y(0)}Z" fill="var(--a)" opacity=".35" stroke="var(--a)"/>`;
+  const xt=X(60),xr=X((re-lo)/(th-lo)*60);g+=`<line x1="${xt}" x2="${xt}" y1="${p.t}" y2="${H-p.b}" stroke="var(--b)" stroke-width="2"/>`+T(xt-4,p.t+10,'threshold',`text-anchor="end" class="sm" style="fill:var(--b)"`);
+  g+=`<line x1="${xr}" x2="${xr}" y1="${p.t+20}" y2="${H-p.b}" stroke="currentColor" stroke-dasharray="4 3"/>`+T(xr+4,p.t+30,'reset',`class="sm"`);
+  g+=`<path d="M${xt-2},${H-p.b-24} C ${(xt+xr)/2},${H-p.b-80} ${(xt+xr)/2},${H-p.b-80} ${xr+4},${H-p.b-20}" fill="none" stroke="var(--b)" stroke-width="1.6" marker-end="url(#vz-ar)"/>`+T((xt+xr)/2,H-p.b-70,'flux ν re-injected',`text-anchor="middle" class="sm" style="fill:var(--b)"`);
+  g+=`<defs><marker id="vz-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--b)"/></marker></defs>`+T((p.l+W-p.r)/2,H-10,'membrane voltage V (threshold = 1)',`text-anchor="middle" class="sm"`);return g},
+ 'vz-drive'(W,H){const r=mk(41),dt=1e-4,tau=0.02,n=4000,L=16,R=W-16,h=(H-50)/2;let g='';
+  [[1.3,0,'mean-driven: μ above threshold','var(--b)'],[0.8,0.3,'fluctuation-driven: μ below threshold, noise crosses','var(--a)']].forEach(([mu,sig,l,col],k)=>{let v=0;const ys=[];for(let i=0;i<n;i++){v+=dt/tau*(mu-v)+sig*Math.sqrt(2*dt/tau)*gn(r);if(v>=1){ys.push(1.5);v=0}else ys.push(v)}
+   const y0=30+k*(h+20)+h,Y=u=>y0-u/1.6*h;g+=T(L,y0-h-4,l,`class="sm"`)+`<line x1="${L}" x2="${R}" y1="${Y(1)}" y2="${Y(1)}" stroke="var(--mute)" stroke-dasharray="3 3"/>`+`<line x1="${L}" x2="${R}" y1="${Y(mu)}" y2="${Y(mu)}" stroke="${col}" stroke-dasharray="1 4"/>`;
+   g+=`<path d="${ys.map((u,i)=>(i?'L':'M')+(L+i*(R-L)/n).toFixed(1)+','+Y(u).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="1.2"/>`});return g}
+};
+function drawVz(){for(const id in D){const s=$(id);if(!s||!s.clientWidth)continue;s.setAttribute('viewBox',`0 0 ${s.clientWidth} ${s.clientHeight}`);s.innerHTML=D[id](s.clientWidth,s.clientHeight)}}
+const vro=new ResizeObserver(drawVz);for(const id in D){const s=$(id);if(s)vro.observe(s)}drawVz();
+}
+</script>
+<script>
+document.querySelectorAll('details').forEach(d=>d.open=true);
+if(/[?&]embed=1/.test(location.search)){document.documentElement.classList.add('embed');document.querySelectorAll('a[href]').forEach(a=>{if(!a.target&&!a.getAttribute('href').startsWith('#'))a.target='_top'})}
+</script>
+<style>html.embed .deep>.crumb,html.embed .deep>h1,html.embed body>header,html.embed .hs-tabs,html.embed .hs-bottom,html.embed nav.hs-tabbar{display:none!important}html.embed .deep{padding-top:12px}html.embed body{padding-bottom:0!important}</style>
+<script src="trail.js" defer></script><script src="book.js"></script></body>
+</html>

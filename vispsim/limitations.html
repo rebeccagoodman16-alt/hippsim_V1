@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#5a606b,#9aa1ad);--line:light-dark(#d9dce2,#2a2f38);--panel:light-dark(#f4f5f7,#171b22);--a:light-dark(#c8336e,#f07aa6);--b:light-dark(#D63C8A,#f5a45a);--n:light-dark(#3a3f48,#c9ced6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:600;margin:0 0 10px}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;font-weight:600;margin:0 0 8px}
+p{max-width:70ch;margin:0 0 12px}
+.note{color:var(--mute);font-size:14px}
+svg text{font:13px Literata,Georgia,serif;fill:var(--ink)}
+html{scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+.expgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:clamp(18px,3vw,36px);margin-top:14px}
+.expgrid figure{margin:0}
+.expgrid svg:not(mjx-container svg){width:100%;height:auto;display:block}
+.expgrid figcaption{font-size:15px;margin-top:8px}
+.expgrid figcaption b{display:block;font-size:17px;margin-bottom:2px}
+.exp-s text{font:13px Georgia,"Times New Roman",serif;fill:currentColor}
+.exp-s .sm{font-size:11.5px}
+.exp-s .mu{fill:var(--mute)}
+
+
+.stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.screen{background:#1b1d21;border-radius:10px;padding:clamp(10px,1.6vw,18px);box-shadow:0 10px 0 -4px light-dark(#d4d7dd,#000)}
+canvas{display:block;width:100%;height:auto}
+#scr{aspect-ratio:130/100;background:#000;border-radius:3px;image-rendering:auto}
+.cap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#b8bcc4;font-size:13px;margin-top:8px}
+.conds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.conds button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer;text-align:left}
+.conds button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 12px;font-size:15px}
+dt{color:var(--mute)}dd{margin:0}
+.tl{display:flex;gap:3px;margin:8px 0 2px}
+.tl span{flex:1;height:26px;border-radius:2px;font-size:12px;display:grid;place-items:center;color:#fff;overflow:hidden}
+
+
+.rec{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.rec{grid-template-columns:minmax(0,1fr)}}
+#ras{aspect-ratio:3/1.35;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.word{font:600 clamp(18px,2.4vw,26px)/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;overflow-wrap:anywhere;margin:4px 0 2px}
+.word i{font-style:normal;color:var(--b)}
+.big{font-size:clamp(28px,3.4vw,40px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-top:14px}
+.figs div{font-size:14px;color:var(--mute)}
+
+
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:16px 0}
+.flow div{border-top:3px solid var(--ink);padding-top:10px}
+.flow b{display:block;font-size:17px;margin-bottom:4px}
+.flow p{font-size:15px;margin:0}
+.ages{display:grid;grid-template-columns:7em repeat(4,minmax(0,1fr));gap:4px 8px;font-size:14px;align-items:center;margin-top:8px}
+.ages .h{color:var(--mute)}
+.ages i{display:block;height:16px;border-radius:2px}
+.ages span{display:flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
+.find{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:20px}
+.find>div{font-size:15px}
+.find .big{color:var(--b)}
+
+
+.toy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,40px);margin:26px 0 10px;padding-top:18px;border-top:2px solid var(--ink)}
+@media(max-width:820px){.toy{grid-template-columns:minmax(0,1fr)}}
+.toy h3{font-size:20px;margin:0 0 6px}
+.ctl2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin:10px 0}
+.ctl2 input{grid-column:1/-1;width:100%;height:28px;accent-color:var(--a)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--b)}
+.wl{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:6px;flex-wrap:wrap;gap:6px}
+.wl i{display:inline-block;width:12px;height:10px;margin:0 4px 0 8px}
+.ka{background:var(--a)}.ks{background:var(--b)}
+.wr{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:8px;align-items:center;font-size:13px;margin:2px 0}
+.wr code{font:13px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
+.wr span{display:block;height:6px;border-radius:2px;margin:1px 0}
+
+.figs .big{font-size:clamp(28px,3.4vw,40px);color:var(--ink)}
+.est{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.est .btn{min-height:44px;font:inherit;font-size:15px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+
+.top{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.tabs button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+#fit{width:100%;height:340px;display:block}
+.side{background:var(--panel);border-radius:8px;padding:18px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin-bottom:12px}
+.ctl label{font-size:15px}.ctl output{font-variant-numeric:tabular-nums;font-size:15px}
+.ctl input{grid-column:1/-1;width:100%;accent-color:var(--a);height:28px}
+select{font:inherit;font-size:16px;min-height:44px;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 8px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.res{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.bar{display:grid;grid-template-columns:2.6em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.bar i{display:block;height:14px;border-radius:2px;background:var(--n)}
+.bar span{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(28px,3.4vw,40px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:10px}
+.figs div{font-size:14px;color:var(--mute)}
+
+
+.lit{list-style:none;margin:18px 0 0;padding:0;border-left:2px solid var(--line)}
+.lit li{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:12px;padding:10px 0 10px 14px;position:relative}
+.lit li::before{content:"";position:absolute;left:-6px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--n)}
+.lit .yr{font-weight:600;font-variant-numeric:tabular-nums;padding-top:2px}
+.lit .tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:3px;background:var(--panel);border:1px solid var(--line)}
+.lit .v-supports::before{background:var(--a)}.lit .v-supports .tag{border-color:var(--a);color:var(--a)}
+.lit .v-challenges::before{background:var(--b)}.lit .v-challenges .tag{border-color:var(--b);color:var(--b)}
+.lit .prep{color:var(--mute);font-size:14px}
+.lit p{margin:4px 0 0;font-size:15px}
+.lit a{color:inherit}
+.lit .nr{color:var(--mute);font-size:13px}
+.take{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:22px 0 12px}
+.take div{border-top:3px solid var(--ink);padding-top:8px;font-size:15px}
+.take b{display:block;font-size:17px;margin-bottom:4px}
+
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin:16px 0}.plan div{border-top:3px solid var(--ink);padding-top:8px;font-size:15px}.plan b{display:block;font-size:17px;margin-bottom:4px}.plan code{font-size:14px}
+
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(18px,3vw,40px)}
+.two svg:not(mjx-container svg){width:100%;height:240px;display:block}
+.eq{font-size:15px;color:var(--mute);margin-top:6px}
+
+.refs{padding-left:1.4em;font-size:15px;max-width:90ch}.refs li{margin:6px 0}.refs a{color:var(--a)}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1340px;margin:0 auto;padding:0 max(3vw,16px)}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
+.side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;padding:18px 0 30px;font-size:15px}
+@media(max-width:1000px){.sidenav{position:sticky;top:0;z-index:5;max-height:none;margin:0 calc(-1*max(3vw,16px));padding:8px max(3vw,16px);display:flex;gap:6px;overflow-x:auto;white-space:nowrap;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}.sidenav .part{display:none}.sidenav a{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:0;font-size:14px}}
+.sidenav .part{font-size:13px;color:var(--mute);margin:16px 0 4px}
+.sidenav a{display:block;color:inherit;text-decoration:none;padding:3px 8px;border-radius:5px;line-height:1.35}
+.sidenav a:hover,.sidenav a.on{background:var(--panel);color:var(--a)}
+.hero{padding:clamp(28px,4vw,56px) 0 10px}
+.hero h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:600;margin:0 0 12px}
+.lead{font-size:17px;max-width:70ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0 4px}
+.facts div{border-top:3px solid var(--a);padding-top:6px;font-size:14px;color:var(--mute)}
+.facts b{display:block;font-size:24px;color:var(--ink)}
+.part-h{font-size:14px;color:var(--mute);margin:36px 0 0;padding-top:12px;border-top:2px solid var(--ink)}
+section.s{padding:10px 0 18px;border-bottom:1px solid var(--line)}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:52px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"";flex:none;width:11px;height:11px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.sec[open]>summary::before{transform:rotate(45deg)}
+details.sec>summary h2{margin:0;font-size:clamp(20px,2.3vw,26px)}
+details.sec>summary:hover h2{color:var(--a)}
+.figlink{display:inline-flex;align-items:center;text-decoration:none;color:var(--a)!important;border-color:var(--a)!important}
+.secbtn{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;cursor:pointer;margin:14px 8px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start;margin:10px 0 18px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+svg.vz{width:100%;height:300px;display:block;color:var(--ink)}
+svg.vz text{font:13px Georgia,"Times New Roman",serif;fill:currentColor}svg.vz .sm{font-size:12px}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px 24px;margin:12px 0 18px;font-size:15px}
+.defs div{display:grid;grid-template-columns:5.2em 1fr;gap:8px;align-items:baseline}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}
+.tick{padding-left:1.2em}.tick li{margin:4px 0}
+h3{font-size:18px;margin:18px 0 6px}
+.flowline{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;counter-reset:f}
+.flowline li{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px;background:var(--panel)}
+.flowline b{display:block;color:var(--a)}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.lmrow{margin:16px 0 4px}
+html{scroll-behavior:auto!important}
+details.sec>.secbody,details.sec>.closedot{transition:opacity .16s ease}
+details.sec.closing>.secbody,details.sec.closing>.closedot{opacity:0}
+details.sec[open]>.secbody{animation:secin .18s ease}
+@keyframes secin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){details.sec[open]>.secbody{animation:none}}
+#lmov{position:fixed;inset:0;z-index:100}
+#lmov .lmback{position:absolute;inset:0;background:rgba(10,12,16,.38)}
+#lmov .lmpanel{position:absolute;background:var(--paper,light-dark(#fff,#15171c));display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+#lmov.panel .lmpanel{top:0;right:0;bottom:0;width:min(720px,56vw)}
+#lmov.popup .lmpanel{left:50%;top:50%;transform:translate(-50%,-50%);width:min(960px,94vw);height:min(88vh,1000px);border-radius:12px;overflow:hidden}
+@media(max-width:760px){#lmov.panel .lmpanel,#lmov.popup .lmpanel{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;height:92vh;border-radius:14px 14px 0 0}}
+.lmbar{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line)}
+.lmbar b{flex:1;font-size:16px;line-height:1.25}
+.lmbar a{font-size:14px;color:var(--a);white-space:nowrap}
+.lmbar button{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:transparent;color:inherit;font-size:18px;cursor:pointer}
+#lmframe{flex:1;width:100%;border:0;background:var(--paper,light-dark(#fff,#15171c))}
+html.lm-open{overflow:hidden}
+.lmset{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:14px 0 0}
+.lmset select{font:inherit;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink)}
+.spd{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-left:10px}
+.spd input{width:130px;accent-color:var(--a)}
+.spd output{min-width:3.2em;color:var(--ink);font-variant-numeric:tabular-nums}
+.learnmore{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1.5px solid var(--a);border-radius:4px;color:var(--a);text-decoration:none;font-size:15px;font-weight:600}
+.learnmore::after{content:"→"}
+.learnmore:hover{background:var(--a);color:#fff}
+.deep{max-width:1100px;margin:0 auto;padding:24px max(3vw,16px) 60px}
+.deep h1{font-size:clamp(28px,3.6vw,42px);line-height:1.1;margin:8px 0 18px}
+.deep .crumb a{color:var(--a)}
+mjx-container[display="true"]{margin:12px 0!important;padding:2px 0}
+.closedot{display:block;margin:14px auto 6px;width:44px;height:44px;border:0;background:transparent;cursor:pointer;position:relative;padding:0}
+.closedot::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--a);transition:transform .15s}
+.closedot:hover::after,.closedot:focus-visible::after{transform:scale(1.35)}
+.closedot:focus-visible{outline:2px solid var(--a);outline-offset:-8px;border-radius:50%}
+.secbody>:first-child{margin-top:4px}
+.secbody p,.secbody li{max-width:72ch}
+.secbody .two p,.secbody .two li{max-width:none}
+section.s{scroll-margin-top:12px}
+@media(max-width:1000px){section.s{scroll-margin-top:60px}}
+
+.rcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.rc{border:1px solid var(--line);border-radius:10px;padding:14px 16px 10px;background:var(--panel);display:flex;flex-direction:column}
+.rch{display:flex;justify-content:space-between;align-items:center}
+.rcfig{font-size:13px;color:var(--mute);letter-spacing:.02em}
+.rci{width:40px;height:24px;color:var(--b)}
+.rcbig{font-size:30px;font-weight:700;color:var(--b);line-height:1.1;margin:6px 0 4px}
+.rctake{font-size:15.5px;line-height:1.45;margin:0 0 8px;flex:1}
+.rcmore>summary{cursor:pointer;font-size:14px;color:var(--a);min-height:32px;display:flex;align-items:center}
+.rcmore p{font-size:14px;color:var(--mute);margin:4px 0 6px}
+.spfig{margin:22px 0 28px;padding-top:12px;border-top:1px solid var(--line);scroll-margin-top:16px}
+.spfig .fh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.spfig .fn{font-size:13px;font-weight:600;color:#fff;background:var(--a);border-radius:3px;padding:2px 8px;letter-spacing:.02em}
+.spfig .ft{font-size:18px;font-weight:600}
+.spfig img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;background:#fff}
+.spfig .fc{font-size:14px;color:var(--mute);margin:8px 0 4px;max-width:none}
+.spfig ul{margin:4px 0 0;padding-left:1.2em;font-size:15px}.spfig li{margin:2px 0}
+.figidx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin:10px 0 4px;padding:0;list-style:none}
+.figidx a{display:flex;gap:8px;align-items:baseline;padding:8px 10px;border:1px solid var(--line);border-radius:6px;text-decoration:none;color:inherit;font-size:14px;background:var(--panel)}
+.figidx a b{color:var(--a);white-space:nowrap}
+
+
+.home{max-width:1180px;margin:0 auto;padding:0 max(3vw,16px) 60px}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px;margin:26px 0}
+.pcard{display:grid;grid-template-columns:1fr;gap:12px;border:1px solid var(--line);border-radius:6px;padding:16px;background:var(--bg)}
+.pcard:hover{border-color:var(--a)}
+.pcard img{width:100%;height:170px;object-fit:contain;border-radius:4px;border:1px solid var(--line);background:#fff}
+.pn{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--a);font-weight:700}
+.pcard h2{font-size:21px;margin:2px 0 6px;line-height:1.2}.pcard h2 a{color:inherit;text-decoration:none}
+.pcard p{margin:0 0 8px;font-size:15px;color:var(--mute)}
+.pcard ul{margin:0;padding-left:18px;font-size:14px}.pcard li{margin:2px 0}
+.pcard li a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}.pcard li a:hover{color:var(--a)}
+.pcard .go{display:inline-block;margin-top:8px;font-weight:600;color:var(--a);text-decoration:none}
+.also{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 22px}
+.also a{border:1px solid var(--line);border-radius:4px;padding:10px 14px;text-decoration:none;color:inherit;font-weight:600}.also a:hover{border-color:var(--a);color:var(--a)}
+.phead{padding:22px 0 6px}.phead h1{font-size:clamp(28px,3.6vw,40px);margin:4px 0 6px;line-height:1.1}.phead p{color:var(--mute);margin:0 0 12px;max-width:760px}
+.crumb a{color:var(--a)}
+.pnav{display:flex;justify-content:space-between;gap:12px;margin:34px 0 10px;flex-wrap:wrap}
+.pnav a{flex:1 1 260px;border:1px solid var(--line);border-radius:6px;padding:12px 16px;text-decoration:none;color:inherit}.pnav a:hover{border-color:var(--a)}
+.pnav small{display:block;color:var(--mute)}.pnav b{color:var(--a)}.pnav .nx{text-align:right}
+.prov{border-left:4px solid var(--a);background:var(--panel);border-radius:0 6px 6px 0;padding:10px 14px;margin:10px 0 14px;font-size:14.5px}
+.prov dl{margin:0}.prov dt{color:var(--mute)}.prov a{color:var(--a)}
+.sidenav .grp{font-size:12px;color:var(--mute);margin:10px 0 2px 8px;text-transform:uppercase;letter-spacing:.06em}
+a.codelink{margin-left:auto;font-size:13px;font-weight:600;color:var(--a);text-decoration:none;border:1px solid var(--a);border-radius:4px;padding:3px 10px;white-space:nowrap}
+a.codelink::before{content:"</> ";font-family:ui-monospace,Menlo,monospace}
+a.codelink:hover{background:var(--a);color:#fff}
+.spfig .src{font-size:13.5px;color:var(--mute);margin:4px 0 0}.spfig .src a{color:var(--a)}
+.sec{margin:36px 0 10px}.sec h2{font-size:clamp(22px,2.4vw,28px);margin:0 0 6px}.sec h2 .no{color:var(--mute);font-weight:400;margin-right:8px}
+.sec>p{max-width:72ch;margin:4px 0 10px}
+figure.tab{margin:14px 0 24px}figure.tab figcaption{font-size:14.5px;line-height:1.45;margin:0 0 8px;max-width:90ch}figure.tab figcaption b{font-variant:small-caps;letter-spacing:.02em}
+table.bk{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;border-top:1.6px solid var(--ink);border-bottom:1.6px solid var(--ink)}
+table.bk thead th{text-align:left;font-weight:600;padding:7px 8px;border-bottom:.8px solid var(--ink);vertical-align:bottom;font-size:13px}
+table.bk td{padding:7px 8px;vertical-align:top;border-bottom:1px solid var(--line)}table.bk tbody tr:last-child td{border-bottom:0}
+table.bk td.c,table.bk th.c{text-align:center}table.bk tr.ref td{background:rgba(31,63,143,.06)}
+table.bk tr.grp td{font-weight:600;font-size:12.5px;color:var(--mute);padding-top:12px;letter-spacing:.02em;border-bottom:.8px solid var(--line)}
+table.bk a{color:var(--a)}sup.r a{text-decoration:none;font-size:11px}
+.y{color:#1F3F8F;font-weight:700}.p{color:#3C82CF;font-weight:700}.n{color:#D63C8A;font-weight:700}.u{color:#7a7f88;font-weight:700}
+.kind{display:inline-block;font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-right:5px;color:var(--mute);vertical-align:1px}
+.x b{text-decoration:line-through;text-decoration-color:#D63C8A;text-decoration-thickness:2px}
+.org{font-weight:700}.org.f{color:#D63C8A}.org.m{color:#1F3F8F}.org.q{color:#3C82CF}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}.filters button{font:inherit;font-size:14px;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.toc{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;margin:10px 0 0;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.toc a{color:var(--ink)}
+ol.refs{font-size:14px;line-height:1.5;padding-left:26px}ol.refs li{margin:5px 0}ol.refs li:target{background:rgba(214,60,138,.12)}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}.summary div{border-top:2px solid var(--ink);padding-top:6px;font-size:13.5px;color:var(--mute)}.summary b{display:block;font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums}
+@media(max-width:700px){table.bk{font-size:13px}}
+table.bk td.hy{background:rgba(31,63,143,.13)}table.bk td.hp{background:rgba(60,130,207,.10)}table.bk td.hn{background:rgba(214,60,138,.13)}table.bk td.hu{background:rgba(122,127,136,.08)}
+table.bk td.c{border-left:2px solid var(--bg)}
+figure.fig{margin:14px 0 26px}figure.fig figcaption{font-size:14.5px;line-height:1.45;margin-top:8px;max-width:90ch}figure.fig figcaption b{font-variant:small-caps;letter-spacing:.02em}
+#agefig{width:100%;display:block}#agefig text{font-family:inherit;fill:var(--ink)}#agefig .mute{fill:var(--mute)}
+.keyrow{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:6px 0 0}.keyrow i{display:inline-block;width:22px;height:10px;border-radius:2px;margin-right:5px;vertical-align:0}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+<style id="academic-css">
+.content table:not(.bk){border-collapse:collapse;border-top:1.6px solid var(--ink);border-bottom:1.6px solid var(--ink);font-variant-numeric:tabular-nums}
+.content table:not(.bk) thead th,.content table:not(.bk) tr:first-child th{border-bottom:.8px solid var(--ink)}
+.content table:not(.bk) tbody tr:last-child td{border-bottom:0}
+.content figcaption b:first-child{font-variant:small-caps;letter-spacing:.02em}
+.content figure{margin-left:0;margin-right:0}
+.content sup a{text-decoration:none}
+</style><style id="restyle-css">
+.phead h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;font-weight:600}
+.phead>p.lede{font-size:17px;color:var(--ink);max-width:68ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0 8px}
+.facts div{border-top:3px solid var(--a);padding-top:6px;font-size:13.5px;color:var(--mute)}.facts b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.inpart{margin:22px 0 8px}.inpart>h3{font-size:14px;color:var(--mute);font-weight:600;margin:0 0 10px}
+.scards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.scard{display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line);border-radius:6px;overflow:hidden;color:inherit;text-decoration:none;background:var(--bg)}
+.scard:hover{border-color:var(--a)}.scard:hover b{color:var(--a)}
+.scard img{width:100%;height:110px;object-fit:contain;background:#fff;border-bottom:1px solid var(--line)}
+.scard .t{padding:10px 12px 12px}.scard .k{font-size:12.5px;color:var(--a);font-weight:700;font-variant-numeric:tabular-nums}
+.scard b{display:block;font-size:15.5px;line-height:1.25;margin:2px 0 4px}.scard span{font-size:13.5px;color:var(--mute);line-height:1.4}
+details.provd{margin:14px 0 6px;border-left:4px solid var(--a);background:var(--panel);border-radius:0 6px 6px 0}
+details.provd>summary{cursor:pointer;padding:9px 14px;font-size:14px;font-weight:600;list-style:none}details.provd>summary::-webkit-details-marker{display:none}
+details.provd>summary::after{content:" ▾";color:var(--mute)}details.provd[open]>summary::after{content:" ▴"}
+details.provd>.prov{margin:0;border:0;background:none;padding:0 14px 12px}
+.phead .row{justify-content:flex-end;font-size:13.5px;margin-top:10px}.phead .row .secbtn{min-height:36px;font-size:13.5px}
+section.s{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+details.sec>summary h2 .no,.sidenav a .no{color:var(--mute);font-weight:400;margin-right:8px;font-variant-numeric:tabular-nums}
+details.sec>summary h2 .no{font-size:.8em}
+</style><style id="cardph-css">.scard .ph{height:110px;display:flex;align-items:flex-end;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,rgba(31,63,143,.10),rgba(214,60,138,.10))}
+.scard:nth-child(even) .ph{background:linear-gradient(135deg,rgba(214,60,138,.10),rgba(60,130,207,.12))}
+.scard .ph i{font-size:44px;line-height:1;font-weight:600;font-style:normal;color:#1F3F8F;opacity:.85;font-variant-numeric:tabular-nums}
+.scard .ph svg{width:46px;height:46px;opacity:.8}</style><style id="navtoggle-css">
+#navtoggle{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:30;width:20px;height:64px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-left:0;border-radius:0 8px 8px 0;background:var(--bg);color:var(--mute);font:16px/1 system-ui,sans-serif;cursor:pointer;opacity:.75}
+#navtoggle:hover,#navtoggle:focus-visible{opacity:1;color:var(--ink);width:24px}
+#navtoggle:focus-visible{outline:2px solid #3C82CF;outline-offset:2px}
+@media(min-width:1001px){html.nav-off .layout{grid-template-columns:minmax(0,1fr);max-width:1600px;padding-left:max(3vw,36px)}
+html.nav-off .sidenav{display:none}}
+@media(max-width:1000px){#navtoggle{display:none}}
+</style><style id="lim-css">
+.lims{display:grid;gap:14px;margin:16px 0 24px}
+.lim{display:grid;grid-template-columns:54px minmax(0,1fr);gap:16px;border:1px solid var(--line);border-left:4px solid #D63C8A;border-radius:6px;padding:16px 18px;background:var(--bg)}
+.lim:nth-child(even){border-left-color:#1F3F8F}
+.lim .ln{font-size:34px;font-weight:600;line-height:1;color:#D63C8A;font-variant-numeric:tabular-nums}.lim:nth-child(even) .ln{color:#1F3F8F}
+.lim h3{margin:0 0 6px;font-size:20px;line-height:1.25}.lim p{margin:0 0 8px;max-width:78ch}.lim ul{margin:0;padding-left:18px;font-size:14.5px}.lim li{margin:3px 0}
+table.bk td .cs{display:block;font-size:11.5px;font-weight:400;color:var(--mute);line-height:1.3;margin-top:2px}
+.phead a{color:var(--a)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;margin-top:10px}
+.dcard{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)}.dcard.ref{border:2px solid #1F3F8F}
+.dcard header{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:12px 14px 8px}.dcard header b{font-size:16px;flex-basis:100%}
+.dcard header span{font-size:13px;color:var(--mute)}.dcard header .acc{margin-left:auto;font-weight:700}
+.dcard .bin{margin:0 14px 10px;padding:8px 10px;border-radius:4px;background:rgba(31,63,143,.08);font-weight:600;font-size:14px}.dcard .bin.none{background:rgba(214,60,138,.12)}.dcard .bin small{display:block;font-weight:400;font-size:11.5px;color:var(--mute)}
+.dcard dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:5px 10px;margin:0;padding:0 14px 14px;font-size:13.5px}.dcard dt{color:var(--mute)}.dcard dd{margin:0}
+table.spec{font-size:13px;min-width:1250px}table.spec td{vertical-align:top}table.spec td:first-child{min-width:150px}table.spec td:nth-child(7){background:rgba(31,63,143,.06);font-weight:600}
+.tbc{color:#7a7f88;font-style:italic}
+.bottom{border-left:4px solid #1F3F8F;background:var(--panel);border-radius:0 6px 6px 0;padding:12px 16px;margin:10px 0 20px;max-width:90ch}
+</style><style id="navtoggle-css">
+#navtoggle{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:30;width:20px;height:64px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-left:0;border-radius:0 8px 8px 0;background:var(--bg);color:var(--mute);font:16px/1 system-ui,sans-serif;cursor:pointer;opacity:.75}
+#navtoggle:hover,#navtoggle:focus-visible{opacity:1;color:var(--ink);width:24px}
+#navtoggle:focus-visible{outline:2px solid #3C82CF;outline-offset:2px}
+@media(min-width:1001px){html.nav-off .layout{grid-template-columns:minmax(0,1fr);max-width:1600px;padding-left:max(3vw,36px)}
+html.nav-off .sidenav{display:none}}
+@media(max-width:1000px){#navtoggle{display:none}}
+</style></head>
+<body>
+<div class="layout"><nav class="sidenav" aria-label="Sections"><div class="part">This page</div><a href="#grid">Ages × requirements</a><a href="#specs">What each dataset recorded</a><a href="#lim1">1. No dataset spans all four Berkes ages</a><a href="#lim2">2. Recordings are not made or binned the same way</a><a href="#lim3">3. Stimuli and recording lengths differ</a><a href="#lim4">4. Different species</a><a href="#lim5">5. Behavioral and physiological state</a><a href="#lim6">6. Harmonizing would take a lot of fitting</a><a href="#lim7">7. Access</a><a href="#now">What can be done now</a></nav>
+<div class="content"><div class="phead"><div class="pn">Project status</div><h1>Current limitations</h1>
+<p>What currently stops a full replication of <a href="https://doi.org/10.1126/science.1195870" target="_blank" rel="noopener">Berkes et al. (2011)</a> across development. In short: no dataset covers all four ages with everything the analysis needs; the datasets that exist are recorded and binned differently, so combining them takes a lot of fitting; and they come from different species. Details of each dataset are in the <a href="sources.html">Sources log</a>.</p>
+<div class="summary"><div><b>1 of 4</b>ages with public spike data (adult)</div><div><b>0</b>datasets covering all 4 ages</div><div><b>3</b>species (ferret, mouse, macaque)</div><div><b>4</b>signal types (MUA, sorted units, widefield, 2P)</div><div><b>17 / 42</b>Allen sessions with ≥ 16 L2/3 units</div></div></div>
+<section class="sec" id="grid"><h2>Ages × requirements</h2>
+<p>The best available source for each Berkes age group, scored on what the analysis needs.</p>
+<figure class="tab"><figcaption><b>Table 1.</b> Coverage of the four Berkes age groups. <span class="y">✓</span> available, <span class="p">~</span> partly, <span class="n">✗</span> missing, <span class="u">?</span> not found yet. Mouse ages are the proposed search windows of <a href="age-alignment.html">Aligning ages across species</a>.</figcaption>
+<div class="scroll"><table class="bk"><thead><tr><th>Berkes age</th><th class="c">Same species as Berkes</th><th class="c">Spikes at ≤ 2 ms</th><th class="c">Dark spontaneous</th><th class="c">Natural movie</th><th class="c">Gratings / noise</th><th class="c">≥ 25 min per condition</th><th class="c">Public</th></tr></thead><tbody><tr><td><b>P29–30</b><br><span class="cs">Eye opening<br>mouse ≈ P12–14</span></td><td class="c hp"><span class="p">~</span><br><span class="cs">ferret: Fiser 2004 and Li 2017 (request), F2181 (calcium)</span></td><td class="c hn"><span class="n">✗</span><br><span class="cs">calcium snapshots; spikes only on request</span></td><td class="c hp"><span class="p">~</span><br><span class="cs">Colonnese 30 min dark (request)</span></td><td class="c hp"><span class="p">~</span><br><span class="cs">Fiser 2004 natural films (request)</span></td><td class="c hp"><span class="p">~</span><br><span class="cs">F2181 gratings (calcium); Fiser 2004 noise films</span></td><td class="c hp"><span class="p">~</span><br><span class="cs">Colonnese 30 min; F2181 trials</span></td><td class="c hn"><span class="n">✗</span><br><span class="cs">spikes: request only</span></td></tr><tr><td><b>P44–45</b><br><span class="cs">Critical period<br>mouse ≈ P21–30</span></td><td class="c hn"><span class="n">✗</span><br><span class="cs">mouse only (Tan 2022)</span></td><td class="c hn"><span class="n">✗</span><br><span class="cs">2P calcium only</span></td><td class="c hu"><span class="u">?</span><br><span class="cs">not found</span></td><td class="c hn"><span class="n">✗</span><br><span class="cs">none</span></td><td class="c hp"><span class="p">~</span><br><span class="cs">Tan 2022 gratings</span></td><td class="c hu"><span class="u">?</span><br><span class="cs">—</span></td><td class="c hn"><span class="n">✗</span><br><span class="cs">request only</span></td></tr><tr><td><b>P83–90</b><br><span class="cs">Mature circuitry<br>mouse ≈ P45–60</span></td><td class="c hn"><span class="n">✗</span><br><span class="cs">none found</span></td><td class="c hn"><span class="n">✗</span><br><span class="cs">none found</span></td><td class="c hn"><span class="n">✗</span><br><span class="cs">none found</span></td><td class="c hn"><span class="n">✗</span><br><span class="cs">none</span></td><td class="c hn"><span class="n">✗</span><br><span class="cs">none</span></td><td class="c hn"><span class="n">✗</span><br><span class="cs">—</span></td><td class="c hn"><span class="n">✗</span><br><span class="cs">—</span></td></tr><tr><td><b>P129–151</b><br><span class="cs">Adult<br>mouse P60–90+</span></td><td class="c hn"><span class="n">✗</span><br><span class="cs">mouse (Allen, Stringer); macaque (pvc-11)</span></td><td class="c hy"><span class="y">✓</span><br><span class="cs">Neuropixels sorted units</span></td><td class="c hp"><span class="p">~</span><br><span class="cs">gray screen, not dark</span></td><td class="c hp"><span class="p">~</span><br><span class="cs">repeated short clips</span></td><td class="c hp"><span class="p">~</span><br><span class="cs">gratings; no block noise</span></td><td class="c hp"><span class="p">~</span><br><span class="cs">20–39 min</span></td><td class="c hy"><span class="y">✓</span><br><span class="cs">public</span></td></tr></tbody></table></div></figure></section>
+<section class="sec" id="specs"><h2>What each dataset actually recorded</h2>
+<p>Signal, spike detection, electrode layout and the binned spiking each dataset can give, side by side with the Berkes recording (top row). Cells marked <span class="tbc">to check</span> are not yet confirmed from the paper or data documentation.</p>
+<figure class="tab"><figcaption><b>Table 2.</b> Recording specifications, one card per dataset. "Binned spiking available" = the finest spike binning the shared data allow; calcium imaging cannot give 2 ms spike words.</figcaption>
+<div class="dgrid"><article class="dcard ref"><header><b>Berkes et al. 2011</b><span>Ferret · P29–151</span><span class="acc n">Not public</span></header><div class="bin"><small>Binned spiking available</small>2 ms binary words, 16 bits (the original analysis)</div><dl><dt>Signal</dt><dd>Multi-unit activity (MUA)</dd><dt>Acquisition</dt><dd>Band-pass 600–6000 Hz, digitized at 10 kHz; threshold set by hand per electrode; not sorted</dd><dt>Channels / layout</dt><dd>16 electrodes, linear array, 200 µm apart (3.0 mm); all in L2/3</dd><dt>State</dt><dd>Awake, head-fixed</dd><dt>Spontaneous</dt><dd>Darkness</dd><dt>Evoked</dt><dd><i>The Matrix</i> trailer; drifting gratings; block noise</dd><dt>Length</dt><dd>25 min per condition (15 × 100 s)</dd></dl></article><article class="dcard"><header><b>Allen Visual Coding – Neuropixels</b><span>Mouse · 91–142 d</span><span class="acc y">Public (NWB, AllenSDK / S3)</span></header><div class="bin"><small>Binned spiking available</small>Spike times at 30 kHz resolution: any bin, including 2 ms; one train per unit</div><dl><dt>Signal</dt><dd>Sorted single units</dd><dt>Acquisition</dt><dd>Neuropixels 1.0, 30 kHz; Kilosort2 spike sorting; quality metrics per unit</dd><dt>Channels / layout</dt><dd>Up to 6 probes; one vertical shank per area, 20 µm site spacing; all layers (L2/3 by depth: 8–33 units)</dd><dt>State</dt><dd>Awake, head-fixed, on a running wheel</dd><dt>Spontaneous</dt><dd>Gray screen, mean luminance</dd><dt>Evoked</dt><dd>Natural movies 1 (30 s) and 3 (120 s), drifting and static gratings, natural scenes</dd><dt>Length</dt><dd>Spont. 20.6–21.1 min (BO 1.1), 38.9 min (FC); movies 30 min; gratings 20–21 min</dd></dl></article><article class="dcard"><header><b>Stringer et al. 2019, eight-probe</b><span>Mouse · adult (3 mice)</span><span class="acc y">Public (Janelia figshare 7739750, .mat)</span></header><div class="bin"><small>Binned spiking available</small>Spike times: any bin, including 2 ms</div><dl><dt>Signal</dt><dd>Sorted single units</dd><dt>Acquisition</dt><dd><span class=tbc>8 Neuropixels probes, 30 kHz; Kilosort (version to check)</span></dd><dt>Channels / layout</dt><dd>8 probes across the brain; V1 depth from CCF coordinates</dd><dt>State</dt><dd>Awake, head-fixed; face video</dd><dt>Spontaneous</dt><dd><span class=tbc>Spontaneous (screen state to check)</span></dd><dt>Evoked</dt><dd>None</dd><dt>Length</dt><dd><span class=tbc>Long spontaneous sessions (length to check)</span></dd></dl></article><article class="dcard"><header><b>Ferret F2181 (Trägenap et al. 2025)</b><span>Ferret · eye opening −2 to +6 d</span><span class="acc p">Public (Zenodo 13928397, manual)</span></header><div class="bin none"><small>Binned spiking available</small>None: shared as snapshots at 0.5 s time points</div><dl><dt>Signal</dt><dd>Widefield calcium (GCaMP6s)</dd><dt>Acquisition</dt><dd>sCMOS camera at 15 Hz; shared as ΔF/F frames, 135 × 160 px at 23.6 µm per px</dd><dt>Channels / layout</dt><dd>Whole imaging window over visual cortex (superficial layers)</dd><dt>State</dt><dd>Imaging under anesthesia and paralysis per the methods (confirm for this animal)</dd><dt>Spontaneous</dt><dd>5–10 min spontaneous episodes, shared as event frames</dd><dt>Evoked</dt><dd>Gratings, 16 directions, plus blank</dd><dt>Length</dt><dd>9 trials per direction at EO−2</dd></dl></article><article class="dcard"><header><b>Li et al. 2017 (Fröhlich lab)</b><span>Ferret · P22–29 (n = 9) and P33–50 (n = 11)</span><span class="acc n">On request</span></header><div class="bin"><small>Binned spiking available</small>MUA spike times: 2 ms binning possible if shared</div><dl><dt>Signal</dt><dd>MUA + LFP</dd><dt>Acquisition</dt><dd>Intan RHD2132 headstage, 20 kHz; implanted 1–3 days before recording</dd><dt>Channels / layout</dt><dd><span class=tbc>2 × 8 tungsten array, 200 µm spacing: 16 electrodes, as in Berkes (layer to check)</span></dd><dt>State</dt><dd>Awake, freely moving, unrestrained</dd><dt>Spontaneous</dt><dd>10–15 min in a dark cage</dd><dt>Evoked</dt><dd>500 ms whole-field LED flashes; flicker 0.25–29 Hz in a subset</dd><dt>Length</dt><dd>10–15 min spontaneous</dd></dl></article><article class="dcard"><header><b>Colonnese et al. 2017</b><span>Mouse · P6–P24</span><span class="acc n">On request</span></header><div class="bin"><small>Binned spiking available</small>Spike times: 2 ms bins possible if shared (paper shows MUA in 1 ms bins)</div><dl><dt>Signal</dt><dd>Sorted single units (Klusta) + MUA</dd><dt>Acquisition</dt><dd>Neuralynx Digital Lynx SX, 32 kHz, band-pass 0.1 Hz–9 kHz</dd><dt>Channels / layout</dt><dd>NeuroNexus A1x32-Poly2: 32 sites in two columns, layer 1 to top of layer 6</dd><dt>State</dt><dd>Unanesthetized, head-fixed in a padded tube</dd><dt>Spontaneous</dt><dd>30 min in darkness (< 0.01 lumens)</dd><dt>Evoked</dt><dd>Whole-field light flashes (20 min before the spontaneous block)</dd><dt>Length</dt><dd>30 min spontaneous</dd></dl></article><article class="dcard"><header><b>Tan et al. 2022</b><span>Mouse · eye opening to critical-period closure</span><span class="acc n">On request</span></header><div class="bin none"><small>Binned spiking available</small>None: calcium frames, no 2 ms spikes</div><dl><dt>Signal</dt><dd>Two-photon calcium</dd><dt>Acquisition</dt><dd><span class=tbc>Frame rate to check</span></dd><dt>Channels / layout</dt><dd>Single plane in binocular V1 L2/3</dd><dt>State</dt><dd>Awake</dd><dt>Spontaneous</dt><dd><span class=tbc>To check</span></dd><dt>Evoked</dt><dd>Gratings (orientation, spatial frequency, each eye)</dd><dt>Length</dt><dd><span class=tbc>To check</span></dd></dl></article><article class="dcard"><header><b>CRCNS pvc-11 (Kohn &amp; Smith)</b><span>Macaque · adult</span><span class="acc p">Free CRCNS account</span></header><div class="bin"><small>Binned spiking available</small>Spike times: any bin</div><dl><dt>Signal</dt><dd>Spikes from Utah array</dd><dt>Acquisition</dt><dd><span class=tbc>Sampling and sorting to check in the dataset docs</span></dd><dt>Channels / layout</dt><dd>96-electrode Utah array (cortical depth not layer-assigned)</dd><dt>State</dt><dd>Anesthetized</dd><dt>Spontaneous</dt><dd>Gray screen</dd><dt>Evoked</dt><dd>Natural movies, noise movies, gratings</dd><dt>Length</dt><dd><span class=tbc>To check</span></dd></dl></article><article class="dcard"><header><b>Senzai et al. 2019</b><span>Mouse · adult (n = 19)</span><span class="acc y">Public (DANDI 000166)</span></header><div class="bin"><small>Binned spiking available</small>Spike times: any bin</div><dl><dt>Signal</dt><dd>Sorted units (Kilosort) + LFP</dd><dt>Acquisition</dt><dd>Intan RHD2000, 20 kHz</dd><dt>Channels / layout</dt><dd>64-site single-shank probe, 20 µm spacing; layers defined physiologically</dd><dt>State</dt><dd>Freely behaving in the home cage, waking and sleep</dd><dt>Spontaneous</dt><dd><span class=tbc>Home cage, waking and sleep (light level to check)</span></dd><dt>Evoked</dt><dd>Laser-diode light pulses only (400 ms, 0.5 Hz)</dd><dt>Length</dt><dd><span class=tbc>Chronic sessions (length to check)</span></dd></dl></article><article class="dcard"><header><b>Steinmetz demo (Jun et al. 2017)</b><span>Mouse · adult (1 mouse)</span><span class="acc y">Public (UCL figshare)</span></header><div class="bin"><small>Binned spiking available</small>Spike times: any bin</div><dl><dt>Signal</dt><dd>Sorted units</dd><dt>Acquisition</dt><dd>Neuropixels, 30 kHz</dd><dt>Channels / layout</dt><dd>One probe through several areas</dd><dt>State</dt><dd>Awake</dd><dt>Spontaneous</dt><dd>Complete darkness</dd><dt>Evoked</dt><dd>Sparse noise</dd><dt>Length</dt><dd><span class=tbc>To check</span></dd></dl></article></div></figure></section>
+<section class="sec" id="list"><h2>The limitations</h2><div class="lims"><article class="lim" id="lim1"><div class="ln">1</div><div><h3>No dataset spans all four Berkes ages</h3><p>The developmental claim (KL falls with age, ρ = −0.70) needs the same measurement at P29–30, P44–45, P83–90 and P129–151. Public spike data exist only for the adult endpoint. Around eye opening there are calcium snapshots (ferret F2181) and spike recordings that are request-only (Colonnese 2017 mouse; Li 2017 ferret). For the two middle ages, no spike recording was found in either species.</p><ul><li>Only the adult result (Berkes Fig. 4: movie vs gratings) can be tested now</li><li>The age trend (Fig. 2) cannot be tested from public data</li><li>Mixing datasets across ages would confound age with lab, method and species</li></ul></div></article><article class="lim" id="lim2"><div class="ln">2</div><div><h3>Recordings are not made or binned the same way</h3><p>Berkes binarized thresholded multi-unit activity from 16 electrodes into 2 ms words. Each candidate differs in signal, sampling and electrode layout, so the words would not mean the same thing.</p><ul><li>Signal: thresholded MUA (Berkes, Li) vs Kilosort-sorted single units (Allen) vs widefield calcium snapshots at 0.5 s steps (F2181) vs two-photon calcium (Tan 2022)</li><li>Calcium cannot give 2 ms words or spike spectra at all</li><li>Geometry: 16 sites across 3.0 mm of L2/3 (Berkes) vs one vertical shank within one column (Allen) vs a 32-channel shank through all layers (Colonnese)</li><li>Unit counts: ≥ 16 L2/3 units in only 17 of 42 Allen sessions; sorted units are sparser, so 81–92 % of 2 ms words are all-zero (notebook, one session)</li></ul></div></article><article class="lim" id="lim3"><div class="ln">3</div><div><h3>Stimuli and recording lengths differ</h3><p>Spontaneous activity was recorded in complete darkness by Berkes; Allen uses a mean-luminance gray screen. The natural movie, grating set and block-noise condition do not match, and most conditions are shorter than 25 min.</p><ul><li>Darkness vs gray screen: the 'prior' is measured under different input</li><li>Movie: one feature-film trailer (<i>The Matrix</i>) vs Allen's repeated 30 s and 120 s clips; Colonnese has flashes only</li><li>Block noise: absent from every candidate</li><li>Length: 20–21 min in Allen BO 1.1 vs 25 min; the KL estimator is biased upward with less data (≈ 212 bits/s at 2 min, ≈ 19 bits/s at 10 min per condition on synthetic 16-unit data)</li></ul></div></article><article class="lim" id="lim4"><div class="ln">4</div><div><h3>Different species</h3><p>Berkes used ferrets. Public spike data are from mice (and anesthetized macaques). Ages can only be matched by developmental milestone, and the circuits differ.</p><ul><li>Milestone mapping is approximate: ferret eye opening ≈ P30 (P30–35 by lab), mouse ≈ P12–14; critical periods from Issa et al. 1999 and Gordon &amp; Stryker 1996</li><li>Mouse V1 has no orientation maps or ocular-dominance columns, so spatial correlations across 3 mm are not the same quantity</li><li>A mouse–ferret difference could be read as a developmental one</li></ul></div></article><article class="lim" id="lim5"><div class="ln">5</div><div><h3>Behavioral and physiological state</h3><p>Berkes's ferrets were awake and head-fixed with free eye movements. Allen and Stringer mice run on a wheel, and locomotion changes V1 activity; the macaque data are anesthetized.</p><ul><li>Running changes slow (1–4 Hz) power in our 42 mice; comparisons must be split by running state (Part 6.4)</li><li>Anesthesia rules out CRCNS pvc-11 as a direct replication</li></ul></div></article><article class="lim" id="lim6"><div class="ln">6</div><div><h3>Harmonizing would take a lot of fitting</h3><p>Even the closest datasets need several adjustments before the Berkes estimator can be applied, and each adjustment is a choice that can move the result.</p><ul><li>Re-bin to 2 ms and binarize; decide how sorted units map onto 'channels' (pool into pseudo-MUA, or subsample 16 or 8 units)</li><li>Match recording length across conditions and animals, or correct the estimator's bias</li><li>Match firing rates or test against rate-matched surrogates, since KL depends on rate</li><li>Define L2/3 by depth without histology (Allen: normalized depth 0.12–0.35)</li><li>Re-derive age equivalence for each species, and keep species as a factor in any group test</li></ul></div></article><article class="lim" id="lim7"><div class="ln">7</div><div><h3>Access</h3><p>Spike data near eye opening exist only in labs that have not deposited them.</p><ul><li>Colonnese 2017 and Li/Fröhlich 2017: data on request (emails drafted, not sent). Li 2017 used a 2 × 8 array with 200 µm spacing, the same 16-electrode count and spacing as Berkes, in ferrets either side of eye opening: the closest design match found</li><li>Berkes et al. 2011 recordings: not public</li><li>Ferret F2181 on Zenodo blocks automated download; manual download only</li></ul></div></article></div></section>
+<section class="sec" id="now"><h2>What can be done now</h2>
+<div class="bottom"><p style="margin:0 0 6px"><b>Possible with public data:</b> the adult endpoint only, in mice: spontaneous (gray screen) vs natural movie vs gratings, with spike-train spectra (done, Part 6) and the Berkes KL on 8- or 16-unit words (planned, Part 6.6).</p>
+<p style="margin:0"><b>Needed for the developmental question:</b> spike recordings near eye opening and at the critical period, ideally from one lab with one method (Colonnese, Fröhlich), or new recordings designed to the Berkes protocol.</p></div></section>
+</div></div>
+<button type="button" id="navtoggle" aria-controls="sidenav" aria-expanded="true" aria-label="Hide contents" title="Hide contents (\\)">‹</button>
+<script>{const h=document.documentElement,b=document.getElementById('navtoggle'),n=document.querySelector('.sidenav');if(n)n.id='sidenav';
+const set=off=>{h.classList.toggle('nav-off',off);b.setAttribute('aria-expanded',String(!off));b.textContent=off?'›':'‹';b.title=(off?'Show':'Hide')+' contents (\\)';b.setAttribute('aria-label',(off?'Show':'Hide')+' contents');try{localStorage.setItem('navOff',off?'1':'0')}catch(_){}};
+let off=false;try{off=localStorage.getItem('navOff')==='1'}catch(_){}set(off);
+b.addEventListener('click',()=>set(!h.classList.contains('nav-off')));
+addEventListener('keydown',e=>{if(e.key==='\\'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();b.click()}});}</script><script src="trail.js" defer></script><script src="book.js"></script></body></html>

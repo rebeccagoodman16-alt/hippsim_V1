@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spontaneous vs evoked explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#5a606b,#9aa1ad);--line:light-dark(#d9dce2,#2a2f38);--panel:light-dark(#f4f5f7,#171b22);--a:light-dark(#c8336e,#f07aa6);--b:light-dark(#D63C8A,#f5a45a);--n:light-dark(#3a3f48,#c9ced6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:600;margin:0 0 10px}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;font-weight:600;margin:0 0 8px}
+p{max-width:70ch;margin:0 0 12px}
+.note{color:var(--mute);font-size:14px}
+svg text{font:13px Literata,Georgia,serif;fill:var(--ink)}
+html{scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+.expgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:clamp(18px,3vw,36px);margin-top:14px}
+.expgrid figure{margin:0}
+.expgrid svg:not(mjx-container svg){width:100%;height:auto;display:block}
+.expgrid figcaption{font-size:15px;margin-top:8px}
+.expgrid figcaption b{display:block;font-size:17px;margin-bottom:2px}
+.exp-s text{font:13px Georgia,"Times New Roman",serif;fill:currentColor}
+.exp-s .sm{font-size:11.5px}
+.exp-s .mu{fill:var(--mute)}
+
+
+.stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.screen{background:#1b1d21;border-radius:10px;padding:clamp(10px,1.6vw,18px);box-shadow:0 10px 0 -4px light-dark(#d4d7dd,#000)}
+canvas{display:block;width:100%;height:auto}
+#scr{aspect-ratio:130/100;background:#000;border-radius:3px;image-rendering:auto}
+.cap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#b8bcc4;font-size:13px;margin-top:8px}
+.conds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.conds button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer;text-align:left}
+.conds button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 12px;font-size:15px}
+dt{color:var(--mute)}dd{margin:0}
+.tl{display:flex;gap:3px;margin:8px 0 2px}
+.tl span{flex:1;height:26px;border-radius:2px;font-size:12px;display:grid;place-items:center;color:#fff;overflow:hidden}
+
+
+.rec{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.rec{grid-template-columns:minmax(0,1fr)}}
+#ras{aspect-ratio:3/1.35;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.word{font:600 clamp(18px,2.4vw,26px)/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;overflow-wrap:anywhere;margin:4px 0 2px}
+.word i{font-style:normal;color:var(--b)}
+.big{font-size:clamp(28px,3.4vw,40px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-top:14px}
+.figs div{font-size:14px;color:var(--mute)}
+
+
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:16px 0}
+.flow div{border-top:3px solid var(--ink);padding-top:10px}
+.flow b{display:block;font-size:17px;margin-bottom:4px}
+.flow p{font-size:15px;margin:0}
+.ages{display:grid;grid-template-columns:7em repeat(4,minmax(0,1fr));gap:4px 8px;font-size:14px;align-items:center;margin-top:8px}
+.ages .h{color:var(--mute)}
+.ages i{display:block;height:16px;border-radius:2px}
+.ages span{display:flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
+.find{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:20px}
+.find>div{font-size:15px}
+.find .big{color:var(--b)}
+
+
+.toy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,40px);margin:26px 0 10px;padding-top:18px;border-top:2px solid var(--ink)}
+@media(max-width:820px){.toy{grid-template-columns:minmax(0,1fr)}}
+.toy h3{font-size:20px;margin:0 0 6px}
+.ctl2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin:10px 0}
+.ctl2 input{grid-column:1/-1;width:100%;height:28px;accent-color:var(--a)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--b)}
+.wl{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:6px;flex-wrap:wrap;gap:6px}
+.wl i{display:inline-block;width:12px;height:10px;margin:0 4px 0 8px}
+.ka{background:var(--a)}.ks{background:var(--b)}
+.wr{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:8px;align-items:center;font-size:13px;margin:2px 0}
+.wr code{font:13px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
+.wr span{display:block;height:6px;border-radius:2px;margin:1px 0}
+
+.figs .big{font-size:clamp(28px,3.4vw,40px);color:var(--ink)}
+.est{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.est .btn{min-height:44px;font:inherit;font-size:15px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+
+.top{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.tabs button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+#fit{width:100%;height:340px;display:block}
+.side{background:var(--panel);border-radius:8px;padding:18px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin-bottom:12px}
+.ctl label{font-size:15px}.ctl output{font-variant-numeric:tabular-nums;font-size:15px}
+.ctl input{grid-column:1/-1;width:100%;accent-color:var(--a);height:28px}
+select{font:inherit;font-size:16px;min-height:44px;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 8px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.res{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.bar{display:grid;grid-template-columns:2.6em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.bar i{display:block;height:14px;border-radius:2px;background:var(--n)}
+.bar span{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(28px,3.4vw,40px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:10px}
+.figs div{font-size:14px;color:var(--mute)}
+
+
+.lit{list-style:none;margin:18px 0 0;padding:0;border-left:2px solid var(--line)}
+.lit li{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:12px;padding:10px 0 10px 14px;position:relative}
+.lit li::before{content:"";position:absolute;left:-6px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--n)}
+.lit .yr{font-weight:600;font-variant-numeric:tabular-nums;padding-top:2px}
+.lit .tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:3px;background:var(--panel);border:1px solid var(--line)}
+.lit .v-supports::before{background:var(--a)}.lit .v-supports .tag{border-color:var(--a);color:var(--a)}
+.lit .v-challenges::before{background:var(--b)}.lit .v-challenges .tag{border-color:var(--b);color:var(--b)}
+.lit .prep{color:var(--mute);font-size:14px}
+.lit p{margin:4px 0 0;font-size:15px}
+.lit a{color:inherit}
+.lit .nr{color:var(--mute);font-size:13px}
+.take{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:22px 0 12px}
+.take div{border-top:3px solid var(--ink);padding-top:8px;font-size:15px}
+.take b{display:block;font-size:17px;margin-bottom:4px}
+
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin:16px 0}.plan div{border-top:3px solid var(--ink);padding-top:8px;font-size:15px}.plan b{display:block;font-size:17px;margin-bottom:4px}.plan code{font-size:14px}
+
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(18px,3vw,40px)}
+.two svg:not(mjx-container svg){width:100%;height:240px;display:block}
+.eq{font-size:15px;color:var(--mute);margin-top:6px}
+
+.refs{padding-left:1.4em;font-size:15px;max-width:90ch}.refs li{margin:6px 0}.refs a{color:var(--a)}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1340px;margin:0 auto;padding:0 max(3vw,16px)}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
+.side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;padding:18px 0 30px;font-size:15px}
+@media(max-width:1000px){.sidenav{position:sticky;top:0;z-index:5;max-height:none;margin:0 calc(-1*max(3vw,16px));padding:8px max(3vw,16px);display:flex;gap:6px;overflow-x:auto;white-space:nowrap;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}.sidenav .part{display:none}.sidenav a{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:0;font-size:14px}}
+.sidenav .part{font-size:13px;color:var(--mute);margin:16px 0 4px}
+.sidenav a{display:block;color:inherit;text-decoration:none;padding:3px 8px;border-radius:5px;line-height:1.35}
+.sidenav a:hover,.sidenav a.on{background:var(--panel);color:var(--a)}
+.hero{padding:clamp(28px,4vw,56px) 0 10px}
+.hero h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:600;margin:0 0 12px}
+.lead{font-size:17px;max-width:70ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0 4px}
+.facts div{border-top:3px solid var(--a);padding-top:6px;font-size:14px;color:var(--mute)}
+.facts b{display:block;font-size:24px;color:var(--ink)}
+.part-h{font-size:14px;color:var(--mute);margin:36px 0 0;padding-top:12px;border-top:2px solid var(--ink)}
+section.s{padding:10px 0 18px;border-bottom:1px solid var(--line)}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:52px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"";flex:none;width:11px;height:11px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.sec[open]>summary::before{transform:rotate(45deg)}
+details.sec>summary h2{margin:0;font-size:clamp(20px,2.3vw,26px)}
+details.sec>summary:hover h2{color:var(--a)}
+.figlink{display:inline-flex;align-items:center;text-decoration:none;color:var(--a)!important;border-color:var(--a)!important}
+.secbtn{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;cursor:pointer;margin:14px 8px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start;margin:10px 0 18px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+svg.vz{width:100%;height:300px;display:block;color:var(--ink)}
+svg.vz text{font:13px Georgia,"Times New Roman",serif;fill:currentColor}svg.vz .sm{font-size:12px}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px 24px;margin:12px 0 18px;font-size:15px}
+.defs div{display:grid;grid-template-columns:5.2em 1fr;gap:8px;align-items:baseline}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}
+.tick{padding-left:1.2em}.tick li{margin:4px 0}
+h3{font-size:18px;margin:18px 0 6px}
+.flowline{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;counter-reset:f}
+.flowline li{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px;background:var(--panel)}
+.flowline b{display:block;color:var(--a)}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.lmrow{margin:16px 0 4px}
+html{scroll-behavior:auto!important}
+details.sec>.secbody,details.sec>.closedot{transition:opacity .16s ease}
+details.sec.closing>.secbody,details.sec.closing>.closedot{opacity:0}
+details.sec[open]>.secbody{animation:secin .18s ease}
+@keyframes secin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){details.sec[open]>.secbody{animation:none}}
+#lmov{position:fixed;inset:0;z-index:100}
+#lmov .lmback{position:absolute;inset:0;background:rgba(10,12,16,.38)}
+#lmov .lmpanel{position:absolute;background:var(--paper,light-dark(#fff,#15171c));display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+#lmov.panel .lmpanel{top:0;right:0;bottom:0;width:min(720px,56vw)}
+#lmov.popup .lmpanel{left:50%;top:50%;transform:translate(-50%,-50%);width:min(960px,94vw);height:min(88vh,1000px);border-radius:12px;overflow:hidden}
+@media(max-width:760px){#lmov.panel .lmpanel,#lmov.popup .lmpanel{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;height:92vh;border-radius:14px 14px 0 0}}
+.lmbar{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line)}
+.lmbar b{flex:1;font-size:16px;line-height:1.25}
+.lmbar a{font-size:14px;color:var(--a);white-space:nowrap}
+.lmbar button{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:transparent;color:inherit;font-size:18px;cursor:pointer}
+#lmframe{flex:1;width:100%;border:0;background:var(--paper,light-dark(#fff,#15171c))}
+html.lm-open{overflow:hidden}
+.lmset{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:14px 0 0}
+.lmset select{font:inherit;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink)}
+.spd{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-left:10px}
+.spd input{width:130px;accent-color:var(--a)}
+.spd output{min-width:3.2em;color:var(--ink);font-variant-numeric:tabular-nums}
+.learnmore{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1.5px solid var(--a);border-radius:4px;color:var(--a);text-decoration:none;font-size:15px;font-weight:600}
+.learnmore::after{content:"→"}
+.learnmore:hover{background:var(--a);color:#fff}
+.deep{max-width:1100px;margin:0 auto;padding:24px max(3vw,16px) 60px}
+.deep h1{font-size:clamp(28px,3.6vw,42px);line-height:1.1;margin:8px 0 18px}
+.deep .crumb a{color:var(--a)}
+mjx-container[display="true"]{margin:12px 0!important;padding:2px 0}
+.closedot{display:block;margin:14px auto 6px;width:44px;height:44px;border:0;background:transparent;cursor:pointer;position:relative;padding:0}
+.closedot::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--a);transition:transform .15s}
+.closedot:hover::after,.closedot:focus-visible::after{transform:scale(1.35)}
+.closedot:focus-visible{outline:2px solid var(--a);outline-offset:-8px;border-radius:50%}
+.secbody>:first-child{margin-top:4px}
+.secbody p,.secbody li{max-width:72ch}
+.secbody .two p,.secbody .two li{max-width:none}
+section.s{scroll-margin-top:12px}
+@media(max-width:1000px){section.s{scroll-margin-top:60px}}
+
+.rcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.rc{border:1px solid var(--line);border-radius:10px;padding:14px 16px 10px;background:var(--panel);display:flex;flex-direction:column}
+.rch{display:flex;justify-content:space-between;align-items:center}
+.rcfig{font-size:13px;color:var(--mute);letter-spacing:.02em}
+.rci{width:40px;height:24px;color:var(--b)}
+.rcbig{font-size:30px;font-weight:700;color:var(--b);line-height:1.1;margin:6px 0 4px}
+.rctake{font-size:15.5px;line-height:1.45;margin:0 0 8px;flex:1}
+.rcmore>summary{cursor:pointer;font-size:14px;color:var(--a);min-height:32px;display:flex;align-items:center}
+.rcmore p{font-size:14px;color:var(--mute);margin:4px 0 6px}
+.spfig{margin:22px 0 28px;padding-top:12px;border-top:1px solid var(--line);scroll-margin-top:16px}
+.spfig .fh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.spfig .fn{font-size:13px;font-weight:600;color:#fff;background:var(--a);border-radius:3px;padding:2px 8px;letter-spacing:.02em}
+.spfig .ft{font-size:18px;font-weight:600}
+.spfig img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;background:#fff}
+.spfig .fc{font-size:14px;color:var(--mute);margin:8px 0 4px;max-width:none}
+.spfig ul{margin:4px 0 0;padding-left:1.2em;font-size:15px}.spfig li{margin:2px 0}
+.figidx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin:10px 0 4px;padding:0;list-style:none}
+.figidx a{display:flex;gap:8px;align-items:baseline;padding:8px 10px;border:1px solid var(--line);border-radius:6px;text-decoration:none;color:inherit;font-size:14px;background:var(--panel)}
+.figidx a b{color:var(--a);white-space:nowrap}
+
+
+.home{max-width:1180px;margin:0 auto;padding:0 max(3vw,16px) 60px}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px;margin:26px 0}
+.pcard{display:grid;grid-template-columns:1fr;gap:12px;border:1px solid var(--line);border-radius:6px;padding:16px;background:var(--bg)}
+.pcard:hover{border-color:var(--a)}
+.pcard img{width:100%;height:170px;object-fit:contain;border-radius:4px;border:1px solid var(--line);background:#fff}
+.pn{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--a);font-weight:700}
+.pcard h2{font-size:21px;margin:2px 0 6px;line-height:1.2}.pcard h2 a{color:inherit;text-decoration:none}
+.pcard p{margin:0 0 8px;font-size:15px;color:var(--mute)}
+.pcard ul{margin:0;padding-left:18px;font-size:14px}.pcard li{margin:2px 0}
+.pcard li a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}.pcard li a:hover{color:var(--a)}
+.pcard .go{display:inline-block;margin-top:8px;font-weight:600;color:var(--a);text-decoration:none}
+.also{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 22px}
+.also a{border:1px solid var(--line);border-radius:4px;padding:10px 14px;text-decoration:none;color:inherit;font-weight:600}.also a:hover{border-color:var(--a);color:var(--a)}
+.phead{padding:22px 0 6px}.phead h1{font-size:clamp(28px,3.6vw,40px);margin:4px 0 6px;line-height:1.1}.phead p{color:var(--mute);margin:0 0 12px;max-width:760px}
+.crumb a{color:var(--a)}
+.pnav{display:flex;justify-content:space-between;gap:12px;margin:34px 0 10px;flex-wrap:wrap}
+.pnav a{flex:1 1 260px;border:1px solid var(--line);border-radius:6px;padding:12px 16px;text-decoration:none;color:inherit}.pnav a:hover{border-color:var(--a)}
+.pnav small{display:block;color:var(--mute)}.pnav b{color:var(--a)}.pnav .nx{text-align:right}
+.prov{border-left:4px solid var(--a);background:var(--panel);border-radius:0 6px 6px 0;padding:10px 14px;margin:10px 0 14px;font-size:14.5px}
+.prov dl{margin:0}.prov dt{color:var(--mute)}.prov a{color:var(--a)}
+.sidenav .grp{font-size:12px;color:var(--mute);margin:10px 0 2px 8px;text-transform:uppercase;letter-spacing:.06em}
+a.codelink{margin-left:auto;font-size:13px;font-weight:600;color:var(--a);text-decoration:none;border:1px solid var(--a);border-radius:4px;padding:3px 10px;white-space:nowrap}
+a.codelink::before{content:"</> ";font-family:ui-monospace,Menlo,monospace}
+a.codelink:hover{background:var(--a);color:#fff}
+.spfig .src{font-size:13.5px;color:var(--mute);margin:4px 0 0}.spfig .src a{color:var(--a)}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+<style id="academic-css">
+.content table:not(.bk){border-collapse:collapse;border-top:1.6px solid var(--ink);border-bottom:1.6px solid var(--ink);font-variant-numeric:tabular-nums}
+.content table:not(.bk) thead th,.content table:not(.bk) tr:first-child th{border-bottom:.8px solid var(--ink)}
+.content table:not(.bk) tbody tr:last-child td{border-bottom:0}
+.content figcaption b:first-child{font-variant:small-caps;letter-spacing:.02em}
+.content figure{margin-left:0;margin-right:0}
+.content sup a{text-decoration:none}
+</style><style>.lead a{color:var(--a)}</style><style id="res-css">.rhead{margin:30px 0 0;font-size:15px;color:var(--mute);font-weight:600}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px;margin:12px 0 32px}
+.rcard{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;border:1px solid var(--line);border-radius:6px;padding:16px;color:inherit;text-decoration:none;background:var(--bg)}
+.rcard:hover{border-color:var(--a)}.rcard:hover h3{color:var(--a)}
+.rcard .ri svg{width:44px;height:44px}.rcard h3{margin:0 0 4px;font-size:18px;line-height:1.2}
+.rcard p{margin:0 0 6px;font-size:14.5px;color:var(--mute)}.rcard ul{margin:0 0 6px;padding-left:18px;font-size:13.5px}.rcard li{margin:1px 0}
+.rcard .go{font-weight:600;color:var(--a);font-size:14px}</style><style id="toc-css">.toc-book{margin:30px 0 0}.tocl{list-style:none;padding:0;margin:12px 0 0;columns:2 360px;column-gap:40px}
+.tocl>li{break-inside:avoid;margin:0 0 14px}.tocl>li>a{font-weight:600;font-size:16px;color:inherit;text-decoration:none}.tocl>li>a:hover{color:var(--a)}
+.tocl .pg{display:inline-block;min-width:26px;color:var(--a);font-variant-numeric:tabular-nums}
+.tocl ol{list-style:none;padding:0 0 0 26px;margin:4px 0 0;font-size:14.5px}.tocl ol li{margin:2px 0}.tocl ol a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}.tocl ol a:hover{color:var(--a)}</style></head>
+<body>
+<main class="home"><section class="hero"><div class="wrap">
+<h1>Does the dark-adapted cortex predict what it will see?</h1>
+<p class="lead"><a href="https://doi.org/10.1126/science.1195870" target="_blank" rel="noopener">Berkes, Orbán, Lengyel and Fiser (2011)</a> recorded visual cortex in awake ferrets from eye opening to adulthood. With age, activity in darkness came to match the average response to natural movies, and in adults it matched movies better than noise or gratings. This page walks from the theory through the experiment and the analysis to the open questions.</p>
+<div class="facts">
+ <div><b>16</b>ferrets</div><div><b>4</b>age groups, P29–151</div><div><b>16</b>electrodes in V1 L2/3</div><div><b>2 ms</b>binary words</div><div><b>4</b>conditions × 25 min</div><div><b>ρ = −0.70</b>KL falls with age</div>
+</div>
+</div></section><h2 style="margin:18px 0 0;font-size:15px;color:var(--mute);font-weight:600">Seven parts</h2><div class="parts"><div class="pcard"><a href="part-1.html"><img src="figs/schematic_side_view.png" alt="" loading="lazy"></a><div><div class="pn">Part 1</div><h2><a href="part-1.html">The idea and the experiment</a></h2><p>The Bayesian prediction, the ferrets, the rig, the four stimulus conditions and how voltage becomes binary words.</p><ul><li><a href="part-1.html#theory">Bayesian framework: spontaneous activity as the prior</a></li><li><a href="part-1.html#animals">Animals and ages</a></li><li><a href="part-1.html#setup">Set-up: a head-fixed ferret, a screen and 16 electrodes</a></li><li><a href="part-1.html#stim">Stimuli: four conditions in interleaved 100 s trials</a></li><li><a href="part-1.html#signal">Signal processing: from voltage to spikes</a></li><li><a href="part-1.html#binwords">Binary words: one 16-bit pattern every 2 ms</a></li></ul><a class="go" href="part-1.html">Open part 1 →</a></div></div><div class="pcard"><a href="part-2.html"><img src="figs/m_test_null.png" alt="" loading="lazy"></a><div><div class="pn">Part 2</div><h2><a href="part-2.html">Analysis: comparing the distributions</a></h2><p>The KL divergence and how it is estimated, the spatial and temporal controls, multidimensional scaling, sparseness and the group test.</p><ul><li><a href="part-2.html#kl">KL divergence and entropy</a></li><li><a href="part-2.html#estimator">Estimating from samples: Dirichlet prior and extrapolation</a></li><li><a href="part-2.html#spatial">Spatial correlations: the factorized surrogate</a></li><li><a href="part-2.html#temporal">Temporal correlations: transitions between words</a></li><li><a href="part-2.html#mds">Multidimensional scaling (Fig. 4B)</a></li><li><a href="part-2.html#sparse">Sparseness</a></li><li><a href="part-2.html#test">Group test: the m-test</a></li></ul><a class="go" href="part-2.html">Open part 2 →</a></div></div><div class="pcard"><a href="part-3.html"><img src="figs/grating_session_interleaving.png" alt="" loading="lazy"></a><div><div class="pn">Part 3</div><h2><a href="part-3.html">Results and how they held up</a></h2><p>Each figure's finding, the later papers for and against, and the sources.</p><ul><li><a href="part-3.html#results">Results figure by figure</a></li><li><a href="part-3.html#debate">How the result has held up</a></li><li><a href="part-3.html#refs">Sources</a></li></ul><a class="go" href="part-3.html">Open part 3 →</a></div></div><div class="pcard"><a href="part-4.html"><div style="height:100%;min-height:120px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(214,60,138,.10),rgba(31,63,143,.10))"><svg style="width:64px;height:64px" viewBox="0 0 46 46" aria-hidden="true"><rect x="15" y="3" width="16" height="9" rx="2" fill="none" stroke="#1F3F8F" stroke-width="2.2"/><path d="M20 12v24l3 7 3-7V12" fill="none" stroke="#1F3F8F" stroke-width="2.2"/><g fill="#D63C8A"><circle cx="21.8" cy="17" r="1.4"/><circle cx="24.2" cy="21" r="1.4"/><circle cx="21.8" cy="25" r="1.4"/><circle cx="24.2" cy="29" r="1.4"/><circle cx="21.8" cy="33" r="1.4"/></g></svg></div></a><div><div class="pn">Part 4</div><h2><a href="part-4.html">Neuropixels: the probe behind the mouse data</a></h2><p>The recording tool behind all the mouse data: the probe, the Allen six-probe survey, how spikes become units with a depth, and how it differs from the Berkes array.</p><ul><li><a href="part-4.html#np-probe">What a Neuropixels probe is</a></li><li><a href="part-4.html#np-allen">How the Allen Institute used it</a></li><li><a href="part-4.html#np-stim">Session types and stimuli</a></li><li><a href="part-4.html#np-sort">From voltage to units</a></li><li><a href="part-4.html#np-depth">Depth, area and layer</a></li><li><a href="part-4.html#np-berkes">Neuropixels vs the Berkes array</a></li><li><a href="part-4.html#np-use">How we use it</a></li></ul><a class="go" href="part-4.html">Open part 4 →</a></div></div><div class="pcard"><a href="part-5.html"><div style="height:100%;min-height:120px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(31,63,143,.10),rgba(214,60,138,.10))"><svg style="width:64px;height:64px" viewBox="0 0 46 46" aria-hidden="true"><ellipse cx="23" cy="10" rx="16" ry="5" fill="none" stroke="#1F3F8F" stroke-width="2.2"/><path d="M7 10v24c0 2.8 7.2 5 16 5s16-2.2 16-5V10" fill="none" stroke="#1F3F8F" stroke-width="2.2"/><path d="M7 22c0 2.8 7.2 5 16 5s16-2.2 16-5" fill="none" stroke="#D63C8A" stroke-width="2.2"/></svg></div></a><div><div class="pn">Part 5</div><h2><a href="part-5.html">Data access: where the spikes are and how to get them</a></h2><p>Where the mouse V1 spike recordings live, why the Allen two-photon set can't stand in for them, a standalone notebook that extracts and analyzes them, its first four-mouse run, and how to use DANDI to look for more.</p><ul><li><a href="part-5.html#dx-where">Where the spike recordings live</a></li><li><a href="part-5.html#dx-2p">Allen Visual Coding – 2P: calcium imaging, not spikes</a></li><li><a href="part-5.html#dx-how">Three ways to get the spikes</a></li><li><a href="part-5.html#dx-nb">Standalone notebook: extract and analyze</a></li><li><a href="part-5.html#dx-run">First run of the notebook: 4 mice</a></li><li><a href="part-5.html#dx-dandi">DANDI: what's there and how to use it</a></li><li><a href="part-5.html#dx-next">Next steps</a></li></ul><a class="go" href="part-5.html">Open part 5 →</a></div></div><div class="pcard"><a href="part-6.html"><img src="figs/spec_pena_style_42mice.png" alt="" loading="lazy"></a><div><div class="pn">Part 6</div><h2><a href="part-6.html">My research: spike-train statistics and models</a></h2><p>Spike-train power spectra, autocorrelations, Fano factors and correlation times from public mouse V1 recordings, set up for comparison with the self-consistent network model; plus the re-analysis plan and theory.</p><ul><li><a href="part-6.html#guide">How to read the results: mouse vs ferret</a></li><li><a href="part-6.html#sp-data">Data and provenance (Allen Neuropixels, Siegle et al. 2021)</a></li><li><a href="part-6.html#sp-methods">Methods: spike trains to spectra</a></li><li><a href="part-6.html#sp-results">Spontaneous vs evoked spectra</a></li><li><a href="part-6.html#sp-running">Control: running vs still</a></li><li><a href="part-6.html#sp-sc">Self-consistent statistics (Pena 2018)</a></li><li><a href="part-6.html#reanalysis">Re-analysis plan, theory and models</a></li></ul><a class="go" href="part-6.html">Open part 6 →</a></div></div><div class="pcard"><a href="part-7.html"><div style="height:100%;min-height:120px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(214,60,138,.10),rgba(224,122,46,.12))"><svg style="width:64px;height:64px" viewBox="0 0 46 46" aria-hidden="true"><path d="M6 14h14l6 6h14" fill="none" stroke="#D63C8A" stroke-width="2.4"/><path d="M6 34h20" fill="none" stroke="#E07A2E" stroke-width="2.4"/><path d="M28 32l-4-4V20l4-4" fill="none" stroke="#1F3F8F" stroke-width="2" stroke-dasharray="2 3"/></svg></div></a><div><div class="pn">Part 7</div><h2><a href="part-7.html">Next direction: visual cortex, hippocampus and navigation</a></h2><p>How V1 and the hippocampus are coupled during navigation, and whether the spontaneous–evoked convergence happens first in the hippocampus, with V1, or later. Milestone-aligned development, predicted spectra, literature and a data checklist.</p><ul><li><a href="part-7.html#vh-q">The question</a></li><li><a href="part-7.html#vh-dev">Development by milestone</a></li><li><a href="part-7.html#vh-spec">Predicted spectra</a></li><li><a href="part-7.html#vh-adult">Adult evidence</a></li><li><a href="part-7.html#vh-devlit">Developmental evidence</a></li><li><a href="part-7.html#vh-data">Data checklist</a></li><li><a href="part-7.html#vh-plan">Questions and plan</a></li><li><a href="part-7.html#vh-read">Reading list</a></li></ul><a class="go" href="part-7.html">Open part 7 →</a></div></div></div><h2 class="rhead">Tools and resources</h2><div class="rgrid"><a class="rcard" href="age-alignment.html"><div class="ri"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 12h32M4 28h32" stroke="#9A9FA8" stroke-width="2"/><circle cx="10" cy="12" r="3.5" fill="#D63C8A"/><circle cx="26" cy="12" r="3.5" fill="#D63C8A"/><circle cx="8" cy="28" r="3.5" fill="#1F3F8F"/><circle cx="20" cy="28" r="3.5" fill="#1F3F8F"/><path d="M10 15L8 25M26 15L20 25" stroke="#555" stroke-dasharray="2 2"/></svg></div><div><h3>Methods: Aligning ages across species</h3><p>Ferret, mouse and rat lined up by visual cortex milestones; the Berkes age groups mapped to rodent search windows.</p><ul><li>Milestone timeline</li><li>Four groups → search windows</li><li>Evidence from primary papers</li><li>What it means for the search</li></ul><span class="go">Open the framework →</span></div></a><a class="rcard" href="part-6.html#guide"><div class="ri"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="17" width="32" height="7" rx="3.5" fill="#3C82CF" opacity=".5"/><path d="M8 12v16" stroke="#1F3F8F" stroke-width="2.4"/><path d="M15 12v16" stroke="#1F3F8F" stroke-width="2.4" stroke-dasharray="3 2"/><circle cx="30" cy="20.5" r="4" fill="#D63C8A"/></svg></div><div><h3>Part 6.0: How to read the results</h3><p>A plain-language guide: the one question, how to read a KL number, what good and bad look like, and where our mouse data stand.</p><ul><li>KL ruler and the noise floor</li><li>The four ferret findings</li><li>What can and can't be compared</li><li>Five-check scorecard</li></ul><span class="go">Open the guide →</span></div></a><a class="rcard" href="notebook.html"><div class="ri"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="6" width="34" height="28" rx="4" fill="none" stroke="#1F3F8F" stroke-width="2"/><path d="M9 15l5 4-5 4M17 25h10" fill="none" stroke="#D63C8A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h3>Live notebook</h3><p>Run the analysis in your browser on one mouse (session 732592105), Colab-style: edit a cell, run it, see the plot.</p><ul><li>2 ms Berkes words and their limits</li><li>Multitaper spectrum S(f)/ν</li><li>Autocorrelation</li><li>Fano factor and τc</li></ul><span class="go">Open the notebook →</span></div></a><a class="rcard" href="sources.html"><div class="ri"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="3" fill="none" stroke="#1F3F8F" stroke-width="2"/><path d="M11 13h18M11 20h18M11 27h11" stroke="#1F3F8F" stroke-width="2.2"/><path d="M11 27h11" stroke="#D63C8A" stroke-width="2.2"/></svg></div><div><h3>Literature and data checked</h3><p>Every paper and dataset looked at, ranked from in use to crossed out, scored against the Berkes recording design.</p><ul><li>Development coverage figure</li><li>Berkes reference design (Table 1)</li><li>Dataset fit grid with availability</li><li>28 checked references</li></ul><span class="go">Open the sources log →</span></div></a><a class="rcard" href="limitations.html"><div class="ri"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5L37 34H3Z" fill="none" stroke="#D63C8A" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 15v9" stroke="#1F3F8F" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="29" r="1.8" fill="#1F3F8F"/></svg></div><div><h3>Current limitations</h3><p>Why the developmental replication is blocked today, and what can be done with public data now.</p><ul><li>No dataset spans all four ages</li><li>Different signals, binning and electrodes</li><li>Different stimuli and lengths</li><li>Different species</li></ul><span class="go">Open the limitations →</span></div></a><a class="rcard" href="nextstep.html"><div class="ri"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="#1F3F8F" stroke-width="2.2"/><circle cx="20" cy="20" r="8" fill="none" stroke="#3C82CF" stroke-width="2.2"/><circle cx="20" cy="20" r="2.8" fill="#D63C8A"/></svg></div><div><h3>Next step: adult endpoint now, one stage next</h3><p>Pick one stage and the dataset closest to Berkes; outline of every table, figure and control to report.</p><ul><li>Candidate datasets by stage</li><li>Selection criteria</li><li>Tables and figures to fill</li><li>Data requests</li></ul><span class="go">Open the plan →</span></div></a><a class="rcard" href="lessons.html"><div class="ri"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="9" cy="10" r="4" fill="#D63C8A"/><circle cx="9" cy="20" r="4" fill="#3C82CF"/><circle cx="9" cy="30" r="4" fill="#1F3F8F"/><path d="M17 10h17M17 20h17M17 30h17" stroke="currentColor" stroke-opacity=".5" stroke-width="2"/></svg></div><div><h3>Methods in six mini lessons</h3><p>Short illustrated lessons on how the original recording turns into binary words.</p><ul><li>Where the signal comes from</li><li>From voltage to spikes</li><li>The screen, gratings and block noise</li><li>Binary words and how much data they need</li></ul><span class="go">Open the lessons →</span></div></a><a class="rcard" href="figures.html"><div class="ri"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 35h31M5 35V5" stroke="currentColor" stroke-opacity=".5" stroke-width="2"/><rect x="10" y="20" width="5" height="15" fill="#1F3F8F"/><rect x="18" y="12" width="5" height="23" fill="#3C82CF"/><rect x="26" y="25" width="5" height="10" fill="#D63C8A"/></svg></div><div><h3>Figures from the literature</h3><p>The paper's figures with their statistics, the supplementary material and related papers.</p><ul><li>Berkes et al. 2011 main figures</li><li>Supplementary material</li><li>Correlations with age, side by side</li><li>Related papers</li></ul><span class="go">Open the figures →</span></div></a></div></main>
+<script src="trail.js" defer></script><script src="book.js"></script></body></html>

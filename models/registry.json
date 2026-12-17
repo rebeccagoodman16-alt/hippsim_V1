@@ -737,7 +737,7 @@
    "level": 2,
    "title": "Spontaneous vs evoked activity: stimuli, binary words and the m-test",
    "tool": "Spontaneous vs evoked (Berkes 2011)",
-   "page": "evoked-spontaneous.html",
+   "page": "vispsim/index.html",
    "baseline": "models/lab/rebecca/evoked-spontaneous/baseline.yaml",
    "n_parameters": 6,
    "n_perturbations": 3,

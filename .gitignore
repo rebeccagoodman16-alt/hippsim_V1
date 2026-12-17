@@ -229,3 +229,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# vispsim is served from app/vispsim/ but kept once, in vispsim/ (copied by tools/build_app.py and the Pages workflow)
+/app/vispsim/
