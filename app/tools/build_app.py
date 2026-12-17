@@ -84,6 +84,10 @@ def main() -> None:
         '<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>'
         + frag.split("<header>")[0].replace('<meta name="claude:viewport-fit-sides" content="cover">', "")
         + "</head><body class=\"hs-hubpage\"><header>" + frag.split("<header>", 1)[1] + "</body></html>")
+    # start screen: "hippsim" and a block per segment, shown when the app is opened fresh (tools/hs_launcher.js)
+    shutil.copy(ROOT / "tools/hs_launcher.js", APP / "hs-launcher.js")
+    idx = (APP / "index.html").read_text()
+    (APP / "index.html").write_text(idx.replace("<title>hippsim</title>", '<title>hippsim</title><script src="hs-launcher.js"></script>', 1))
     ver = re.search(r"^## ([\d.]+) ·", (ROOT / "CHANGELOG.md").read_text(), re.M)
     (ROOT / "site/hs-app-config.js").write_text(f'window.HS_APP = {{sw: false, sharedLog: "", version: "{ver.group(1) if ver else ""}"}};   // claude.ai build: no service worker (the artifact has its own sandbox)\n')
     (APP / "hs-app-config.js").write_text(f'window.HS_APP = {{sw: true, sharedLog: "{ARTIFACT}", version: "{ver.group(1) if ver else ""}"}};\n')
@@ -116,7 +120,7 @@ def main() -> None:
                       {"name": "Lab research models", "url": "./sim-lab-models.html"}]}
     (APP / "manifest.webmanifest").write_text(json.dumps(manifest, indent=1))
 
-    shell = sorted({*files, "index.html", "hs-app-config.js", "hs-app.js", "manifest.webmanifest",
+    shell = sorted({*files, "index.html", "hs-app-config.js", "hs-app.js", "hs-launcher.js", "manifest.webmanifest",
                     *[f"icons/{p.name}" for p in (APP / "icons").iterdir()]})
     h = hashlib.sha256()
     for f in shell:

@@ -1,6 +1,7 @@
 # Release notes
 
 ## 0.19 · 17 Dec 2026
+- Start screen: opening hippsim fresh (new tab or a cold start of the installed app) shows "hippsim" and a block for each segment (hippsim, vispsim), with Runs, Models and Docs below. It stays away for the rest of the session; index.html#segments and the "hippsim" link in vispsim's header bring it back (tools/hs_launcher.js).
 - hippsim is now an umbrella for segments. The original simulator stays at the site root; the spontaneous-vs-evoked work becomes its own segment, **vispsim**, kept once in `vispsim/` and served at `vispsim/`.
 - vispsim: the seven-part Berkes 2011 explorer (idea and experiment, analysis, results, Neuropixels, data access, spike-train statistics and models, and the new Part 7 on visual cortex, hippocampus and navigation across development), with the live notebook, age alignment, sources log, limitations, next step, lessons and figures. Part files are numbered to match their titles (part-1 … part-7).
 - Part 7 (new): animated V1–hippocampus circuit, development lined up by milestone across ferret, mouse and rat with the three comparison groups, predicted spike-train spectra, adult and developmental literature, a data checklist and the plan.

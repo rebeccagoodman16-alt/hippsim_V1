@@ -84,7 +84,7 @@ html{scroll-padding-top:70px}
   document.head.appendChild(hcss);
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const head = document.createElement('header'); head.className = 'sitehead';
-  head.innerHTML = `<a class="shhome" href="index.html">vispsim</a><span class="crumbs"></span>
+  head.innerHTML = `<a class="shhome" href="../index.html#segments">hippsim</a> <span aria-hidden="true">/</span> <a class="shhome" href="index.html">vispsim</a><span class="crumbs"></span>
 <a class="arr prev" href="#" aria-label="Previous page">‹</a><a class="arr next" href="#" aria-label="Next page">›</a>
 <button type="button" class="tocbtn" aria-expanded="false" aria-controls="tocpanel">Contents</button>`;
   const panel = document.createElement('div'); panel.className = 'tocpanel'; panel.id = 'tocpanel'; panel.hidden = true;
