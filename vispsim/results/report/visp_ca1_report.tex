@@ -259,6 +259,19 @@ Activity turns from discontinuous (most 1\,s bins silent at P4) to continuous by
 \caption{(a) Median CA1 spectra (power/rate) by age group and adult, log--log; pups: units above 0.1\,Hz, adult: units above 0.5\,Hz. (b--i) Per-mouse measures against postnatal day (lines: median per day; Spearman $\rho$), with the adult Allen CA1 values at right where comparable.}\end{figure}
 \textbf{Limit.} Pups were head-fixed in a stereotaxic frame; adults were head-fixed on a running wheel in front of a gray screen. Probes, spike sorting and unit counts differ (7 channels vs Neuropixels). Treat the adult column as a reference, not a matched point.
 
+
+%-------------------------------------------------------------
+\section{Development with both conditions: zebrafish tectum, 4--15 dpf}
+\label{sec:fish}
+\textbf{Data.} Avitan et al.\ (2021) imaged GCaMP6s in the optic tectum of larval zebrafish at 4, 5, 9 and 15 days post-fertilisation: about 30\,min of spontaneous activity in the dark, a light-adjustment period, then about 60\,min of evoked activity to spots at different azimuths (FigShare, 42 fish). Two files were left out because the dataset's ReadMe lists one under two ages and does not list the other, leaving 40 fish (4\,dpf: 11, 5\,dpf: 14, 9\,dpf: 9, 15\,dpf: 6). Avitan et al.\ found that spontaneous and evoked patterns diverge over development, but did not compute Berkes's KL.
+
+\textbf{Measure.} Each neuron's $\Delta F/F$ was binarized at median $+ 3$ robust SD; words are 8 neurons in one imaging frame (2.16\,Hz, 0.46\,s), drawn 20 times at random from the 40 most active neurons. All comparisons use the same length (half the shorter epoch, about 15\,min): evoked vs spontaneous, spontaneous first vs last stretch (baseline), and evoked first vs last stretch (time-matched).
+
+\textbf{Result.} Evoked activity differed from spontaneous more than spontaneous from itself in all 40 fish ($p = 1.8\times10^{-12}$) and more than evoked from itself in 37 of 40 ($p = 7.8\times10^{-11}$). Neither the KL itself (median 4.0, 3.8, 2.5 and 4.4\,bits/s at 4, 5, 9 and 15\,dpf; Spearman $\rho = -0.01$, $p = 0.95$) nor its ratio to either baseline changed with age ($p \geq 0.65$). Pairwise correlations during evoked activity fell slightly with age ($\rho = -0.33$, $p = 0.038$). So in the tectum, spontaneous and evoked word distributions neither converge, as Berkes found in ferret V1, nor diverge clearly over 4--15\,dpf by this measure.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig14_zebrafish.png}
+\caption{(a) KL between evoked and spontaneous words per fish by age. (b) Medians of the three comparisons. (c, d) KL relative to the spontaneous baseline and to the evoked time-matched baseline. (e) Each fish against its spontaneous baseline. (f) Event rate during evoked activity.}\end{figure}
+\textbf{Limits.} Calcium events at 0.46\,s are not 2\,ms spikes; spontaneous activity was in the dark and evoked in the light, so light level and stimulus are confounded in every fish; stimuli were spots, not natural scenes; tectum is not cortex.
+
 %-------------------------------------------------------------
 \section{Limits}
 \begin{itemize}
@@ -272,6 +285,7 @@ Activity turns from discontinuous (most 1\,s bins silent at P4) to continuous by
 
 \section{References}
 \begin{itemize}\small
+\item Avitan L, Pujic Z, Mölter J, Zhu S, Sun B, Goodhill GJ (2021). Spontaneous and evoked activity patterns diverge over development. \emph{eLife} 10:e61942. \href{https://doi.org/10.7554/eLife.61942}{doi:10.7554/eLife.61942}
 \item Berkes P, Orbán G, Lengyel M, Fiser J (2011). Spontaneous cortical activity reveals hallmarks of an optimal internal model of the environment. \emph{Science} 331:83--87. \href{https://doi.org/10.1126/science.1195870}{doi:10.1126/science.1195870}
 \item Dummer B, Wieland S, Lindner B (2014). Self-consistent determination of the spike-train power spectrum in a neural network with sparse connectivity. \emph{Front Comput Neurosci} 8:104. \href{https://doi.org/10.3389/fncom.2014.00104}{doi:10.3389/fncom.2014.00104}
 \item Pochinok I, Stöber TM, Triesch J, Chini M, Hanganu-Opatz IL (2024). A developmental increase of inhibition promotes the emergence of hippocampal ripples. \emph{Nat Commun} 15:738. \href{https://doi.org/10.1038/s41467-024-44983-z}{doi:10.1038/s41467-024-44983-z}
