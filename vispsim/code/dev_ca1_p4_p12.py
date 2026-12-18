@@ -47,8 +47,9 @@ def compute(cache):
         v = [u for u in (v if isinstance(v, list) else [v]) if isinstance(u, dict) and "Timestamps" in u]
         if not v:
             rows.append(dict(animal_id=aid, n_units=0)); continue
-        T = I.loc[aid, "rec_length_min"] * 60
         sts = [np.atleast_1d(np.asarray(u["Timestamps"], float)) / FS for u in v]
+        # 6 recordings have spikes past the listed length (up to 1.36x); use whichever is longer
+        T = max(I.loc[aid, "rec_length_min"] * 60, max(s.max() for s in sts if len(s)) + 1.0)
         rates = np.array([len(s) / T for s in sts]); starts = list(np.arange(0, T - 2, 2.0))
         S = [SP.psd(s, starts)[0] for s, r in zip(sts, rates) if r >= 0.1]     # units above 0.1 Hz
         d = dict(animal_id=aid, n_units=len(sts), rate_median=np.median(rates), n_spec=len(S))

@@ -19,7 +19,7 @@ spectra, power laws, coupling, Berkes KL and a self-consistent model}
 \maketitle
 
 \begin{abstract}
-Spike trains from 24 adult mice in the Allen Visual Coding Neuropixels functional-connectivity sessions were compared between a gray-screen spontaneous block and a natural movie, in primary visual cortex layer 2/3 (\visp) and hippocampal \cao. Every comparison is shown several ways: regions alone and superimposed, on linear, semi-log and log--log axes, as medians, as every mouse, as paired lines, scatter plots and difference distributions. The movie raises slow (1--4\,Hz) spike power in \visp\ and steepens its log--log spectral slope from $-0.336$ to $-0.447$ ($p = 3.0\times10^{-5}$), while \cao\ keeps a nearly flat slope and a theta peak. VISp--CA1 count correlations rise with the movie ($p = 1.2\times10^{-6}$). Movie--spontaneous KL divergence exceeds the split-half baseline in \visp\ but falls below it in \cao. Against time-matched baselines, however, most of these KL differences are drift over the 2.3\,h session: the same movie shown 85\,min apart differs almost as much as movie and gray screen do in \visp\ ($p = 0.082$) and more in \cao, and \visp\ drift follows the change in running ($\rho = 0.75$). The movie was not new to the mice, the order of blocks was identical in every session, and no measure depended on age (108--142 days), sex or Cre line. A homogeneous self-consistent network (Pena et al.\ 2018) reaches the data's slow power only with an added slow input, and then its spectrum is steeper than the data and has no theta.
+Spike trains from 24 adult mice in the Allen Visual Coding Neuropixels functional-connectivity sessions were compared between a gray-screen spontaneous block and a natural movie, in primary visual cortex layer 2/3 (\visp) and hippocampal \cao. Every comparison is shown several ways: regions alone and superimposed, on linear, semi-log and log--log axes, as medians, as every mouse, as paired lines, scatter plots and difference distributions. The movie raises slow (1--4\,Hz) spike power in \visp\ and steepens its log--log spectral slope from $-0.336$ to $-0.447$ ($p = 3.0\times10^{-5}$), while \cao\ keeps a nearly flat slope and a theta peak. VISp--CA1 count correlations rise with the movie ($p = 1.2\times10^{-6}$). Movie--spontaneous KL divergence exceeds the split-half baseline in \visp\ but falls below it in \cao. Against time-matched baselines, however, most of these KL differences are drift over the 2.3\,h session: the same movie shown 85\,min apart differs almost as much as movie and gray screen do in \visp\ ($p = 0.082$) and more in \cao, and \visp\ drift follows the change in running ($\rho = 0.75$). The movie was not new to the mice, the order of blocks was identical in every session, and no measure depended on age (108--142 days), sex or Cre line. A homogeneous self-consistent network (Pena et al.\ 2018) reaches the data's slow power only with an added slow input, and then its spectrum is steeper than the data and has no theta. In a second dataset (Visual Behavior Neuropixels, 24 mice), novel images moved \visp\ no further from spontaneous activity than familiar ones did ($p = 0.12$). In the developing brain, CA1 spontaneous spiking in 93 rat pups (P4--12) became denser, more continuous and slower-rhythmic with age, but stayed below adult values; no public developing-rodent V1 recording has both conditions. In zebrafish tectum (40 larvae, 4--15\,dpf), evoked and spontaneous activity differed in every fish, and the difference did not change with age, under every threshold and word size tried.
 \end{abstract}
 
 \tableofcontents
@@ -238,23 +238,23 @@ Two conclusions follow. First, activity drifts: the same gray screen 20--70\,min
 %-------------------------------------------------------------
 \section{Young rodents: CA1 spontaneous spiking from P4 to P12}
 \label{sec:dev}
-\textbf{Data.} Pochinok et al.\ (2024) recorded single units in CA1 of 111 non-anesthetized, head-fixed mice aged P4--P12, about 60\,min of spontaneous activity each (dataset on G-Node GIN, CC0). 93 mice had at least one unit (1044 units). Before eye opening there is no visual stimulus, so this dataset gives the developmental trajectory of the spontaneous statistics, not a Berkes KL.
+\textbf{Data.} Pochinok et al.\ (2024) recorded single units in CA1 of 111 non-anesthetized, head-fixed mice aged P4--P12, about 60\,min of spontaneous activity each (dataset on G-Node GIN, CC0). 93 mice had at least one unit (1044 units; the paper reports 1057). In 6 recordings spikes continue past the listed recording length (up to 1.36 times), so each recording's span is taken as the longer of the two. Before eye opening there is no visual stimulus, so this dataset gives the developmental trajectory of the spontaneous statistics, not a Berkes KL.
 \begin{table}[H]\centering\small
 \begin{tabular}{lrrr}
 \toprule
 Measure (median per mouse) & P4 & P12 & Spearman with age\\
 \midrule
-Rate per unit (Hz) & 0.034 & 0.369 & $\rho = +0.67$, $p = 1.6\times10^{-13}$\\
-Silent 1\,s bins (fraction) & 0.82 & 0.05 & $\rho = -0.71$, $p = 2.9\times10^{-15}$\\
-Population Fano factor (1\,s) & 2.4 & 8.2 & $\rho = +0.64$, $p = 7\times10^{-12}$\\
-1--4\,Hz power / rate & & & $\rho = +0.47$, $p = 1.1\times10^{-5}$\\
-Theta index & & & $\rho = +0.41$, $p = 1.3\times10^{-4}$\\
-Log--log slope, 1--8\,Hz & $-0.13$ & $-0.12$ & $\rho = -0.21$, $p = 0.058$\\
-Pairwise correlation (50\,ms) & 0.045 & 0.046 & $\rho = +0.15$, $p = 0.16$\\
+Rate per unit (Hz) & 0.034 & 0.369 & $\rho = +0.66$, $p = 7.6\times10^{-13}$\\
+Silent 1\,s bins (fraction) & 0.82 & 0.05 & $\rho = -0.71$, $p = 1\times10^{-15}$\\
+Population Fano factor (1\,s) & 2.4 & 8.4 & $\rho = +0.64$, $p = 3.2\times10^{-12}$\\
+1--4\,Hz power / rate & 1.30 & 1.28 & $\rho = +0.49$, $p = 2.8\times10^{-6}$\\
+Theta index & 0.97 & 0.99 & $\rho = +0.41$, $p = 1.2\times10^{-4}$\\
+Log--log slope, 1--8\,Hz & $-0.13$ & $-0.12$ & $\rho = -0.22$, $p = 0.054$\\
+Pairwise correlation (50\,ms) & 0.045 & 0.046 & $\rho = +0.16$, $p = 0.13$\\
 \bottomrule
 \end{tabular}
 \caption{P4--P12 CA1 (n = 93 mice with units). Adult CA1 (Allen, n = 24): rate 4.9\,Hz, 1--4\,Hz power 1.47, theta index 1.10, slope $-0.07$.}\end{table}
-Activity turns from discontinuous (most 1\,s bins silent at P4) to continuous by P12, rates rise tenfold but stay an order of magnitude below adult, and slow power and theta grow toward adult values. The log--log slope and pairwise correlations change little.
+Activity turns from discontinuous (most 1\,s bins silent at P4) to continuous by P12, rates rise tenfold but stay an order of magnitude below adult, and slow power and theta rise with age, though the P4 and P12 medians differ little and stay below adult values. The log--log slope and pairwise correlations change little.
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig13_dev_ca1.png}
 \caption{(a) Median CA1 spectra (power/rate) by age group and adult, log--log; pups: units above 0.1\,Hz, adult: units above 0.5\,Hz. (b--i) Per-mouse measures against postnatal day (lines: median per day; Spearman $\rho$), with the adult Allen CA1 values at right where comparable.}\end{figure}
 \textbf{Limit.} Pups were head-fixed in a stereotaxic frame; adults were head-fixed on a running wheel in front of a gray screen. Probes, spike sorting and unit counts differ (7 channels vs Neuropixels). Treat the adult column as a reference, not a matched point.
@@ -270,6 +270,17 @@ Activity turns from discontinuous (most 1\,s bins silent at P4) to continuous by
 \textbf{Result.} Evoked activity differed from spontaneous more than spontaneous from itself in all 40 fish ($p = 1.8\times10^{-12}$) and more than evoked from itself in 37 of 40 ($p = 7.8\times10^{-11}$). Neither the KL itself (median 4.0, 3.8, 2.5 and 4.4\,bits/s at 4, 5, 9 and 15\,dpf; Spearman $\rho = -0.01$, $p = 0.95$) nor its ratio to either baseline changed with age ($p \geq 0.65$). Pairwise correlations during evoked activity fell slightly with age ($\rho = -0.33$, $p = 0.038$). So in the tectum, spontaneous and evoked word distributions neither converge, as Berkes found in ferret V1, nor diverge clearly over 4--15\,dpf by this measure.
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig14_zebrafish.png}
 \caption{(a) KL between evoked and spontaneous words per fish by age. (b) Medians of the three comparisons. (c, d) KL relative to the spontaneous baseline and to the evoked time-matched baseline. (e) Each fish against its spontaneous baseline. (f) Event rate during evoked activity.}\end{figure}
+\textbf{Robustness.} Rerunning with the event threshold at 2 or 4 robust SD, and with 6 or 10 neurons per word, gives the same answer (Table~\ref{tab:fishrob}; \texttt{data/zebrafish\_avitan\_kl\_robustness.csv}): evoked exceeds the spontaneous baseline in 40/40 fish every time, and neither the KL nor its ratio to baseline depends on age ($p \geq 0.39$).
+\begin{table}[H]\centering\small
+\begin{tabular}{rrcccc}\toprule
+Threshold (SD) & Neurons & Ev $>$ sp-baseline & Ev $>$ ev-baseline & KL vs age $\rho$ ($p$) & Ratio vs age $\rho$ ($p$)\\\midrule
+3 & 8 & 40/40 & 37/40 & $-0.01$ (0.95) & --- ($\geq 0.65$)\\
+2 & 8 & 40/40 & 39/40 & $-0.12$ (0.46) & $-0.14$ (0.39)\\
+4 & 8 & 40/40 & 36/40 & $-0.03$ (0.86) & $-0.10$ (0.54)\\
+3 & 6 & 40/40 & 39/40 & $-0.06$ (0.70) & $0.01$ (0.96)\\
+3 & 10 & 40/40 & 36/40 & $-0.05$ (0.76) & $-0.03$ (0.85)\\\bottomrule
+\end{tabular}
+\caption{Zebrafish result under other event thresholds and word sizes. The first row is the main analysis.}\label{tab:fishrob}\end{table}
 \textbf{Limits.} Calcium events at 0.46\,s are not 2\,ms spikes; spontaneous activity was in the dark and evoked in the light, so light level and stimulus are confounded in every fish; stimuli were spots, not natural scenes; tectum is not cortex.
 
 %-------------------------------------------------------------
